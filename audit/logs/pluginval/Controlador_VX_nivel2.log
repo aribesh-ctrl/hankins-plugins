@@ -1,0 +1,44 @@
+Started validating: /home/claude/HankinsCollection/build/Locutor_artefacts/Release/VST3/Controlador VX.vst3
+Random seed: 0x17db697
+Validation started
+Strictness level: 2
+-----------------------------------------------------------------
+Starting tests in: pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Locutor_artefacts/Release/VST3/Controlador VX.vst3...
+Num plugins found: 1
+
+Testing plugin: VST3-Controlador VX-2ee9fb51-602a6aef
+Hankins Studio: Controlador VX v0.13.0
+Completed tests in pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Locutor_artefacts/Release/VST3/Controlador VX.vst3
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (cold)...
+Completed tests in pluginval / Open plugin (cold)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (warm)...
+Running tests 1 times
+Completed tests in pluginval / Open plugin (warm)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin info...
+
+Plugin name: Controlador VX
+Alternative names: Controlador VX
+SupportsDoublePrecision: no
+Reported latency: 0
+Reported taillength: 0
+Completed tests in pluginval / Plugin info
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin programs...
+Num programs: 17
+All program names checked
+
+Changing program
+Completed tests in pluginval / Plugin programs
+-----------------------------------------------------------------
+Starting tests in: pluginval / Editor...
+Completed tests in pluginval / Editor
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin state...
+Completed tests in pluginval / Plugin state
+-----------------------------------------------------------------
+Starting tests in: pluginval / Automatable Parameters...
+Completed tests in pluginval / Automatable Parameters
+SUCCESS

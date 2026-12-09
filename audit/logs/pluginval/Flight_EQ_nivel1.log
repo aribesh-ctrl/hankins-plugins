@@ -1,0 +1,28 @@
+Started validating: /home/claude/HankinsCollection/build/TheEQ_artefacts/Release/VST3/Flight EQ.vst3
+Random seed: 0x5f32fdc
+Validation started
+Strictness level: 1
+-----------------------------------------------------------------
+Starting tests in: pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/TheEQ_artefacts/Release/VST3/Flight EQ.vst3...
+Num plugins found: 1
+
+Testing plugin: VST3-Flight EQ-7b8e2f83-682f59e8
+Hankins Studio: Flight EQ v0.13.0
+Completed tests in pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/TheEQ_artefacts/Release/VST3/Flight EQ.vst3
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (cold)...
+Completed tests in pluginval / Open plugin (cold)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (warm)...
+Running tests 1 times
+Completed tests in pluginval / Open plugin (warm)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin info...
+
+Plugin name: Flight EQ
+Alternative names: Flight EQ
+SupportsDoublePrecision: no
+Reported latency: 0
+Reported taillength: 0.1
+Completed tests in pluginval / Plugin info
+SUCCESS

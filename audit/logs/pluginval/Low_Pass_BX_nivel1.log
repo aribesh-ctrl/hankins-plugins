@@ -1,0 +1,28 @@
+Started validating: /home/claude/HankinsCollection/build/TheBass_artefacts/Release/VST3/Low Pass BX.vst3
+Random seed: 0x2de3ee3
+Validation started
+Strictness level: 1
+-----------------------------------------------------------------
+Starting tests in: pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/TheBass_artefacts/Release/VST3/Low Pass BX.vst3...
+Num plugins found: 1
+
+Testing plugin: VST3-Low Pass BX-3f384e79-682f56ea
+Hankins Studio: Low Pass BX v0.13.0
+Completed tests in pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/TheBass_artefacts/Release/VST3/Low Pass BX.vst3
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (cold)...
+Completed tests in pluginval / Open plugin (cold)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (warm)...
+Running tests 1 times
+Completed tests in pluginval / Open plugin (warm)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin info...
+
+Plugin name: Low Pass BX
+Alternative names: Low Pass BX
+SupportsDoublePrecision: no
+Reported latency: 0
+Reported taillength: 0.5
+Completed tests in pluginval / Plugin info
+SUCCESS

@@ -1,0 +1,325 @@
+* Loading module...
+
+	/home/claude/HankinsCollection/build/Locutor_artefacts/Release/VST3/Controlador VX.vst3
+
+* Check valid bundle structure...
+
+* Scanning classes...
+
+  Factory Info:
+	vendor = Hankins Studio
+	url = https://www.hankinsstudio.com
+	email = 
+
+  Class Info 0:
+	name = Controlador VX
+	category = Audio Module Class
+	subCategories = Fx|Dynamics
+	version = 0.13.0
+	sdkVersion = VST 3.8.0
+	cid = ABCDEF019182FAEB486E6B734C635678
+
+  Class Info 1:
+	name = Controlador VX
+	category = Component Controller Class
+	subCategories = Fx|Dynamics
+	version = 0.13.0
+	sdkVersion = VST 3.8.0
+	cid = ABCDEF011234ABCD486E6B734C635678
+
+* Checking snapshots...
+
+Info: No snapshots in Bundle.
+
+* Creating tests...
+
+* Running tests...
+
+-------------------------------------------------------------
+TestSuite : Controlador VX
+-------------------------------------------------------------
+
+-------------------------------------------------------------
+TestSuite : General Tests
+-------------------------------------------------------------
+
+[Scan Editor Classes]
+Info:  ===Scan Editor Classes ====================================
+Info:  This component has an edit controller class
+Info:     Controller CID: {ABCDEF01-1234-ABCD-486E-6B734C635678}
+[Succeeded]
+
+[Scan Buses]
+Info:  ===Scan Buses ====================================
+Info:  => Audio Buses: [1 In(s) => 1 Out(s)]
+Info:       In [0]: "Input" (Main-Default Active) 
+Info:       Out[0]: "Output" (Main-Default Active) 
+Info:  => Event Buses: [0 In(s) => 0 Out(s)]
+[Succeeded]
+
+[Scan Parameters]
+Info:  ===Scan Parameters ====================================
+Info:  This component exports 13 parameter(s)
+Info:     Parameter 000 (id=877544044): [title="Compresión"] [unit="dB"] [type = Float, default = 1.000000, unit = 0]
+Info:  =>Parameter 000 (id=877544044): getParamValueByString ("0,0 dB") doesn't return the original normalized value! Got 0.999250 instead of 1.000000.
+Info:     Parameter 001 (id=877649960): [title="Puerta"] [unit="dB"] [type = Float, default = 0.000000, unit = 0]
+Info:  =>Parameter 001 (id=877649960): getParamValueByString ("Apagada") doesn't return the original normalized value! Got 0.000625 instead of 0.000000.
+Info:     Parameter 002 (id=877649628): [title="Ganancia"] [unit="dB"] [type = Float, default = 0.333333, unit = 0]
+Info:     Parameter 003 (id=878060183): [title="Tipo de voz"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 004 (id=1344512353): [title="Filtro de graves"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 005 (id=773352680): [title="Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 006 (id=1439283630): [title="Auto-ganancia"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 007 (id=95468472): [title="Delta"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 008 (id=106629499): [title="Fase invertida"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 009 (id=738950403): [title="Canal"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 010 (id=651215103): [title="Calidad"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 011 (id=3322092): [title="Directo (sin latencia)"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 012 (id=1886548852): [title="Program"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:  =>Parameter 012 (id=1886548852) is kIsProgramChange, but not a kIsList!
+[Succeeded]
+
+[MIDI Mapping]
+Info:  ===MIDI Mapping ====================================
+[Succeeded]
+
+[MIDI Learn]
+Info:  ===MIDI Learn ====================================
+Info:  No MIDI Learn interface supplied!
+[Succeeded]
+
+[Scan Units]
+Info:  ===Scan Units ====================================
+Info:  This component has 1 unit(s).
+Info:     Unit000 (ID = 0): "Root Unit" (parent ID = -1, programlist ID = 1886548852)
+[Succeeded]
+
+[Scan Programs]
+Info:  ===Scan Programs ====================================
+Info:  Programlist 000 (id=1886548852):  "Factory Presets" (17 programs).
+Info:  Programlist 000->Program 000: "En blanco"
+Info:  Programlist 000->Program 001: "Voz principal - Cantada natural"
+Info:  Programlist 000->Program 002: "Voz principal - Cantada al frente"
+Info:  Programlist 000->Program 003: "Voz de rap - Palabra a palabra"
+Info:  Programlist 000->Program 004: "Coros - Empastar"
+Info:  Programlist 000->Program 005: "Locución - Podcast"
+Info:  Programlist 000->Program 006: "Locución - Voz en off publicitaria"
+Info:  Programlist 000->Program 007: "Locución - Doblaje y documental"
+Info:  Programlist 000->Program 008: "Pop - Voz pop"
+Info:  Programlist 000->Program 009: "Rock - Voz rock"
+Info:  Programlist 000->Program 010: "Urbano - Rap y trap"
+Info:  Programlist 000->Program 011: "Acústico - Íntima"
+Info:  Programlist 000->Program 012: "Radio - Emisora"
+Info:  Programlist 000->Program 013: "Limpiar - Quitar ruido de fondo"
+Info:  Programlist 000->Program 014: "Nivelar - Entrevista a dos micros"
+Info:  Programlist 000->Program 015: "Directo - Voz en directo"
+Info:  Programlist 000->Program 016: "Grabación - Seguridad al grabar"
+[Succeeded]
+
+[Terminate/Initialize]
+Info:  ===Terminate/Initialize ====================================
+[Succeeded]
+
+[Check Unit Structure]
+Info:  ===Check Unit Structure ====================================
+Info:  All units have valid parent IDs.
+[Succeeded]
+
+[Valid State Transition 32bits]
+Info:  ===Valid State Transition 32bits ====================================
+[Succeeded]
+
+[Valid State Transition 64bits]
+Info:  ===Valid State Transition 64bits ====================================
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Bus Consistency]
+Info:  ===Bus Consistency ====================================
+[Succeeded]
+
+[Bus Activation]
+Info:  ===Bus Activation ====================================
+Info:     Bus Activation: Input Audio Bus (0) (kMain)
+Info:     Bus Activation: Output Audio Bus (0) (kMain)
+[Succeeded]
+
+[Check Audio Bus Arrangement]
+Info:  ===Check Audio Bus Arrangement ====================================
+Info:     Check Input Audio Bus Arrangement (0)
+Info:     Check Output Audio Bus Arrangement (0)
+[Succeeded]
+
+[SideChain Arrangement]
+Info:  ===SideChain Arrangement ====================================
+[Succeeded]
+
+[Suspend/Resume]
+Info:  ===Suspend/Resume ====================================
+[Succeeded]
+
+[Note Expression]
+Info:  ===Note Expression ====================================
+Info:  No Note Expression interface supplied!
+[Succeeded]
+
+[Keyswitch]
+Info:  ===Keyswitch ====================================
+Info:  No Keyswitch interface supplied!
+[Succeeded]
+
+[ProcessContext Requirements]
+Info:  ===ProcessContext Requirements ====================================
+Info:  ProcessContextRequirements:
+Info:   - SystemTime
+Info:   - ContinousTimeSamples
+Info:   - ProjectTimeMusic
+Info:   - BarPosititionMusic
+Info:   - CycleMusic
+Info:   - SamplesToNextClock
+Info:   - Tempo
+Info:   - TimeSignature
+Info:   - Chord
+Info:   - FrameRate
+Info:   - TransportState
+[Succeeded]
+
+-------------------------------------------------------------
+TestSuite : Single Precision (32 bit) Tests
+-------------------------------------------------------------
+
+[Process Test]
+[Succeeded]
+
+[Process function running in another thread]
+Info:  ===Process function running in another thread ====================================
+[Succeeded]
+
+[Silence Flags]
+Info:  ===Silence Flags ====================================
+[Succeeded]
+
+[Silence Processing]
+Info:  ===Silence Processing ====================================
+[Succeeded]
+
+[Parameters Flush (no Buffer)]
+Info:  ===Parameters Flush (no Buffer) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (only numChannel==0)]
+Info:  ===Parameters Flush 2 (only numChannel==0) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (no Buffer, no parameter change)]
+Info:  ===Parameters Flush 2 (no Buffer, no parameter change) ====================================
+[Succeeded]
+
+[Variable Block Size]
+Info:  ===Variable Block Size ====================================
+[Succeeded]
+
+[Process Format]
+Info:  ===Process Format ====================================
+Info:  ***Tested Sample Rates***
+Info:        22050 Hz - processed successfully!
+Info:        32000 Hz - processed successfully!
+Info:        44100 Hz - processed successfully!
+Info:        48000 Hz - processed successfully!
+Info:        88200 Hz - processed successfully!
+Info:        96000 Hz - processed successfully!
+Info:       192000 Hz - processed successfully!
+Info:       384000 Hz - processed successfully!
+Info:    1234.5678 Hz - processed successfully!
+Info:    12345.678 Hz - processed successfully!
+Info:    123456.78 Hz - processed successfully!
+Info:    1234567.8 Hz - processed successfully!
+[Succeeded]
+
+[Parameter Bypass persistence]
+Info:  ===Parameter Bypass persistence ====================================
+[Succeeded]
+
+[In: Stereo: 2 Channels, Out: Stereo: 2 Channels]
+Info:  ===In: Stereo: 2 Channels, Out: Stereo: 2 Channels ====================================
+[Succeeded]
+
+[In: Mono: 1 Channels, Out: Mono: 1 Channels]
+Info:  ===In: Mono: 1 Channels, Out: Mono: 1 Channels ====================================
+[Succeeded]
+
+[Accuracy: Block, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Block, 1 Parameters, Change every100 Samples ====================================
+[Succeeded]
+
+[Accuracy: Sample, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Sample, 1 Parameters, Change every100 Samples ====================================
+Info:     Not all points have been read via IParameterChanges
+[Succeeded]
+
+-------------------------------------------------------------
+TestSuite : Double Precision (64 bit) Tests
+-------------------------------------------------------------
+
+[Process Test]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Process function running in another thread]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Silence Flags]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Silence Processing]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Parameters Flush (no Buffer)]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Parameters Flush 2 (only numChannel==0)]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Parameters Flush 2 (no Buffer, no parameter change)]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Variable Block Size]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Process Format]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Parameter Bypass persistence]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[In: Stereo: 2 Channels, Out: Stereo: 2 Channels]
+Info:  ===In: Stereo: 2 Channels, Out: Stereo: 2 Channels ====================================
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[In: Mono: 1 Channels, Out: Mono: 1 Channels]
+Info:  ===In: Mono: 1 Channels, Out: Mono: 1 Channels ====================================
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Accuracy: Block, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Block, 1 Parameters, Change every100 Samples ====================================
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Accuracy: Sample, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Sample, 1 Parameters, Change every100 Samples ====================================
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+-------------------------------------------------------------
+Result: 47 tests passed, 0 tests failed
+-------------------------------------------------------------

@@ -1,0 +1,28 @@
+Started validating: /home/claude/HankinsCollection/build/Turbulencia_artefacts/Release/VST3/Turbulencia Cero DY.vst3
+Random seed: 0x44a3752
+Validation started
+Strictness level: 1
+-----------------------------------------------------------------
+Starting tests in: pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Turbulencia_artefacts/Release/VST3/Turbulencia Cero DY.vst3...
+Num plugins found: 1
+
+Testing plugin: VST3-Turbulencia Cero DY-53d44acc-683976bb
+Hankins Studio: Turbulencia Cero DY v0.13.0
+Completed tests in pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Turbulencia_artefacts/Release/VST3/Turbulencia Cero DY.vst3
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (cold)...
+Completed tests in pluginval / Open plugin (cold)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (warm)...
+Running tests 1 times
+Completed tests in pluginval / Open plugin (warm)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin info...
+
+Plugin name: Turbulencia Cero DY
+Alternative names: Turbulencia Cero DY
+SupportsDoublePrecision: no
+Reported latency: 0
+Reported taillength: 0
+Completed tests in pluginval / Plugin info
+SUCCESS

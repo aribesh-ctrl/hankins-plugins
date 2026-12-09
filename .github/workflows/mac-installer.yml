@@ -1,0 +1,33 @@
+# Compila la coleccion en un Mac de GitHub y deja el instalador .pkg listo
+# para descargar (pestana "Actions" del repositorio -> ultima ejecucion ->
+# "Artifacts"). Se lanza al subir cambios o a mano con "Run workflow".
+name: Instalador Mac
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version del instalador"
+        default: "0.1.0"
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Herramientas
+        run: brew install ninja
+
+      - name: Compilar y empaquetar
+        run: |
+          chmod +x scripts/build_mac_installer.sh
+          ./scripts/build_mac_installer.sh "${{ github.event.inputs.version || '0.1.0' }}"
+
+      - name: Subir el instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hankins-Studio-Collection-mac
+          path: dist/*.pkg

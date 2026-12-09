@@ -1,0 +1,28 @@
+Started validating: /home/claude/HankinsCollection/build/Altitud_artefacts/Release/VST3/Altitud Maxima L.vst3
+Random seed: 0x31661d
+Validation started
+Strictness level: 1
+-----------------------------------------------------------------
+Starting tests in: pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Altitud_artefacts/Release/VST3/Altitud Maxima L.vst3...
+Num plugins found: 1
+
+Testing plugin: VST3-Altitud Maxima L-6f961fcd-553388c3
+Hankins Studio: Altitud Maxima L v0.13.0
+Completed tests in pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Altitud_artefacts/Release/VST3/Altitud Maxima L.vst3
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (cold)...
+Completed tests in pluginval / Open plugin (cold)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (warm)...
+Running tests 1 times
+Completed tests in pluginval / Open plugin (warm)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin info...
+
+Plugin name: Altitud Maxima L
+Alternative names: Altitud Maxima L
+SupportsDoublePrecision: no
+Reported latency: 0
+Reported taillength: 0
+Completed tests in pluginval / Plugin info
+SUCCESS

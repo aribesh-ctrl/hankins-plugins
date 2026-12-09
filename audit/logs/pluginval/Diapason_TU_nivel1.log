@@ -1,0 +1,28 @@
+Started validating: /home/claude/HankinsCollection/build/Diapason_artefacts/Release/VST3/Diapason TU.vst3
+Random seed: 0x3d8d002
+Validation started
+Strictness level: 1
+-----------------------------------------------------------------
+Starting tests in: pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Diapason_artefacts/Release/VST3/Diapason TU.vst3...
+Num plugins found: 1
+
+Testing plugin: VST3-Diapason TU-350f199f-583787cb
+Hankins Studio: Diapason TU v0.13.0
+Completed tests in pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Diapason_artefacts/Release/VST3/Diapason TU.vst3
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (cold)...
+Completed tests in pluginval / Open plugin (cold)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (warm)...
+Running tests 1 times
+Completed tests in pluginval / Open plugin (warm)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin info...
+
+Plugin name: Diapason TU
+Alternative names: Diapason TU
+SupportsDoublePrecision: no
+Reported latency: 0
+Reported taillength: 0
+Completed tests in pluginval / Plugin info
+SUCCESS

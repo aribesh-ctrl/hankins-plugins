@@ -1,0 +1,417 @@
+* Loading module...
+
+	/home/claude/HankinsCollection/build/Cabina_artefacts/Release/VST3/Cabina C.vst3
+
+* Check valid bundle structure...
+
+* Scanning classes...
+
+  Factory Info:
+	vendor = Hankins Studio
+	url = https://www.hankinsstudio.com
+	email = 
+
+  Class Info 0:
+	name = Cabina C
+	category = Audio Module Class
+	subCategories = Fx|Dynamics
+	version = 0.13.0
+	sdkVersion = VST 3.8.0
+	cid = ABCDEF019182FAEB486E6B7343626E43
+
+  Class Info 1:
+	name = Cabina C
+	category = Component Controller Class
+	subCategories = Fx|Dynamics
+	version = 0.13.0
+	sdkVersion = VST 3.8.0
+	cid = ABCDEF011234ABCD486E6B7343626E43
+
+* Checking snapshots...
+
+Info: No snapshots in Bundle.
+
+* Creating tests...
+
+* Running tests...
+
+-------------------------------------------------------------
+TestSuite : Cabina C
+-------------------------------------------------------------
+
+-------------------------------------------------------------
+TestSuite : General Tests
+-------------------------------------------------------------
+
+[Scan Editor Classes]
+Info:  ===Scan Editor Classes ====================================
+Info:  This component has an edit controller class
+Info:     Controller CID: {ABCDEF01-1234-ABCD-486E-6B7343626E43}
+[Succeeded]
+
+[Scan Buses]
+Info:  ===Scan Buses ====================================
+Info:  => Audio Buses: [1 In(s) => 1 Out(s)]
+Info:       In [0]: "Input" (Main-Default Active) 
+Info:       Out[0]: "Output" (Main-Default Active) 
+Info:  => Event Buses: [0 In(s) => 0 Out(s)]
+[Succeeded]
+
+[Scan Parameters]
+Info:  ===Scan Parameters ====================================
+Info:  This component exports 48 parameter(s)
+Info:     Parameter 000 (id=732779731): [title="Modo"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 001 (id=1547658540): [title="Mezcla"] [unit=""] [type = Float, default = 1.000000, unit = 0]
+Info:  =>Parameter 001 (id=1547658540): getParamValueByString ("100 %") doesn't return the original normalized value! Got 0.997375 instead of 1.000000.
+Info:     Parameter 002 (id=780252318): [title="Cabina: umbral"] [unit="dB"] [type = Float, default = 1.000000, unit = 0]
+Info:  =>Parameter 002 (id=780252318): getParamValueByString ("0,0 dB") doesn't return the original normalized value! Got 0.999625 instead of 1.000000.
+Info:     Parameter 003 (id=348634155): [title="Cabina: ratio"] [unit=""] [type = Float, default = 0.500000, unit = 0]
+Info:  =>Parameter 003 (id=348634155): getParamValueByString ("4,0:1") doesn't return the original normalized value! Got 0.499750 instead of 0.500000.
+Info:     Parameter 004 (id=565239075): [title="Cabina: rodilla"] [unit="dB"] [type = Float, default = 0.000000, unit = 0]
+Info:  =>Parameter 004 (id=565239075): getParamValueByString ("0,0 dB") doesn't return the original normalized value! Got 0.001000 instead of 0.000000.
+Info:     Parameter 005 (id=780234433): [title="Cabina: ataque"] [unit="ms"] [type = Float, default = 0.682138, unit = 0]
+Info:  =>Parameter 005 (id=780234433): getParamValueByString ("10 ms") doesn't return the original normalized value! Got 0.684500 instead of 0.682138.
+Info:     Parameter 006 (id=780250297): [title="Cabina: release"] [unit="ms"] [type = Float, default = 0.482047, unit = 0]
+Info:     Parameter 007 (id=564948367): [title="Cabina: release automático"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 008 (id=565150879): [title="Cabina: hold"] [unit="ms"] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 009 (id=348628317): [title="Cabina: rango"] [unit="dB"] [type = Float, default = 1.000000, unit = 0]
+Info:  =>Parameter 009 (id=348628317): getParamValueByString ("60,0 dB") doesn't return the original normalized value! Got 0.999625 instead of 1.000000.
+Info:     Parameter 010 (id=565270143): [title="Cabina: lookahead"] [unit="ms"] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 011 (id=350128593): [title="Cabina: estilo"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 012 (id=100090319): [title="Cabina: sidechain, corte de graves"] [unit="Hz"] [type = Float, default = 0.000000, unit = 0]
+Info:  =>Parameter 012 (id=100090319): getParamValueByString ("20 Hz") doesn't return the original normalized value! Got 0.003750 instead of 0.000000.
+Info:     Parameter 013 (id=100094163): [title="Cabina: sidechain, corte de agudos"] [unit="Hz"] [type = Float, default = 1.000000, unit = 0]
+Info:  =>Parameter 013 (id=100094163): getParamValueByString ("20,0 kHz") doesn't return the original normalized value! Got 0.999625 instead of 1.000000.
+Info:     Parameter 014 (id=565107551): [title="Cabina: ganancia"] [unit="dB"] [type = Float, default = 0.333333, unit = 0]
+Info:     Parameter 015 (id=758183410): [title="Nivelador: modelo"] [unit=""] [type = Discrete, default = 0.500000, unit = 0]
+Info:     Parameter 016 (id=163084534): [title="Nivelador: reducción de picos"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:  =>Parameter 016 (id=163084534): getParamValueByString ("0") doesn't return the original normalized value! Got 0.002125 instead of 0.000000.
+Info:     Parameter 017 (id=162812822): [title="Nivelador: ganancia"] [unit="dB"] [type = Float, default = 0.250000, unit = 0]
+Info:     Parameter 018 (id=757089924): [title="Nivelador: limitar"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 019 (id=162764983): [title="Nivelador: énfasis"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:  =>Parameter 019 (id=162764983): getParamValueByString ("0,0") doesn't return the original normalized value! Got 0.002625 instead of 0.000000.
+Info:     Parameter 020 (id=869831844): [title="Sesenta y Siete: revisión"] [unit=""] [type = Discrete, default = 0.333333, unit = 0]
+Info:     Parameter 021 (id=97332484): [title="Sesenta y Siete: entrada"] [unit="dB"] [type = Float, default = 0.333333, unit = 0]
+Info:     Parameter 022 (id=869829455): [title="Sesenta y Siete: salida"] [unit="dB"] [type = Float, default = 0.666667, unit = 0]
+Info:     Parameter 023 (id=869815970): [title="Sesenta y Siete: ataque"] [unit=""] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 024 (id=869831834): [title="Sesenta y Siete: release"] [unit=""] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 025 (id=537145292): [title="Sesenta y Siete: ratio"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 026 (id=104243996): [title="Mustang: entrada"] [unit="dB"] [type = Float, default = 0.500000, unit = 0]
+Info:  =>Parameter 026 (id=104243996): getParamValueByString ("0,0 dB") doesn't return the original normalized value! Got 0.500125 instead of 0.500000.
+Info:     Parameter 027 (id=1084090727): [title="Mustang: umbral"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:  =>Parameter 027 (id=1084090727): getParamValueByString ("0,0") doesn't return the original normalized value! Got 0.002625 instead of 0.000000.
+Info:     Parameter 028 (id=104244326): [title="Mustang: constante de tiempo"] [unit=""] [type = Float, default = 0.166667, unit = 0]
+Info:     Parameter 029 (id=281904465): [title="Mustang: transitorios"] [unit="ms"] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 030 (id=104244125): [title="Mustang: lateral / vertical (M/S)"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 031 (id=1084086327): [title="Mustang: salida"] [unit="dB"] [type = Float, default = 0.500000, unit = 0]
+Info:  =>Parameter 031 (id=1084086327): getParamValueByString ("0,0 dB") doesn't return the original normalized value! Got 0.500125 instead of 0.500000.
+Info:     Parameter 032 (id=769170066): [title="Formación: umbral"] [unit="dB"] [type = Float, default = 0.666667, unit = 0]
+Info:     Parameter 033 (id=436008223): [title="Formación: ratio"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 034 (id=769152181): [title="Formación: ataque"] [unit=""] [type = Discrete, default = 1.000000, unit = 0]
+Info:     Parameter 035 (id=769168045): [title="Formación: release"] [unit=""] [type = Discrete, default = 1.000000, unit = 0]
+Info:     Parameter 036 (id=221557739): [title="Formación: ganancia"] [unit="dB"] [type = Float, default = 0.200000, unit = 0]
+Info:  =>Parameter 036 (id=221557739): getParamValueByString ("0,0 dB") doesn't return the original normalized value! Got 0.200125 instead of 0.200000.
+Info:     Parameter 037 (id=769158770): [title="Formación: filtro del sidechain"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 038 (id=732744490): [title="Clave"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 039 (id=769168890): [title="Formación: saturación VCA"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:  =>Parameter 039 (id=769168890): getParamValueByString ("0 %") doesn't return the original normalized value! Got 0.002625 instead of 0.000000.
+Info:     Parameter 040 (id=773352680): [title="Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 041 (id=1439283630): [title="Auto-ganancia"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 042 (id=95468472): [title="Delta"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 043 (id=106629499): [title="Fase invertida"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 044 (id=738950403): [title="Canal"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 045 (id=651215103): [title="Calidad"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 046 (id=3322092): [title="Directo (sin latencia)"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 047 (id=1886548852): [title="Program"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:  =>Parameter 047 (id=1886548852) is kIsProgramChange, but not a kIsList!
+[Succeeded]
+
+[MIDI Mapping]
+Info:  ===MIDI Mapping ====================================
+[Succeeded]
+
+[MIDI Learn]
+Info:  ===MIDI Learn ====================================
+Info:  No MIDI Learn interface supplied!
+[Succeeded]
+
+[Scan Units]
+Info:  ===Scan Units ====================================
+Info:  This component has 1 unit(s).
+Info:     Unit000 (ID = 0): "Root Unit" (parent ID = -1, programlist ID = 1886548852)
+[Succeeded]
+
+[Scan Programs]
+Info:  ===Scan Programs ====================================
+Info:  Programlist 000 (id=1886548852):  "Factory Presets" (60 programs).
+Info:  Programlist 000->Program 000: "En blanco"
+Info:  Programlist 000->Program 001: "Cabina · Voz - Control suave"
+Info:  Programlist 000->Program 002: "Cabina · Voz - Al frente"
+Info:  Programlist 000->Program 003: "Cabina · Bombo - Pegada"
+Info:  Programlist 000->Program 004: "Cabina · Caja - Cuerpo"
+Info:  Programlist 000->Program 005: "Cabina · Bajo - Nivelado"
+Info:  Programlist 000->Program 006: "Cabina · Guitarra acústica - Natural"
+Info:  Programlist 000->Program 007: "Cabina · Bus de batería - Pegamento"
+Info:  Programlist 000->Program 008: "Cabina · Máster - Glue suave"
+Info:  Programlist 000->Program 009: "Cabina · Electrónica - Bombeo"
+Info:  Programlist 000->Program 010: "Cabina · Pop - Voz pop"
+Info:  Programlist 000->Program 011: "Cabina · Rock - Batería aplastada en paralelo"
+Info:  Programlist 000->Program 012: "Cabina · Urbano - 808 controlado"
+Info:  Programlist 000->Program 013: "Cabina · Paralelo - Compresión New York"
+Info:  Programlist 000->Program 014: "Cabina · Picos - Cazar picos"
+Info:  Programlist 000->Program 015: "Cabina · Sidechain - Sin graves en el detector"
+Info:  Programlist 000->Program 016: "Nivelador · Voz - Nivelado clásico (Gray)"
+Info:  Programlist 000->Program 017: "Nivelador · Voz - Directo (Silver)"
+Info:  Programlist 000->Program 018: "Nivelador · Bajo - Cálido (LA-2)"
+Info:  Programlist 000->Program 019: "Nivelador · Cuerdas y metales - Suave (LA-2)"
+Info:  Programlist 000->Program 020: "Nivelador · Batería - Rápido (Silver)"
+Info:  Programlist 000->Program 021: "Nivelador · Guitarra acústica - Rasgueo"
+Info:  Programlist 000->Program 022: "Nivelador · Pop - Voz delante"
+Info:  Programlist 000->Program 023: "Nivelador · Soul - Voz con cuerpo"
+Info:  Programlist 000->Program 024: "Nivelador · Limitar - Picos de la voz"
+Info:  Programlist 000->Program 025: "Nivelador · Paralelo - Densidad"
+Info:  Programlist 000->Program 026: "Nivelador · Sibilancia - Menos sensible al brillo"
+Info:  Programlist 000->Program 027: "Sesenta y Siete · Voz - Clásico 4:1"
+Info:  Programlist 000->Program 028: "Sesenta y Siete · Voz - Agresivo 8:1"
+Info:  Programlist 000->Program 029: "Sesenta y Siete · Bombo - Ataque"
+Info:  Programlist 000->Program 030: "Sesenta y Siete · Caja - Chasquido"
+Info:  Programlist 000->Program 031: "Sesenta y Siete · Sala de batería - Todos los botones"
+Info:  Programlist 000->Program 032: "Sesenta y Siete · Bajo - Gruñido (Rev A)"
+Info:  Programlist 000->Program 033: "Sesenta y Siete · Guitarra eléctrica - Más sustain"
+Info:  Programlist 000->Program 034: "Sesenta y Siete · Rock - Voz rock"
+Info:  Programlist 000->Program 035: "Sesenta y Siete · Urbano - Voz rap al frente"
+Info:  Programlist 000->Program 036: "Sesenta y Siete · Limitar - Limitador rápido 20:1"
+Info:  Programlist 000->Program 037: "Sesenta y Siete · Color - Solo color (Rev A)"
+Info:  Programlist 000->Program 038: "Mustang · Bus de batería - 1 · Punch"
+Info:  Programlist 000->Program 039: "Mustang · Bajo - 2 · Pulso"
+Info:  Programlist 000->Program 040: "Mustang · Voz - 3 · Voz"
+Info:  Programlist 000->Program 041: "Mustang · Cuerdas - 3 · Frase con golpe"
+Info:  Programlist 000->Program 042: "Mustang · Máster - 4 · Pegamento"
+Info:  Programlist 000->Program 043: "Mustang · Máster - 5 · Auto lento"
+Info:  Programlist 000->Program 044: "Mustang · Máster - 6 · Auto profundo"
+Info:  Programlist 000->Program 045: "Mustang · Máster - 7 · Constante Hankins"
+Info:  Programlist 000->Program 046: "Mustang · Jazz - Trío natural"
+Info:  Programlist 000->Program 047: "Mustang · Rock - Bus denso"
+Info:  Programlist 000->Program 048: "Mustang · M-S - Centro firme, lados libres"
+Info:  Programlist 000->Program 049: "Mustang · Color - Solo válvulas"
+Info:  Programlist 000->Program 050: "Formación · Máster - Clásico 2:1"
+Info:  Programlist 000->Program 051: "Formación · Bus de batería - Golpe"
+Info:  Programlist 000->Program 052: "Formación · Bus de batería - Aplastado en paralelo"
+Info:  Programlist 000->Program 053: "Formación · Mezcla - Pegamento suave"
+Info:  Programlist 000->Program 054: "Formación · Bus de guitarras - Unidas"
+Info:  Programlist 000->Program 055: "Formación · Pop - Mezcla pulida"
+Info:  Programlist 000->Program 056: "Formación · Rock - Bus con energía"
+Info:  Programlist 000->Program 057: "Formación · Urbano - El bombo manda"
+Info:  Programlist 000->Program 058: "Formación · Electrónica - Bombeo de bus"
+Info:  Programlist 000->Program 059: "Formación · Color - Saturación VCA"
+[Succeeded]
+
+[Terminate/Initialize]
+Info:  ===Terminate/Initialize ====================================
+[Succeeded]
+
+[Check Unit Structure]
+Info:  ===Check Unit Structure ====================================
+Info:  All units have valid parent IDs.
+[Succeeded]
+
+[Valid State Transition 32bits]
+Info:  ===Valid State Transition 32bits ====================================
+[Succeeded]
+
+[Valid State Transition 64bits]
+Info:  ===Valid State Transition 64bits ====================================
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Bus Consistency]
+Info:  ===Bus Consistency ====================================
+[Succeeded]
+
+[Bus Activation]
+Info:  ===Bus Activation ====================================
+Info:     Bus Activation: Input Audio Bus (0) (kMain)
+Info:     Bus Activation: Output Audio Bus (0) (kMain)
+[Succeeded]
+
+[Check Audio Bus Arrangement]
+Info:  ===Check Audio Bus Arrangement ====================================
+Info:     Check Input Audio Bus Arrangement (0)
+Info:     Check Output Audio Bus Arrangement (0)
+[Succeeded]
+
+[SideChain Arrangement]
+Info:  ===SideChain Arrangement ====================================
+[Succeeded]
+
+[Suspend/Resume]
+Info:  ===Suspend/Resume ====================================
+[Succeeded]
+
+[Note Expression]
+Info:  ===Note Expression ====================================
+Info:  No Note Expression interface supplied!
+[Succeeded]
+
+[Keyswitch]
+Info:  ===Keyswitch ====================================
+Info:  No Keyswitch interface supplied!
+[Succeeded]
+
+[ProcessContext Requirements]
+Info:  ===ProcessContext Requirements ====================================
+Info:  ProcessContextRequirements:
+Info:   - SystemTime
+Info:   - ContinousTimeSamples
+Info:   - ProjectTimeMusic
+Info:   - BarPosititionMusic
+Info:   - CycleMusic
+Info:   - SamplesToNextClock
+Info:   - Tempo
+Info:   - TimeSignature
+Info:   - Chord
+Info:   - FrameRate
+Info:   - TransportState
+[Succeeded]
+
+-------------------------------------------------------------
+TestSuite : Single Precision (32 bit) Tests
+-------------------------------------------------------------
+
+[Process Test]
+[Succeeded]
+
+[Process function running in another thread]
+Info:  ===Process function running in another thread ====================================
+[Succeeded]
+
+[Silence Flags]
+Info:  ===Silence Flags ====================================
+[Succeeded]
+
+[Silence Processing]
+Info:  ===Silence Processing ====================================
+[Succeeded]
+
+[Parameters Flush (no Buffer)]
+Info:  ===Parameters Flush (no Buffer) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (only numChannel==0)]
+Info:  ===Parameters Flush 2 (only numChannel==0) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (no Buffer, no parameter change)]
+Info:  ===Parameters Flush 2 (no Buffer, no parameter change) ====================================
+[Succeeded]
+
+[Variable Block Size]
+Info:  ===Variable Block Size ====================================
+[Succeeded]
+
+[Process Format]
+Info:  ===Process Format ====================================
+Info:  ***Tested Sample Rates***
+Info:        22050 Hz - processed successfully!
+Info:        32000 Hz - processed successfully!
+Info:        44100 Hz - processed successfully!
+Info:        48000 Hz - processed successfully!
+Info:        88200 Hz - processed successfully!
+Info:        96000 Hz - processed successfully!
+Info:       192000 Hz - processed successfully!
+Info:       384000 Hz - processed successfully!
+Info:    1234.5678 Hz - processed successfully!
+Info:    12345.678 Hz - processed successfully!
+Info:    123456.78 Hz - processed successfully!
+Info:    1234567.8 Hz - processed successfully!
+[Succeeded]
+
+[Parameter Bypass persistence]
+Info:  ===Parameter Bypass persistence ====================================
+[Succeeded]
+
+[In: Stereo: 2 Channels, Out: Stereo: 2 Channels]
+Info:  ===In: Stereo: 2 Channels, Out: Stereo: 2 Channels ====================================
+[Succeeded]
+
+[In: Mono: 1 Channels, Out: Mono: 1 Channels]
+Info:  ===In: Mono: 1 Channels, Out: Mono: 1 Channels ====================================
+[Succeeded]
+
+[Accuracy: Block, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Block, 1 Parameters, Change every100 Samples ====================================
+[Succeeded]
+
+[Accuracy: Sample, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Sample, 1 Parameters, Change every100 Samples ====================================
+Info:     Not all points have been read via IParameterChanges
+Info:     Not all points have been read via IParameterChanges
+[Succeeded]
+
+-------------------------------------------------------------
+TestSuite : Double Precision (64 bit) Tests
+-------------------------------------------------------------
+
+[Process Test]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Process function running in another thread]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Silence Flags]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Silence Processing]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Parameters Flush (no Buffer)]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Parameters Flush 2 (only numChannel==0)]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Parameters Flush 2 (no Buffer, no parameter change)]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Variable Block Size]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Process Format]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Parameter Bypass persistence]
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[In: Stereo: 2 Channels, Out: Stereo: 2 Channels]
+Info:  ===In: Stereo: 2 Channels, Out: Stereo: 2 Channels ====================================
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[In: Mono: 1 Channels, Out: Mono: 1 Channels]
+Info:  ===In: Mono: 1 Channels, Out: Mono: 1 Channels ====================================
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Accuracy: Block, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Block, 1 Parameters, Change every100 Samples ====================================
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+[Accuracy: Sample, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Sample, 1 Parameters, Change every100 Samples ====================================
+Info:  64bit Audio Processing not supported.
+[Succeeded]
+
+-------------------------------------------------------------
+Result: 47 tests passed, 0 tests failed
+-------------------------------------------------------------

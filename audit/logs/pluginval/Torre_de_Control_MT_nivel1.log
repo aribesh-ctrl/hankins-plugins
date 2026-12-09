@@ -1,0 +1,28 @@
+Started validating: /home/claude/HankinsCollection/build/Torre_artefacts/Release/VST3/Torre de Control MT.vst3
+Random seed: 0x6ac4031
+Validation started
+Strictness level: 1
+-----------------------------------------------------------------
+Starting tests in: pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Torre_artefacts/Release/VST3/Torre de Control MT.vst3...
+Num plugins found: 1
+
+Testing plugin: VST3-Torre de Control MT-26846859-682a61eb
+Hankins Studio: Torre de Control MT v0.13.0
+Completed tests in pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Torre_artefacts/Release/VST3/Torre de Control MT.vst3
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (cold)...
+Completed tests in pluginval / Open plugin (cold)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (warm)...
+Running tests 1 times
+Completed tests in pluginval / Open plugin (warm)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin info...
+
+Plugin name: Torre de Control MT
+Alternative names: Torre de Control MT
+SupportsDoublePrecision: no
+Reported latency: 0
+Reported taillength: 0
+Completed tests in pluginval / Plugin info
+SUCCESS

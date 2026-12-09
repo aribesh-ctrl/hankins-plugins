@@ -1,0 +1,28 @@
+Started validating: /home/claude/HankinsCollection/build/Niebla_artefacts/Release/VST3/Niebla NR.vst3
+Random seed: 0x635bf4f
+Validation started
+Strictness level: 1
+-----------------------------------------------------------------
+Starting tests in: pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Niebla_artefacts/Release/VST3/Niebla NR.vst3...
+Num plugins found: 1
+
+Testing plugin: VST3-Niebla NR-ae83b10c-622980c5
+Hankins Studio: Niebla NR v0.13.0
+Completed tests in pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Niebla_artefacts/Release/VST3/Niebla NR.vst3
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (cold)...
+Completed tests in pluginval / Open plugin (cold)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (warm)...
+Running tests 1 times
+Completed tests in pluginval / Open plugin (warm)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin info...
+
+Plugin name: Niebla NR
+Alternative names: Niebla NR
+SupportsDoublePrecision: no
+Reported latency: 0
+Reported taillength: 0
+Completed tests in pluginval / Plugin info
+SUCCESS

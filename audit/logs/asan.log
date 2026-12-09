@@ -1,0 +1,472 @@
+Contador de reservas: funciona
+
+=== Altitud Maxima L ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 120, declarada 120 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 120, declarada 120
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -2.2 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       22.97 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico -1.0 dB, CPU 23.2 %  -200 dBFS: pico -190.1 dB, CPU 23.0 %  
+  PASS I. Guardar y cargar el estado en otra instancia            19 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 23.2 %  8: 151.6 %  16: 303.5 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 19 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    2.4 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Altitud Maxima L: PASS 22 FAIL 0 OTROS 0
+
+=== Brisa DS ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 0, declarada 0 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 0, declarada 0
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -10.5 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       1.16 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 41.5 dB, CPU 1.3 %  -200 dBFS: pico -198.5 dB, CPU 1.2 %  
+  PASS I. Guardar y cargar el estado en otra instancia            14 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 1.2 %  8: 10.0 %  16: 34.6 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 14 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    0.4 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Brisa DS: PASS 22 FAIL 0 OTROS 0
+
+=== Cabina C ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 0, declarada 0 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 0, declarada 0
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -8.1 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       1.85 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 41.7 dB, CPU 1.9 %  -200 dBFS: pico -190.1 dB, CPU 1.9 %  
+  PASS I. Guardar y cargar el estado en otra instancia            47 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 1.8 %  8: 18.8 %  16: 39.7 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 47 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    24.0 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Cabina C: PASS 22 FAIL 0 OTROS 0
+
+=== Canal Hankins CH ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 0, declarada 0 muestras
+  NOT TESTED C2. Latencia con el primer preset (correlacion con ruido rosa) medida 3, declarada 0 (efecto que cambia la fase/tiempo: revisar a mano)
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -7.6 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       3.26 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 39.3 dB, CPU 3.4 %  -200 dBFS: pico -192.0 dB, CPU 3.2 %  
+  PASS I. Guardar y cargar el estado en otra instancia            36 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 3.2 %  8: 29.6 %  16: 61.3 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 36 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    15.6 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Canal Hankins CH: PASS 21 FAIL 0 OTROS 1
+
+=== Carga Pesada FT ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 3, declarada 3 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 4, declarada 3
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -4.5 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       1.82 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 33.0 dB, CPU 2.0 %  -200 dBFS: pico -185.3 dB, CPU 1.8 %  
+  PASS I. Guardar y cargar el estado en otra instancia            14 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 2.0 %  8: 20.2 %  16: 42.5 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 14 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    9.8 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Carga Pesada FT: PASS 22 FAIL 0 OTROS 0
+
+=== Chispa XC ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 0, declarada 0 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 0, declarada 0
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -8.0 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       1.98 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 44.0 dB, CPU 2.3 %  -200 dBFS: pico -196.1 dB, CPU 3.0 %  
+  PASS I. Guardar y cargar el estado en otra instancia            13 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 2.2 %  8: 18.4 %  16: 37.4 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 13 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    19.8 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Chispa XC: PASS 22 FAIL 0 OTROS 0
+
+=== Cleaner CL ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 1024, declarada 1024 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 1024, declarada 1024
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -8.3 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       1.83 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 43.8 dB, CPU 1.7 %  -200 dBFS: pico -196.2 dB, CPU 1.6 %  
+  PASS I. Guardar y cargar el estado en otra instancia            12 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 1.7 %  8: 13.8 %  16: 27.8 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 12 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    1.2 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Cleaner CL: PASS 22 FAIL 0 OTROS 0
+
+=== Diapason TU ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  N/A  C. Latencia                                                medidor: no modifica el audio
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -8.2 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       0.34 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 43.9 dB, CPU 0.3 %  -200 dBFS: pico -196.1 dB, CPU 0.4 %  
+  PASS I. Guardar y cargar el estado en otra instancia            12 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 0.3 %  8: 3.0 %  16: 6.0 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 12 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    0.4 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Diapason TU: PASS 19 FAIL 0 OTROS 1
+
+=== Eco Charlie DL ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 0, declarada 0 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 0, declarada 0
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -7.0 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -421.8 dBFS (cola declarada 0.5 s)
+  PASS F2. CPU en silencio (sin denormales)                       1.08 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 44.0 dB, CPU 1.3 %  -200 dBFS: pico -195.0 dB, CPU 1.2 %  
+  PASS I. Guardar y cargar el estado en otra instancia            21 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 1.3 %  8: 10.5 %  16: 22.4 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 21 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    7.9 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Eco Charlie DL: PASS 22 FAIL 0 OTROS 0
+
+=== Hangar RB ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 0, declarada 0 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 0, declarada 0
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -8.2 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -147.7 dBFS (cola declarada 2.5 s)
+  PASS F2. CPU en silencio (sin denormales)                       4.35 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 43.8 dB, CPU 4.4 %  -200 dBFS: pico -196.2 dB, CPU 4.4 %  
+  PASS I. Guardar y cargar el estado en otra instancia            22 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 4.4 %  8: 41.5 %  16: 84.5 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 22 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    6.8 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Hangar RB: PASS 22 FAIL 0 OTROS 0
+
+=== Controlador VX ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 0, declarada 0 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 0, declarada 0
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -4.1 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       1.13 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 0.0 dB, CPU 1.2 %  -200 dBFS: pico -197.2 dB, CPU 1.1 %  
+  PASS I. Guardar y cargar el estado en otra instancia            12 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 1.1 %  8: 9.7 %  16: 18.6 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 12 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    3.1 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Controlador VX: PASS 22 FAIL 0 OTROS 0
+
+=== Niebla NR ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 2048, declarada 2048 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 2048, declarada 2048
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -8.5 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       12.44 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 43.5 dB, CPU 12.5 %  -200 dBFS: pico -196.1 dB, CPU 11.9 %  
+  PASS I. Guardar y cargar el estado en otra instancia            17 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 12.4 %  8: 98.4 %  16: 197.2 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 17 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    1.5 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -136.5 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Niebla NR: PASS 22 FAIL 0 OTROS 0
+
+=== Pista Libre GT ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 240, declarada 240 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 240, declarada 240
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -8.8 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 2.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       1.38 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 43.1 dB, CPU 1.4 %  -200 dBFS: pico -204.5 dB, CPU 1.4 %  
+  PASS I. Guardar y cargar el estado en otra instancia            19 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 1.4 %  8: 11.6 %  16: 23.2 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 19 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    -0.9 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Pista Libre GT: PASS 22 FAIL 0 OTROS 0
+
+=== Sonrisa RS ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 0, declarada 0 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 0, declarada 0
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -8.2 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 4.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       0.33 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 43.9 dB, CPU 0.3 %  -200 dBFS: pico -196.1 dB, CPU 0.3 %  
+  PASS I. Guardar y cargar el estado en otra instancia            13 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 0.3 %  8: 11.0 %  16: 23.1 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 13 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    23.2 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Sonrisa RS: PASS 22 FAIL 0 OTROS 0
+
+=== Karman CP ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 512, declarada 512 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 512, declarada 512
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -14.2 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       0.70 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 37.9 dB, CPU 0.7 %  -200 dBFS: pico -202.1 dB, CPU 0.7 %  
+  PASS I. Guardar y cargar el estado en otra instancia            12 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 0.7 %  8: 5.9 %  16: 99.7 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 12 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    3.8 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Karman CP: PASS 22 FAIL 0 OTROS 0
+
+=== Low Pass BX ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 0, declarada 0 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 0, declarada 0
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -7.9 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -482.5 dBFS (cola declarada 0.5 s)
+  PASS F2. CPU en silencio (sin denormales)                       0.95 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 44.2 dB, CPU 0.9 %  -200 dBFS: pico -196.1 dB, CPU 0.9 %  
+  PASS I. Guardar y cargar el estado en otra instancia            22 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 0.9 %  8: 7.6 %  16: 15.3 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 22 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    9.0 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Low Pass BX: PASS 22 FAIL 0 OTROS 0
+
+=== Torre de Control MT ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  N/A  C. Latencia                                                medidor: no modifica el audio
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -8.2 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       11.25 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 43.9 dB, CPU 11.0 %  -200 dBFS: pico -196.1 dB, CPU 10.9 %  
+  PASS I. Guardar y cargar el estado en otra instancia            9 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 11.2 %  8: 89.4 %  16: 182.2 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 9 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    -2.2 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Torre de Control MT: PASS 19 FAIL 0 OTROS 1
+
+=== Turbulencia Cero DY ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 2048, declarada 2048 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 2048, declarada 2048
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -10.7 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.0 s)
+  PASS F2. CPU en silencio (sin denormales)                       10.14 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 41.4 dB, CPU 10.1 %  -200 dBFS: pico -196.1 dB, CPU 10.2 %  
+  PASS I. Guardar y cargar el estado en otra instancia            16 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 10.0 %  8: 82.6 %  16: 164.7 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 16 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  PASS L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    -1.3 dBFS
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -136.5 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Turbulencia Cero DY: PASS 22 FAIL 0 OTROS 0
+
+=== Flight EQ ===
+  PASS A. 44,1-192 kHz x bloques 16-16384: sin NaN, sin saltos, latencia estable 42/42
+  PASS A2. Mismo resultado con bloques de 64 y 2048 que con 512   peor diferencia -300.0 dB ()
+  PASS B. Bloques variables (1-2048) y de longitud cero           diferencia con bloque fijo -300.0 dB
+  PASS C. Latencia medida con impulso = declarada (en blanco)     medida 0, declarada 0 muestras
+  PASS C2. Latencia con el primer preset (correlacion con ruido rosa) medida 0, declarada 0
+  PASS D. Bypass: cancelacion con la entrada retrasada            residuo -600.0 dBFS
+  PASS E. Pista mono (1 entrada / 1 salida)                       pico -9.2 dBFS
+  PASS E2. Configuracion no soportada (5.1) rechazada con seguridad rechazada
+  PASS F. Silencio tras senal fuerte: la cola se apaga            ultimo medio segundo -600.0 dBFS (cola declarada 0.1 s)
+  PASS F2. CPU en silencio (sin denormales)                       0.96 % de un nucleo
+  PASS G. Recuperacion tras NaN / infinitos en la entrada         salida valida 2 s despues
+  PASS H. Senales extremas (+40 dBFS y -200 dBFS)                 +40 dBFS: pico 42.9 dB, CPU 1.0 %  -200 dBFS: pico -197.1 dB, CPU 1.0 %  
+  PASS I. Guardar y cargar el estado en otra instancia            151 parametros, 0 distintos 
+  PASS I2. Estados corruptos, truncados, vacios o ajenos          sin fallos; el plugin sigue funcionando
+  PASS J. Instancias independientes (1-64) con parametros distintos la primera no cambia
+  PASS J2. CPU total con 1 / 8 / 16 / 32 / 64 instancias (un nucleo) 1: 1.0 %  8: 18.1 %  16: 37.9 %  
+  PASS K. Inventario de parametros y escritura de valores (texto -> valor) 151 parametros
+  PASS L. Valores extremos combinados al azar: sin NaN ni infinitos salida siempre valida
+  INFO L2. Pico maximo con mandos al extremo (entrada -6 dBFS)    45.7 dBFS (ganancia acumulada por diseno; revisar si es aceptable)
+  PASS M. En blanco: barrido, ruido rosa y multitono sin cambios  residuo -300.0 dBFS
+  PASS N. Sin reservar memoria en el hilo de audio (proceso continuo) 0 reservas en 1 s
+  PASS N2. Sin reservar memoria al automatizar todos los mandos   0 reservas en 1 s con cambios cada 8 bloques
+RESUMEN Flight EQ: PASS 21 FAIL 0 OTROS 1

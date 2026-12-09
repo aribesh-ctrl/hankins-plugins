@@ -1,0 +1,28 @@
+Started validating: /home/claude/HankinsCollection/build/Techo_artefacts/Release/VST3/Karman CP.vst3
+Random seed: 0x61d5adb
+Validation started
+Strictness level: 1
+-----------------------------------------------------------------
+Starting tests in: pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Techo_artefacts/Release/VST3/Karman CP.vst3...
+Num plugins found: 1
+
+Testing plugin: VST3-Karman CP-1c83caac-682a7cba
+Hankins Studio: Karman CP v0.13.0
+Completed tests in pluginval / Scan for plugins located in: /home/claude/HankinsCollection/build/Techo_artefacts/Release/VST3/Karman CP.vst3
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (cold)...
+Completed tests in pluginval / Open plugin (cold)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Open plugin (warm)...
+Running tests 1 times
+Completed tests in pluginval / Open plugin (warm)
+-----------------------------------------------------------------
+Starting tests in: pluginval / Plugin info...
+
+Plugin name: Karman CP
+Alternative names: Karman CP
+SupportsDoublePrecision: no
+Reported latency: 0
+Reported taillength: 0
+Completed tests in pluginval / Plugin info
+SUCCESS

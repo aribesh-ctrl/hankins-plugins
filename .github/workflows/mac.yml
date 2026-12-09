@@ -1,0 +1,39 @@
+# Compila la colección en un Mac de GitHub y deja el instalador para descargar.
+# Se lanza sola en cada cambio de la rama main, o a mano desde la pestaña Actions.
+name: Instalador Mac
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-14
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Herramientas
+        run: brew install ninja
+
+      - name: Compilar y empaquetar (universal Apple Silicon + Intel)
+        run: bash scripts/build_mac_installer.sh
+
+      - name: Validar los AU
+        continue-on-error: true
+        run: |
+          sudo installer -pkg "dist/$(ls dist | grep -m1 'Collection.*\.pkg')" -target /
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -a | grep -i hankins | tee dist/auval_lista.txt
+          for code in $(auval -a | grep -i hankins | awk '{print $1" "$2" "$3}' | tr ' ' ':'); do
+            IFS=: read t s m <<< "$code"
+            auval -v "$t" "$s" "$m" > "dist/auval_${s}.txt" 2>&1 && echo "OK $s" || echo "FALLO $s"
+          done
+
+      - name: Subir el instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hankins-Studio-Mac
+          path: dist/
+          retention-days: 30
