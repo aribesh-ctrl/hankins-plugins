@@ -286,7 +286,7 @@ public:
                     return im; }();
                 d.image (logo, L - 6, 20, 78, 78);
                 d.text (L + 86, 52, 22, true, paper, T ("CAJA NEGRA"), 2.2f);
-                d.text (L + 88, 72, 8.5f, true, paper, T ("INFORME DE SONORIDAD  ·  BY HANKINS STUDIO"), 1.6f);
+                d.text (L + 88, 72, 8.5f, true, paper, T ("INFORME DE SONORIDAD  ·  BY ALEX HANKINS"), 1.6f);
                 const auto when = juce::Time::getCurrentTime().formatted ("%d/%m/%Y  %H:%M");
                 d.text (L + 88, 92, 9, false, paper, (title.isNotEmpty() ? title + T ("  ·  ") : juce::String()) + when);
             }

@@ -32,7 +32,7 @@ inline void paintHeader (juce::Graphics& g, juce::Rectangle<int> h, const juce::
 
     g.setFont (theme::font (9.5f, 600, 0.32f));
     g.setColour (theme::fg().withAlpha (0.8f));
-    g.drawText ("BY HANKINS STUDIO", tx + 2, h.getY() + 44, 260, 14, juce::Justification::centredLeft);
+    g.drawText ("BY ALEX HANKINS", tx + 2, h.getY() + 44, 260, 14, juce::Justification::centredLeft);
 
     g.setColour (theme::fg());
     g.fillRect (0, h.getBottom() - 3, g.getClipBounds().getRight(), 2);

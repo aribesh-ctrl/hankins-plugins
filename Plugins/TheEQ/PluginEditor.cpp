@@ -326,7 +326,7 @@ void TheEQAudioProcessorEditor::paint (juce::Graphics& g)
 
         g.setFont (theme::font (9.5f, 600, 0.32f));
         g.setColour (theme::fg().withAlpha (0.8f));
-        g.drawText ("BY HANKINS STUDIO", tx + 2, h.getY() + 44, 220, 14, juce::Justification::centredLeft);
+        g.drawText ("BY ALEX HANKINS", tx + 2, h.getY() + 44, 220, 14, juce::Justification::centredLeft);
 
         // Doble filete inferior (eco del doble aro del sello)
         g.setColour (theme::fg());
