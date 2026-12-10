@@ -94,6 +94,7 @@ private:
         bool dAnalogQ = false;
 
         bool running = false;          // procesando en la cadena IIR
+        double wet = -1.0;             // filtros sin ganancia (corte, paso...): encender/apagar con fundido
         double env = 0.0;              // envolvente del detector (lineal)
         double dynGain = 0.0;          // dB
         double detFreq = -1.0, detQ = -1.0; int detType = -1;

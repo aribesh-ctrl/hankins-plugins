@@ -282,12 +282,18 @@ void TheEQAudioProcessor::processBand (int b, BandState& st, float* const* ch, i
         return;
     }
 
-    const bool shouldRun = hasGain ? (on || std::abs (st.gain) > 0.01) : on;
+    // Los filtros sin ganancia (corte de graves o agudos, paso banda...) no pueden "bajar a 0 dB":
+    // al encenderlos o apagarlos se funden en 10 ms con la senal directa (antes saltaban: clic)
+    const double wTarget = (hasGain || on) ? 1.0 : 0.0;
+    if (st.wet < 0.0 || hasGain) st.wet = wTarget;
+    const bool shouldRun = hasGain ? (on || std::abs (st.gain) > 0.01) : (on || st.wet > 1.0e-4);
     if (! shouldRun)
     {
         st.running = false;
+        st.wet = wTarget;
         return;
     }
+    if (! hasGain && ! st.running) st.wet = 0.0;   // entra desde la senal directa
 
     bool force = false;
     if (! st.running || st.dType != (int) type || st.dSlope != slope || st.dAnalogQ != analogQ)
@@ -328,29 +334,32 @@ void TheEQAudioProcessor::processBand (int b, BandState& st, float* const* ch, i
         return x;
     };
 
+    const double wStep = 1.0 / (0.01 * fs);
+    auto runMix = [&st, &runCascade] (int channel, double x) { const double y = runCascade (channel, x); return st.wet >= 1.0 ? y : x + st.wet * (y - x); };
     for (int i = start; i < start + n; ++i)
     {
+        if (st.wet != wTarget) st.wet = wTarget > st.wet ? std::min (wTarget, st.wet + wStep) : std::max (wTarget, st.wet - wStep);
         if (numCh == 1)
         {
-            ch[0][i] = (float) runCascade (0, ch[0][i]);
+            ch[0][i] = (float) runMix (0, ch[0][i]);
             continue;
         }
 
         const double l = ch[0][i], r = ch[1][i];
         switch (place)
         {
-            case Placement::Stereo: ch[0][i] = (float) runCascade (0, l); ch[1][i] = (float) runCascade (1, r); break;
-            case Placement::Left:   ch[0][i] = (float) runCascade (0, l); break;
-            case Placement::Right:  ch[1][i] = (float) runCascade (1, r); break;
+            case Placement::Stereo: ch[0][i] = (float) runMix (0, l); ch[1][i] = (float) runMix (1, r); break;
+            case Placement::Left:   ch[0][i] = (float) runMix (0, l); break;
+            case Placement::Right:  ch[1][i] = (float) runMix (1, r); break;
             case Placement::Mid:
             {
-                const double m = runCascade (0, 0.5 * (l + r)), s = 0.5 * (l - r);
+                const double m = runMix (0, 0.5 * (l + r)), s = 0.5 * (l - r);
                 ch[0][i] = (float) (m + s); ch[1][i] = (float) (m - s);
                 break;
             }
             case Placement::Side:
             {
-                const double m = 0.5 * (l + r), s = runCascade (1, 0.5 * (l - r));
+                const double m = 0.5 * (l + r), s = runMix (1, 0.5 * (l - r));
                 ch[0][i] = (float) (m + s); ch[1][i] = (float) (m - s);
                 break;
             }

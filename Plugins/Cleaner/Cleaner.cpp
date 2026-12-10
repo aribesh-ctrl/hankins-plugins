@@ -1,5 +1,5 @@
 // ============================================================================
-//  Cavok, by Hankins Studio
+//  Loud&Clear, by Hankins Studio (antes Cavok)
 //  Limpieza de voz (referencias: iZotope RX Breath Control, Mouth De-click y
 //  De-plosive; Waves DeBreath):
 //   - Respiraciones: las detecta por nivel (muy por debajo de la voz) y por
@@ -83,9 +83,11 @@ class CleanerProcessor : public hs::PluginBase
 public:
     static constexpr int L = 1024, ringSize = 4096, frame = 256, nFrames = 64;
 
-    CleanerProcessor() : PluginBase (cleanerLayout(), "Cleaner", cleanerPresets(), "Cavok") {}
+    CleanerProcessor() : PluginBase (cleanerLayout(), "Cleaner", cleanerPresets(), "Loud&Clear") {}
 
     int currentLatency() const override { return L; }
+    // escucha y cruce de pops cambian con fundido: pasar de la senal directa al cruce (fase distinta) daba un clic
+    void requestStructure() override { output.requestStructure ({ bv (ids::listen) ? 1 : 0, v (ids::pops) > 0.5f ? 1 : 0 }); }
 
     void prepare (double, int, int) override { resetState(); }
 
@@ -106,8 +108,9 @@ public:
     {
         const int n = buffer.getNumSamples();
         const float red = v (ids::breath), bSens = v (ids::breathSens), cSens = v (ids::clicks), pSens = v (ids::pops);
-        const bool listen = bv (ids::listen);
-        const bool popsOn = pSens > 0.5f;
+        const bool listen = output.structure (0) == 1;   // la escucha cambia con fundido (sin clic)
+        const bool popsOn = output.structure (1) == 1;
+        if (popsOn != lastPopsOn) { for (auto& a : lfOut) for (auto& f : a) f.reset(); for (auto& a : hfOut) for (auto& f : a) f.reset(); lastPopsOn = popsOn; }
         const double gapDb = 24.0 - 0.18 * bSens, hfMin = 0.34 - 0.0022 * bSens;
         const double kClickThr = 15.0 - 0.11 * cSens;
         const double popMargin = 14.0 - 0.1 * pSens;
@@ -225,7 +228,7 @@ public:
     hs::ScopeRing<Col, 420> lane;
     std::atomic<int> clicksFixed { 0 };
     juce::AudioProcessorEditor* createEditor() override;
-    const juce::String getName() const override { return "Cavok"; }
+    const juce::String getName() const override { return "Loud&Clear"; }
 
 private:
     static constexpr int ctx = 96;
@@ -271,6 +274,7 @@ private:
     std::array<uint8_t, nFrames> breathFrames {}, popFrames {};
     std::array<dyn::Biquad, 2> hfDet, lfDet, midDet, hpDet, hfFrame;
     std::array<std::array<dyn::Biquad, 2>, 2> lfOut, hfOut;
+    bool lastPopsOn = false;
     float breathGain = 1, popGain = 0, accPeak = 0, breathGainMin = 1;
     int accN = 0;
     bool markBreath = false, markPop = false, markClick = false;

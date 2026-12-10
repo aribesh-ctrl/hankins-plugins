@@ -3,7 +3,7 @@
 // ============================================================================
 //  STFT en tiempo real con reconstruccion perfecta (Hann de analisis y de
 //  sintesis, solape del 75 %). Lo usan Niebla NR, Brissa (modo espectral)
-//  y Cavok.
+//  y Loud&Clear.
 //
 //  Latencia: N muestras (tamano de la FFT). Si el callback no toca los bins,
 //  la salida es la entrada retrasada N muestras (error ~1e-7).

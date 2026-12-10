@@ -111,7 +111,7 @@ public:
     // Directo: sin lookahead (la puerta abre con el golpe, sin latencia)
     int currentLatency() const override { return output.structure (1) == 1 ? 0 : lookFull; }
     // el tambor cambia los filtros: con fundido, para que no salte
-    void requestStructure() override { output.requestStructure ({ iv (ids::drum), bv (hs::cid::live) ? 1 : 0 }); }
+    void requestStructure() override { output.requestStructure ({ iv (ids::drum), bv (hs::cid::live) ? 1 : 0, bv (ids::listen) ? 1 : 0 }); }
     bool supportsLive() const override { return true; }
 
     void prepare (double sr, int, int) override
@@ -157,7 +157,7 @@ public:
         const double atkStep = (1.0 - floorG) / juce::jmax (1.0, v (ids::attack) * 0.001 * fs);
         const double relMul = dyn::dbToGain (-v (ids::range) / juce::jmax (1.0, v (ids::release) * 0.001 * fs));
         const int lenS = juce::roundToInt (v (ids::length) * 0.001 * fs);
-        const bool listen = bv (ids::listen), useAuto = bv (ids::autoThr);
+        const bool listen = output.structure (2) == 1, useAuto = bv (ids::autoThr);
         const double fastRel = std::exp (-1.0 / (0.004 * fs)), slowK = 1.0 - std::exp (-1.0 / (0.04 * fs)), kK = 1.0 - std::exp (-1.0 / (0.008 * fs)), kFast = 1.0 - std::exp (-1.0 / (0.0006 * fs));
         const int refr = (int) (0.04 * fs), capLen = (int) (0.008 * fs), ghostRefr = (int) (0.06 * fs);
         const int keepS = look + (int) (d.keepMs * 0.001 * fs);

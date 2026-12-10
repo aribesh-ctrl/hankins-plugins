@@ -105,7 +105,7 @@ public:
 
     // el modo (Fondo / Voz) cambia el tamano de la FFT y la latencia: con fundido
     int modeIndex() const { return output.structure (0); }
-    void requestStructure() override { output.requestStructure ({ iv (ids::mode) }); }
+    void requestStructure() override { output.requestStructure ({ iv (ids::mode), iv (ids::hum) }); }   // modo y zumbido con fundido
     int currentLatency() const override { return modeIndex() == 1 ? 512 : 2048; }
 
     void prepare (double sr, int, int nCh) override
@@ -128,7 +128,7 @@ public:
 
         // Zumbido: filtros de muesca en la frecuencia y sus armonicos
         currentFs = fs;
-        const int humIdx = iv (ids::hum);
+        const int humIdx = output.structure (1);
         if (humIdx > 0 && v (ids::humDepth) > 0.01f)
         {
             const double f0 = humIdx == 1 ? 50.0 : 60.0;

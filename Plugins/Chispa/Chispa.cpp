@@ -103,7 +103,20 @@ public:
     static constexpr int kBands = 12;
     ChispaProcessor() : PluginBase (chispaLayout(), "Chispa", chispaPresets(), "Chispa XC") { for (auto& b : bandDb) b = -100.0f; }
 
-    void prepare (double, int, int) override { resetState(); }
+    // El generador de armonicos trabaja sobremuestreado x4 (fase lineal): a la frecuencia
+    // normal sus armonicos por encima de Nyquist se plegaban (aliasing). Latencia fija,
+    // la misma con la chispa a 0 (se retrasa la senal), para que nunca salte.
+    void prepare (double, int maxBlock, int nCh) override
+    {
+        os = std::make_unique<juce::dsp::Oversampling<float>> ((size_t) juce::jmax (1, nCh), (size_t) 2,
+                juce::dsp::Oversampling<float>::filterHalfBandFIREquiripple, true, true);
+        os->initProcessing ((size_t) juce::jmax (32, maxBlock));
+        osLat = juce::roundToInt (os->getLatencyInSamples());
+        for (auto& d : dly) d.assign ((size_t) juce::jmax (1, osLat), 0.0f);
+        resetState();
+    }
+    int currentLatency() const override { return osLat; }
+    void requestStructure() override { output.requestStructure ({ bv (ids::listen) ? 1 : 0, (v (ids::amount) > 0.05f || bv (ids::listen)) ? 1 : 0 }); }
     void resetState() override
     {
         for (auto& c : hp1) for (auto& f : c) f.reset();
@@ -111,6 +124,9 @@ public:
         for (auto& c : air) for (auto& f : c) f.reset();
         for (auto& c : bandF) for (auto& f : c) f.reset();
         for (auto& e : bandE) e = 0;
+        if (os) os->reset();
+        for (auto& d : dly) std::fill (d.begin(), d.end(), 0.0f);
+        dpos = 0; rate = -1;
         envF = { 0, 0 }; addS = inS = 0; addedDb = -100.0f; lastF = -1; outS = -1; lastMode = -1; bandsReady = false;
     }
 
@@ -120,37 +136,56 @@ public:
         const float amt = v (ids::amount) / 100.0f;
         const float outT = (float) dyn::dbToGain (v (ids::out));
         if (outS < 0) outS = outT;
-        const bool listen = bv (ids::listen);
-        if (amt <= 0.0005f && ! listen)
+        const bool listen = output.structure (0) == 1;   // la escucha cambia con fundido (sin clic)
+        if (output.structure (1) == 0 || os == nullptr)
         {
-            const float step = (outT - outS) / (float) n;
-            for (int c = 0; c < nCh; ++c) { float g = outS; auto* x = buffer.getWritePointer (c); for (int i = 0; i < n; ++i) { g += step; x[i] *= g; } }
-            outS = outT; decayBands (n); measureAdded (0.0, 0.0, n); return;
+            // sin chispa: solo el retraso fijo (igual al del sobremuestreo) y la salida
+            const int L = (int) dly[0].size();
+            for (int c = 0; c < nCh; ++c)
+            {
+                auto* x = buffer.getWritePointer (c); auto& d = dly[(size_t) c]; int p = dpos; float g = outS;
+                const float step = (outT - outS) / (float) n;
+                for (int i = 0; i < n; ++i) { const float in = x[i]; x[i] = osLat > 0 ? d[(size_t) p] : in; d[(size_t) p] = in; if (++p >= L) p = 0; g += step; x[i] *= g; }
+                if (c == nCh - 1) dpos = p;
+            }
+            outS = outT; decayBands (n); measureAdded (0.0, 0.0, n, fs); return;
         }
+        // con chispa: la linea de retraso sigue al dia para cuando se apague
+        {
+            const int L = (int) dly[0].size(); int p = dpos;
+            for (int i = 0; i < n; ++i) { for (int c = 0; c < nCh; ++c) dly[(size_t) c][(size_t) p] = buffer.getSample (c, i); if (++p >= L) p = 0; }
+            dpos = p;
+        }
+        juce::dsp::AudioBlock<float> baseBlock (buffer.getArrayOfWritePointers(), (size_t) nCh, (size_t) n);
+        auto up = os->processSamplesUp (baseBlock);
+        const double R = fs * 4.0;
+        const int nu = (int) up.getNumSamples();
         const int m = juce::jlimit (0, 2, iv (ids::mode));
         double f = v (ids::freq);
         if (m == 2) f = std::max (f, 7000.0);   // Aire: siempre muy arriba
         f = std::min (f, 0.42 * fs);
-        if (std::abs (f - lastF) > 0.5 || m != lastMode)
+        if (std::abs (f - lastF) > 0.5 || m != lastMode || R != rate)
         {
-            for (auto& c : hp1) { c[0].highPass (f, fs); c[1].highPass (f, fs); }
-            for (auto& c : hp2) { c[0].highPass (f, fs); c[1].highPass (f * 1.1, fs); }   // limpia lo que el generador deja por debajo
-            for (auto& c : air) { c[0].lowPass (std::min (19000.0, 0.45 * fs), fs); c[1].lowPass (std::min (19000.0, 0.45 * fs), fs); }
-            lastF = f; lastMode = m;
+            for (auto& c : hp1) { c[0].highPass (f, R); c[1].highPass (f, R); }
+            for (auto& c : hp2) { c[0].highPass (f, R); c[1].highPass (f * 1.1, R); }   // limpia lo que el generador deja por debajo
+            for (auto& c : air) { c[0].lowPass (std::min (19000.0, 0.45 * fs), R); c[1].lowPass (std::min (19000.0, 0.45 * fs), R); }
+            if (R != rate) bandsReady = false;
+            lastF = f; lastMode = m; rate = R;
         }
-        if (! bandsReady) setupBands();
+        if (! bandsReady) setupBands (R);
         const double drive = 1.0 + 9.0 * v (ids::drive) / 100.0;
-        const double aEnv = 1.0 - std::exp (-1.0 / (0.010 * fs));
-        const float step = (outT - outS) / (float) n;
+        const double aEnv = 1.0 - std::exp (-1.0 / (0.010 * R));
+        const float step = (outT - outS) / (float) nu;
         float g = outS;
         double addE = 0, inE = 0;
-        for (int i = 0; i < n; ++i)
+        for (int i = 0; i < nu; ++i)
         {
             g += step;
             double hMono = 0;
             for (int c = 0; c < nCh; ++c)
             {
-                const double x = buffer.getSample (c, i);
+                float* uc = up.getChannelPointer ((size_t) c);
+                const double x = uc[i];
                 const double hi = hp1[(size_t) c][1].process (hp1[(size_t) c][0].process (x));
                 // generador: la amplitud se normaliza con su propio nivel para que
                 // los armonicos sigan la dinamica (como el Aphex) y no se embarren
@@ -170,18 +205,19 @@ public:
                 hMono += h;
                 addE += (amt * h * 1.4) * (amt * h * 1.4); inE += x * x;
                 const double y = listen ? h * 2.0 : x + amt * h * 1.4;
-                buffer.setSample (c, i, (float) (y * g));
+                uc[i] = (float) (y * g);
             }
             // analizador por bandas de lo anadido
             hMono /= nCh;
             for (int b = 0; b < kBands; ++b)
             {
                 const double bv2 = bandF[(size_t) b][1].process (bandF[(size_t) b][0].process (hMono * amt));
-                bandE[(size_t) b] += 0.0005 * (bv2 * bv2 - bandE[(size_t) b]);
+                bandE[(size_t) b] += 0.000125 * (bv2 * bv2 - bandE[(size_t) b]);   // 0,0005 a la frecuencia normal (ahora x4)
             }
         }
+        os->processSamplesDown (baseBlock);
         outS = outT;
-        measureAdded (addE, inE, n);
+        measureAdded (addE, inE, nu, R);
         for (int b = 0; b < kBands; ++b) bandDb[(size_t) b] = (float) (10.0 * std::log10 (bandE[(size_t) b] + 1e-14) + 6.0);
     }
 
@@ -193,18 +229,18 @@ public:
     const juce::String getName() const override { return "Chispa XC"; }
 
 private:
-    void setupBands()
+    void setupBands (double R)
     {
         for (int b = 0; b < kBands; ++b)
         {
             const double fc = std::min (bandCentre (b), 0.45 * fs);
-            bandF[(size_t) b][0].highPass (fc / 1.15, fs, 1.4); bandF[(size_t) b][1].lowPass (fc * 1.15, fs, 1.4);   // mas estrechas: cada barra es su banda
+            bandF[(size_t) b][0].highPass (fc / 1.15, R, 1.4); bandF[(size_t) b][1].lowPass (fc * 1.15, R, 1.4);   // mas estrechas: cada barra es su banda
         }
         bandsReady = true;
     }
-    void measureAdded (double addE, double inE, int n)
+    void measureAdded (double addE, double inE, int n, double R)
     {
-        const double k = 1.0 - std::exp (-n / (0.25 * fs));
+        const double k = 1.0 - std::exp (-n / (0.25 * R));
         addS += k * (addE / n - addS); inS += k * (inE / n - inS);
         addedDb = inS < 1e-12 ? -100.0f : (float) juce::jmax (-100.0, 10.0 * std::log10 ((addS + 1e-20) / inS));
     }
@@ -219,6 +255,10 @@ private:
     float outS = -1;
     int lastMode = -1;
     bool bandsReady = false;
+    std::unique_ptr<juce::dsp::Oversampling<float>> os;
+    std::array<std::vector<float>, 2> dly;
+    int osLat = 0, dpos = 0;
+    double rate = -1;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ChispaProcessor)
 };

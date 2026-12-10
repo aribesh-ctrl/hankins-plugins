@@ -172,6 +172,7 @@ public:
         sub.prepare (sr);
         mono.assign ((size_t) juce::jmax (bs, 512), 0.0f);
         output.prepare (sr, juce::jmax (bs, 512), juce::jmax (1, juce::jmin (2, getTotalNumOutputChannels())));
+        output.requestStructure ({ v (ids::original) > 0.5f ? 1 : 0, v (ids::solo) > 0.5f ? 1 : 0 }); output.snapStructure();
         lastMode = -1;
     }
 
@@ -190,6 +191,7 @@ public:
         for (int c = nCh; c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, buffer.getNumSamples());
         if (nCh == 0) return;
 
+        output.requestStructure ({ v (ids::original) > 0.5f ? 1 : 0, v (ids::solo) > 0.5f ? 1 : 0 });   // con fundido (sin clic)
         output.process (buffer, nCh, flag (hs::cid::bypass), flag (hs::cid::autoGain), flag (hs::cid::delta),
                         [&] (juce::AudioBuffer<float>& b) { processChunk (b, nCh); }, flag (hs::cid::phase), juce::roundToInt (apvts.getRawParameterValue (hs::cid::channel)->load()));
     }
@@ -211,8 +213,8 @@ public:
         hp.freq = v (ids::freq);
         hp.intensity = v (ids::intensity) / 100.0;
         hp.color = v (ids::color) / 100.0;
-        hp.original = v (ids::original) > 0.5f;
-        hp.soloHarmonics = v (ids::solo) > 0.5f;
+        hp.original = output.structure (0) == 1;
+        hp.soloHarmonics = output.structure (1) == 1;
 
         SubEngine::Params sp;
         sp.rangeLo  = v (ids::lo);

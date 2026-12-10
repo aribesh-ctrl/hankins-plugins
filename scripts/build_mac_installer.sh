@@ -24,7 +24,7 @@ PKGS="$BUILD/pkgs"
 # objetivo de CMake : nombre del plugin (el del archivo .component / .vst3)
 PLUGINS=("TheEQ:Vuelo EQ" "TheBass:Vuelo Raso BX" "Cabina:Axial Compressor" "Torre:Caja Negra"
          "Altitud:Altitud Maxima L" "Locutor:Roger Vocal" "Niebla:Niebla NR" "Brisa:Brissa"
-         "Techo:Karman CP" "Cleaner:Cavok" "Hangar:Hangar RB" "Eco:Eco Charlie DL"
+         "Techo:Karman CP" "Cleaner:Loud and Clear" "Hangar:Hangar RB" "Eco:Eco Charlie DL"
          "Carga:Carga Pesada FT" "Chispa:Chispa XC" "Diapason:Tuning" "Sonrisa:Sonrisa RS"
          "Turbulencia:Damper Resonances" "Pista:Pista Libre GT" "Canal:Canal Hankins CH")
 

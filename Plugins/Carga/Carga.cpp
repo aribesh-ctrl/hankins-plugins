@@ -161,12 +161,21 @@ public:
         }
 
         // 1) graves aparte (si se protegen), color, empuje de entrada y compresor rapido enlazado
-        const double drive = dyn::dbToGain (24.0 * fat);
+        // el empuje de entrada va de la carga anterior a la nueva muestra a muestra (sin clics al moverla)
+        if (fatPrev < 0.0f) fatPrev = fat;
+        const bool fatMoving = std::abs (fat - fatPrev) > 1.0e-6f;
+        double drive = dyn::dbToGain (24.0 * fat);
         const double att = std::exp (-1.0 / (0.003 * fs)), rel = std::exp (-1.0 / (0.08 * fs)), grRel = std::exp (-1.0 / (0.06 * fs));
-        const double thr = -14.0, ratio = 1.0 + 5.0 * fat * ch.comp;
+        double ratio = 1.0 + 5.0 * fat * ch.comp;
+        const double thr = -14.0;
         float grMax = 0;
         for (int i = 0; i < n; ++i)
         {
+            if (fatMoving)
+            {
+                const double fi = fatPrev + (fat - fatPrev) * (double) (i + 1) / (double) n;
+                drive = dyn::dbToGain (24.0 * fi); ratio = 1.0 + 5.0 * fi * ch.comp;
+            }
             double pk = 0;
             for (int c = 0; c < nCh; ++c)
             {
@@ -189,6 +198,7 @@ public:
             const float g = (float) dyn::dbToGain (-gr);
             for (int c = 0; c < nCh; ++c) buffer.setSample (c, i, buffer.getSample (c, i) * g);
         }
+        fatPrev = fat;
 
         // 2) saturacion sobremuestreada (lleva "satLatency" muestras de retraso)
         juce::dsp::AudioBlock<float> block (buffer.getArrayOfWritePointers(), (size_t) nCh, (size_t) n);
@@ -252,6 +262,7 @@ private:
     juce::AudioBuffer<float> origIn, lowTmp;
     std::array<std::array<float, kRing>, 2> dryRing {}, lowRing {};
     int wpos = 0, satLatency = 0, accN = 0;
+    float fatPrev = -1.0f;
     double env = 0, gr = 0, rmsIn = 0, rmsOut = 0, compGain = 1, lastColor = -2;
     float outGainS = -1, accIn = 0, accOut = 0, accGr = 0;
 

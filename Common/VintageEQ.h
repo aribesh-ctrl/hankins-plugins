@@ -60,14 +60,59 @@ public:
         current = s;
         for (auto& ch : f)
             for (int k = 0; k < kMaxSections; ++k) { ch[(size_t) k].reset(); ch[(size_t) k].c = s[(size_t) k]; }
+        xfLeft = 0;
     }
 
+    // Cambios pequenos (mover un mando): coeficientes interpolados cada 32 muestras.
+    // Saltos grandes (encender/apagar un filtro, cambiar de frecuencia fija o de
+    // modelo): el filtro anterior sigue sonando y se funde con el nuevo en 5 ms,
+    // porque cambiar de golpe los coeficientes de un filtro en marcha da un clic.
     void process (float* const* chans, int nCh, int n, const Sections& target)
     {
-        const int nSub = juce::jmax (1, (n + 31) / 32);
-        for (int sub = 0, pos = 0; pos < n; ++sub, pos += 32)
+        double jump = 0;
+        for (int k = 0; k < kMaxSections; ++k)
         {
-            const int len = juce::jmin (32, n - pos);
+            const auto& a = current[(size_t) k]; const auto& b = target[(size_t) k];
+            jump = std::max ({ jump, std::abs (a.b0 - b.b0), std::abs (a.b1 - b.b1), std::abs (a.b2 - b.b2), std::abs (a.a1 - b.a1), std::abs (a.a2 - b.a2) });
+        }
+        if (jump > 0.25 && xfLeft == 0)
+        {
+            old = f;   // el filtro anterior con su estado, para el fundido
+            for (auto& ch : f) for (int k = 0; k < kMaxSections; ++k) ch[(size_t) k].c = target[(size_t) k];
+            xfLen = xfLeft = 256;
+            current = target;   // los coeficientes que de verdad tiene el filtro nuevo
+        }
+        if (xfLeft > 0)
+        {
+            int left = xfLeft;
+            for (int ch = 0; ch < nCh; ++ch)
+            {
+                float* x = chans[ch]; auto& fn = f[(size_t) ch]; auto& fo = old[(size_t) ch];
+                left = xfLeft;
+                for (int i = 0; i < n; ++i)
+                {
+                    double vn = x[i], vo = x[i];
+                    for (auto& b : fn) vn = b.process (vn);
+                    if (left > 0)
+                    {
+                        for (auto& b : fo) vo = b.process (vo);
+                        const double t = 1.0 - (double) left / xfLen, w = 0.5 - 0.5 * std::cos (juce::MathConstants<double>::pi * t);
+                        x[i] = (float) (vo + w * (vn - vo)); --left;
+                    }
+                    else x[i] = (float) vn;
+                }
+            }
+            xfLeft = left;
+            // si el mando sigue moviendose durante el fundido, "current" sigue siendo lo que suena
+            // (el destino del salto) y en el siguiente bloque se interpola desde ahi hasta el nuevo valor
+            return;
+        }
+        // tramos de 8 muestras: con 32 se oian pequenos saltos al mover deprisa una ganancia grande
+        constexpr int kSub = 8;
+        const int nSub = juce::jmax (1, (n + kSub - 1) / kSub);
+        for (int sub = 0, pos = 0; pos < n; ++sub, pos += kSub)
+        {
+            const int len = juce::jmin (kSub, n - pos);
             const double a = (double) (sub + 1) / nSub;
             for (int k = 0; k < kMaxSections; ++k)
             {
@@ -94,7 +139,8 @@ public:
     }
 
 private:
-    std::array<std::array<heq::Biquad, kMaxSections>, 2> f {};
+    std::array<std::array<heq::Biquad, kMaxSections>, 2> f {}, old {};
+    int xfLeft = 0, xfLen = 256;
     Sections current {};
 };
 
@@ -115,8 +161,11 @@ public:
             osq[k] = std::make_unique<juce::dsp::Oversampling<float>> ((size_t) juce::jmax (1, nCh), (size_t) (k + 1),
                         juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, false);
             osq[k]->initProcessing ((size_t) maxBlock);
+            twq[k] = std::make_unique<juce::dsp::Oversampling<float>> ((size_t) juce::jmax (1, nCh), (size_t) (k + 1),
+                        juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, false);
+            twq[k]->initProcessing ((size_t) maxBlock);
         }
-        os = osq[hq ? 1 : 0].get();
+        os = osq[hq ? 1 : 0].get(); tw = twq[hq ? 1 : 0].get();
         sampleRate = fs;
         dryCopy.setSize (2, juce::jmax (32, maxBlock));
         dcCoeff = std::exp (-2.0 * juce::MathConstants<double>::pi * 8.0 / ((hq ? 4.0 : 2.0) * fs));
@@ -126,8 +175,19 @@ public:
     {
         if (h == hq) return;
         hq = h; active = false; mixPos = 0.0f;
-        if (osq[hq ? 1 : 0]) os = osq[hq ? 1 : 0].get();
+        if (osq[hq ? 1 : 0]) { os = osq[hq ? 1 : 0].get(); tw = twq[hq ? 1 : 0].get(); }
         dcCoeff = std::exp (-2.0 * juce::MathConstants<double>::pi * 8.0 / ((hq ? 4.0 : 2.0) * sampleRate));
+    }
+
+    // Para mezclas en paralelo: pasa la senal seca por un sobremuestreador gemelo (sin
+    // procesar) para que llegue con el mismo retraso y la misma fase que la saturada.
+    // Sin esto, seco + saturado se cancelaban en agudos (filtro peine: unas 3 muestras).
+    // Llamar justo despues de process() con un bloque del mismo tamano.
+    void alignDry (juce::dsp::AudioBlock<float> dryBlock)
+    {
+        if (! ran || tw == nullptr) return;
+        tw->processSamplesUp (dryBlock);
+        tw->processSamplesDown (dryBlock);
     }
 
     int latencySamples() const { return os != nullptr ? juce::roundToInt (os->getLatencyInSamples()) : 0; }
@@ -138,29 +198,44 @@ public:
     void process (juce::dsp::AudioBlock<float> block, float amount, double bias, double maxDrive = 3.0)
     {
         const bool want = amount > 0.0005f;
+        ran = false;
         if (os == nullptr || (! want && ! active)) { active = false; mixPos = 0.0f; return; }
-        if (! active) { os->reset(); for (auto& v : dcX) v = 0; for (auto& v : dcY) v = 0; active = true; mixPos = 0.0f; }
+        ran = true;
+        if (! active) { os->reset(); if (tw != nullptr) tw->reset(); for (auto& v : dcX) v = 0; for (auto& v : dcY) v = 0; active = true; mixPos = 0.0f; aPrev = -1.0; }
         const size_t n = block.getNumSamples(), nc = juce::jmin ((size_t) 2, block.getNumChannels());
         const bool fading = want ? mixPos < 1.0f : true;
         if (fading)
             for (size_t c = 0; c < nc; ++c)
                 if ((int) n <= dryCopy.getNumSamples()) dryCopy.copyFrom ((int) c, 0, block.getChannelPointer (c), (int) n);
         const double a = want ? (double) amount : juce::jmax ((double) amount, lastAmount);
-        const double drive = 0.6 + (maxDrive - 0.6) * a;
-        const double t = std::tanh (drive * bias), norm = 1.0 / (drive * (1.0 - t * t));
+        // la cantidad va de la del bloque anterior a la nueva muestra a muestra: mover el mando
+        // de saturacion a saltos por bloque daba clics
+        if (aPrev < 0.0) aPrev = a;
+        const bool moving = std::abs (a - aPrev) > 1.0e-6;
+        double drive = 0.6 + (maxDrive - 0.6) * a;
+        double t = std::tanh (drive * bias), norm = 1.0 / (drive * (1.0 - t * t));
         auto up = os->processSamplesUp (block);
         for (size_t c = 0; c < up.getNumChannels() && c < 2; ++c)
         {
             auto* x = up.getChannelPointer (c);
-            for (size_t i = 0; i < up.getNumSamples(); ++i)
+            const size_t ns = up.getNumSamples();
+            double ai = a;
+            for (size_t i = 0; i < ns; ++i)
             {
+                if (moving)
+                {
+                    ai = aPrev + (a - aPrev) * (double) (i + 1) / (double) ns;
+                    drive = 0.6 + (maxDrive - 0.6) * ai;
+                    t = std::tanh (drive * bias); norm = 1.0 / (drive * (1.0 - t * t));
+                }
                 const double in = x[i];
                 const double v = (std::tanh (drive * (in + bias)) - t) * norm;
                 const double y = v - dcX[c] + dcCoeff * dcY[c];
                 dcX[c] = v; dcY[c] = y;
-                x[i] = (float) (in + a * (y - in));
+                x[i] = (float) (in + ai * (y - in));
             }
         }
+        aPrev = a;
         os->processSamplesDown (block);
         if (want) lastAmount = amount;
         if (fading && (int) n <= dryCopy.getNumSamples())
@@ -182,12 +257,14 @@ public:
     }
 
 private:
-    std::unique_ptr<juce::dsp::Oversampling<float>> osq[2];
+    std::unique_ptr<juce::dsp::Oversampling<float>> osq[2], twq[2];
     juce::dsp::Oversampling<float>* os = nullptr;
+    juce::dsp::Oversampling<float>* tw = nullptr;
+    bool ran = false;
     double dcCoeff = 0.999, dcX[2] {}, dcY[2] {}, sampleRate = 48000.0;
     bool active = false, hq = false;
     float mixPos = 0.0f;
-    double lastAmount = 0.0;
+    double lastAmount = 0.0, aPrev = -1.0;
     juce::AudioBuffer<float> dryCopy;
 };
 

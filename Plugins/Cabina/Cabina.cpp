@@ -539,6 +539,9 @@ public:
                 case mBus: sat.process (sub, v (ids::buSat) / 100.0f, 0.05, 3.5); break;
                 default:   sat.process (sub, 0.0f, 0.0); break;
             }
+            // la senal seca de la mezcla en paralelo, con el mismo retraso que la saturada
+            juce::dsp::AudioBlock<float> dryBlock (dry.getArrayOfWritePointers(), (size_t) nCh, (size_t) n);
+            sat.alignDry (dryBlock.getSubBlock ((size_t) pos, (size_t) len));
         }
 
         // Ganancia de salida y mezcla en paralelo

@@ -133,6 +133,7 @@ public:
         gateDet.reset(); compDet.reset(); bal.reset();
         gateGr = 0; gateHold = 0; limGr = 0;
         output.prepare (sr, juce::jmax (bs, 512), juce::jmax (1, juce::jmin (2, getTotalNumOutputChannels())));
+        output.requestStructure ({ v (ids::hpf) > 0.5f ? 1 : 0 }); output.snapStructure();
         gainSm = -1;
     }
 
@@ -149,6 +150,7 @@ public:
         const int nCh = juce::jmin (2, getTotalNumInputChannels(), buffer.getNumChannels());
         for (int c = nCh; c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, buffer.getNumSamples());
         if (nCh == 0) return;
+        output.requestStructure ({ v (ids::hpf) > 0.5f ? 1 : 0 });   // el filtro de graves se enciende con fundido (sin clic)
         output.process (buffer, nCh, v (hs::cid::bypass) > 0.5f, v (hs::cid::autoGain) > 0.5f, v (hs::cid::delta) > 0.5f,
                         [&] (juce::AudioBuffer<float>& b) { processInner (b, nCh); }, v (hs::cid::phase) > 0.5f, juce::roundToInt (v (hs::cid::channel)));
     }
@@ -157,7 +159,7 @@ public:
     {
         if (resetPending.exchange (false)) { bal.reset(); gateDet.reset(); compDet.reset(); gateGr = 0; limGr = 0; gainSm = -1; }
         const auto& vt = type();
-        const bool useHp = v (ids::hpf) > 0.5f;
+        const bool useHp = output.structure (0) == 1;
         for (auto& f : hp) { if (useHp) f.highPass (vt.hpfHz, fs); else f.identity(); }
         const double thr = v (ids::comp), gthr = v (ids::gate), ratio = ratioFor (thr);
         const float gainT = (float) dyn::dbToGain (makeupDb() + v (ids::gain));

@@ -269,8 +269,9 @@ public:
         write.store (w, std::memory_order_release);
         if (bv (ids::mute)) { muteGain = std::max (0.0f, muteGain - n / (0.02f * (float) fs)); }
         else muteGain = std::min (1.0f, muteGain + n / (0.02f * (float) fs));
-        if (muteGain < 1.0f) buffer.applyGainRamp (0, n, lastMute, muteGain), lastMute = muteGain;
-        else lastMute = 1.0f;
+        // tambien el ultimo tramo de vuelta a 1 va en rampa (antes saltaba de golpe al final)
+        if (muteGain < 1.0f || lastMute < 1.0f) buffer.applyGainRamp (0, n, lastMute, muteGain);
+        lastMute = muteGain;
     }
 
     // Copia las ultimas n muestras (lo llama la interfaz)

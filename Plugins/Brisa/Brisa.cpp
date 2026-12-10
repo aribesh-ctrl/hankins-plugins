@@ -95,7 +95,9 @@ public:
     // Directo: el modo Espectral (con latencia) pasa a Banda ancha
     int modeIndex() const { const int m = iv (ids::mode); return (m == 2 && bv (hs::cid::live)) ? 1 : m; }
     bool supportsLive() const override { return true; }
-    int currentLatency() const override { return modeIndex() == 2 ? 1024 : 0; }
+    int currentLatency() const override { return output.structure (0) == 2 ? 1024 : 0; }
+    // modo y escucha cambian con fundido (5 ms): sin clic
+    void requestStructure() override { output.requestStructure ({ modeIndex(), bv (ids::listen) ? 1 : 0 }); }
 
     void prepare (double sr, int, int nCh) override
     {
@@ -114,7 +116,7 @@ public:
     void processInner (juce::AudioBuffer<float>& buffer, int nCh) override
     {
         const int n = buffer.getNumSamples();
-        const int m = modeIndex();
+        const int m = output.structure (0);
         const double fc = v (ids::freq);
         if (std::abs (fc - lastFreq) > 0.5)
         {
@@ -135,7 +137,7 @@ public:
         }
 
         const double thr = v (ids::threshold), range = v (ids::range);
-        const bool rel = bv (ids::relative), listen = bv (ids::listen), link = bv (ids::link) && nCh > 1;
+        const bool rel = bv (ids::relative), listen = output.structure (1) == 1, link = bv (ids::link) && nCh > 1;
         const double att = std::exp (-1.0 / (0.0005 * fs)), rel_ = std::exp (-1.0 / (0.015 * fs)), grRel = std::exp (-1.0 / (0.030 * fs)), grAtt = std::exp (-1.0 / (0.0008 * fs));
 
         for (int i = 0; i < n; ++i)
@@ -205,7 +207,7 @@ private:
         const int kHi = juce::jlimit (k0 + 1, numBins, (int) (16000.0 / binHz));
         const int kLo = juce::jmax (1, (int) (80.0 / binHz));
         const double thr = v (ids::threshold), range = v (ids::range);
-        const bool rel = bv (ids::relative), listen = bv (ids::listen);
+        const bool rel = bv (ids::relative), listen = output.structure (1) == 1;
         const double norm = 1.0 / (double) ((numBins - 1) * (numBins - 1)) * 4.0 / 1.5;   // aprox. escala de un seno a 0 dBFS
 
         double eHi = 0, eAll = 0;

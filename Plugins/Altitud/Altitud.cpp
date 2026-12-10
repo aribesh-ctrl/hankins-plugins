@@ -156,7 +156,7 @@ public:
         std::fill (req.begin(), req.end(), 0.0);
         std::fill (held.begin(), held.end(), 0.0);
         for (auto& a : absDelay) a.fill (0.0);
-        head = tail = 0; idx = 0; sum = 0; env = 0; sustain = 0; fastEnv = slowEnv = 0; lastW = -1; adPos = 0;
+        head = tail = 0; idx = 0; sum = 0; env = 0; sustain = 0; fastEnv = slowEnv = 0; tgS = 0; lastW = -1; adPos = 0;
     }
 
     // Retraso de la deteccion de true peak respecto al audio (muestras)
@@ -230,11 +230,16 @@ public:
     inline double transientGainDb (double x) noexcept
     {
         const double a = std::abs (x);
-        const double cf = std::exp (-1.0 / (0.002 * fs)), cs = std::exp (-1.0 / (0.040 * fs));
-        fastEnv = a > fastEnv ? a : cf * fastEnv;
-        slowEnv = a > slowEnv ? slowEnv + (1.0 - cs) * (a - slowEnv) : cs * slowEnv;
+        // Rapido (0,5 ms) frente a lento (40 ms), los dos con la misma caida (20 ms): con un sonido
+        // sostenido coinciden y no se toca nada. Antes el rapido caia en 2 ms entre cresta y cresta
+        // y la ganancia seguia la forma de onda (distorsion y aliasing, sobre todo en graves).
+        const double af = 1.0 - std::exp (-1.0 / (0.0005 * fs)), as = 1.0 - std::exp (-1.0 / (0.040 * fs));
+        const double cr = std::exp (-1.0 / (0.020 * fs)), cg = 1.0 - std::exp (-1.0 / (0.002 * fs));
+        fastEnv = a > fastEnv ? fastEnv + af * (a - fastEnv) : cr * fastEnv;
+        slowEnv = a > slowEnv ? slowEnv + as * (a - slowEnv) : cr * slowEnv;
         const double d = gainToDb (fastEnv + 1e-9) - gainToDb (slowEnv + 1e-9);
-        return juce::jlimit (0.0, 3.0, 0.5 * d);
+        tgS += cg * (juce::jlimit (0.0, 3.0, 0.5 * d) - tgS);   // la ganancia se suaviza (2 ms)
+        return tgS;
     }
 
     static double gainToDb (double g) { return g > 1e-10 ? 20.0 * std::log10 (g) : -200.0; }
@@ -247,7 +252,7 @@ private:
     std::array<std::array<double, 32>, 2> absDelay {};
     int adPos = 0, lastW = -1;
     std::vector<int> dq;
-    double sum = 0, env = 0, sustain = 0, fastEnv = 0, slowEnv = 0;
+    double sum = 0, env = 0, sustain = 0, fastEnv = 0, slowEnv = 0, tgS = 0;
 };
 
 // Recortador suave: lineal hasta "knee" por debajo del techo y curva hasta el techo
@@ -280,7 +285,7 @@ public:
     bool bv (const juce::String& id) const { return v (id) > 0.5f; }
 
     int lookSamples() const { return juce::jlimit (1, maxLook, juce::roundToInt (v (ids::look) * 0.001 * fs.load())); }
-    int latency() const { return lookSamples() + Limiter::tpDelay; }
+    int latency() const { return lookSamples() + Limiter::tpDelay + osLat; }
 
     ld::Profile platform() const
     {
@@ -309,8 +314,19 @@ public:
         dlen = 1; while (dlen < maxLook + Limiter::tpDelay + 8) dlen <<= 1;
         for (auto& d : delay) d.assign ((size_t) dlen, 0.0f);
         dpos = 0;
+        // Recorte suave sobremuestreado x4 (fase lineal): a la frecuencia normal el recorte
+        // generaba armonicos que se plegaban por debajo de Nyquist (aliasing)
+        clipOs = std::make_unique<juce::dsp::Oversampling<float>> ((size_t) nCh, (size_t) 2,
+                    juce::dsp::Oversampling<float>::filterHalfBandFIREquiripple, true, true);
+        clipOs->initProcessing ((size_t) juce::jmax (bs, 512));
+        osLat = juce::roundToInt (clipOs->getLatencyInSamples());
+        for (auto& d : clipDly) d.assign ((size_t) juce::jmax (1, osLat), 0.0f);
+        clipDpos = 0;
+        inPk.assign ((size_t) juce::jmax (bs, 512), 0.0f);
         meter.prepare (sr);
         output.prepare (sr, juce::jmax (bs, 512), nCh);
+        output.requestStructure ({ juce::roundToInt (v (ids::style)), lookSamples(), clipWanted() ? 1 : 0 });
+        output.snapStructure();
         const int lat = latency();
         reported = lat;
         setLatencySamples (lat);
@@ -331,17 +347,19 @@ public:
         const int nCh = juce::jmin (2, getTotalNumInputChannels(), buffer.getNumChannels());
         for (int c = nCh; c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, buffer.getNumSamples());
         if (nCh == 0) return;
-        const int lat = latency();
+        // estilo y lookahead cambian con fundido: el lookahead cambia la latencia, y cambiarla
+        // con el audio en marcha daba un salto (clic)
+        output.requestStructure ({ juce::roundToInt (v (ids::style)), lookSamples(), clipWanted() ? 1 : 0 });
+        const int lat = output.structure (1) + Limiter::tpDelay + osLat;
         if (lat != reported.load()) { reported = lat; triggerAsyncUpdate(); }
         output.setLatency (lat);
-        output.requestStructure ({ juce::roundToInt (v (ids::style)) });   // cambio de estilo con fundido
         output.process (buffer, nCh, bv (hs::cid::bypass), bv (hs::cid::autoGain), bv (hs::cid::delta),
                         [&] (juce::AudioBuffer<float>& b) { processInner (b, nCh); }, bv (hs::cid::phase), juce::roundToInt (apvts.getRawParameterValue (hs::cid::channel)->load()));
     }
 
     void processInner (juce::AudioBuffer<float>& buffer, int nCh)
     {
-        if (resetPending.exchange (false)) { lim.reset(); inGain = -1.0f; }
+        if (resetPending.exchange (false)) { lim.reset(); inGain = -1.0f; if (clipOs) clipOs->reset(); for (auto& d : clipDly) std::fill (d.begin(), d.end(), 0.0f); }
         const int n = buffer.getNumSamples();
         float* L = buffer.getWritePointer (0);
         float* R = nCh > 1 ? buffer.getWritePointer (1) : nullptr;
@@ -350,7 +368,7 @@ public:
         const double ceilDb = v (ids::ceiling), ceilLin = juce::Decibels::decibelsToGain (ceilDb);
         const float gTarget = juce::Decibels::decibelsToGain (v (ids::gain));
         const bool useTp = bv (ids::truePeak);
-        const int look = lookSamples();
+        const int look = output.structure (1);
         const double relMul = v (ids::release) / 100.0, link = v (ids::link) / 100.0;
         const double clipAmt = v (ids::clip) / 100.0 + st.nearClip * 0.5;
         const double clipT = ceilLin * juce::Decibels::decibelsToGain (6.0 * (1.0 - juce::jmin (1.0, clipAmt)));
@@ -361,18 +379,54 @@ public:
         const int D = look + Limiter::tpDelay;
         double grMax = 0;
 
+        // 1) ganancia de entrada y transitorios (frecuencia normal)
+        const int nPk = juce::jmin (n, (int) inPk.size());
         for (int i = 0; i < n; ++i)
         {
             inGain += gStep;
             double xl = L[i] * inGain, xr = (R != nullptr ? R[i] : L[i]) * inGain;
-            const double inPeak = std::max (std::abs ((double) L[i]), R != nullptr ? std::abs ((double) R[i]) : 0.0);
-
+            if (i < nPk) inPk[(size_t) i] = (float) std::max (std::abs ((double) L[i]), R != nullptr ? std::abs ((double) R[i]) : 0.0);
             if (st.transient > 0)
             {
                 const double tg = juce::Decibels::decibelsToGain (lim.transientGainDb (0.5 * (xl + xr)) * st.transient);
                 xl *= tg; xr *= tg;
             }
-            if (clipAmt > 0.0005) { xl = softClip (xl, clipT); xr = softClip (xr, clipT); }
+            L[i] = (float) xl; if (R != nullptr) R[i] = (float) xr;
+        }
+        // 2) recorte suave sobremuestreado x4; sin recorte, el mismo retraso (la latencia no cambia)
+        {
+            const int nc = R != nullptr ? 2 : 1, Ld = (int) clipDly[0].size();
+            const bool clipping = output.structure (2) == 1 && clipOs != nullptr;
+            int p = clipDpos;
+            for (int i = 0; i < n; ++i)
+            {
+                for (int c = 0; c < nc; ++c)
+                {
+                    float* x = c == 0 ? L : R; const float in = x[i];
+                    if (osLat > 0) { if (! clipping) x[i] = clipDly[(size_t) c][(size_t) p]; clipDly[(size_t) c][(size_t) p] = in; }
+                }
+                if (++p >= Ld) p = 0;
+            }
+            clipDpos = p;
+            if (clipping)
+            {
+                float* ptrs[2] { L, R != nullptr ? R : L };
+                juce::dsp::AudioBlock<float> blk (ptrs, (size_t) nc, (size_t) n);
+                auto up = clipOs->processSamplesUp (blk);
+                const double t = clipT;
+                for (size_t c = 0; c < up.getNumChannels(); ++c)
+                {
+                    auto* x = up.getChannelPointer (c);
+                    for (size_t k = 0; k < up.getNumSamples(); ++k) x[k] = (float) softClip (x[k], t);
+                }
+                clipOs->processSamplesDown (blk);
+            }
+        }
+        juce::ignoreUnused (clipAmt);
+        for (int i = 0; i < n; ++i)
+        {
+            double xl = L[i], xr = (R != nullptr ? R[i] : L[i]);
+            const double inPeak = i < nPk ? (double) inPk[(size_t) i] : 0.0;
 
             double grl, grr;
             lim.process (xl, xr, useTp, look, ceilDb, link, st, relMul, grl, grr);
@@ -474,6 +528,11 @@ private:
     Limiter lim;
     std::array<std::vector<float>, 2> delay;
     int silentRun = 0;
+    std::unique_ptr<juce::dsp::Oversampling<float>> clipOs;
+    std::array<std::vector<float>, 2> clipDly;
+    std::vector<float> inPk;
+    int osLat = 0, clipDpos = 0;
+    bool clipWanted() const { return v (ids::clip) > 0.05f || kStyles[juce::jlimit (0, kNumStyles - 1, juce::roundToInt (v (ids::style)))].nearClip > 0.0; }
     int dlen = 1024, dpos = 0, maxLook = 512;
     std::atomic<int> reported { 0 };
     float inGain = -1.0f, simGain = 1.0f;

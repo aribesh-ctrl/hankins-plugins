@@ -194,6 +194,7 @@ public:
 
     void resetState() override
     {
+        dryS = wetS = -1.0f;
         for (auto& l : lines) l.clear();
         for (auto& l : erLine) l.clear();
         for (auto& l : preLine) l.clear();
@@ -218,7 +219,11 @@ public:
         const float mixP = bv (ids::wetOnly) ? 1.0f : v (ids::mix) / 100.0f;
         const float dryG = bv (ids::wetOnly) ? 0.0f : juce::jmin (1.0f, 2.0f * (1.0f - mixP));
         const float wetG = juce::jmin (1.0f, 2.0f * mixP);
-        if (wetG <= 0.0f) { meter (0.0f, inPk, n); return; }   // a 0 % la senal queda intacta
+        // mezcla en rampa dentro del bloque (sin clics al moverla). A 0 % la senal queda intacta,
+        // pero solo cuando la rampa ya ha llegado a 0 y la cola se ha apagado
+        if (dryS < 0.0f) { dryS = dryG; wetS = wetG; }
+        if (wetG <= 0.0f && wetS <= 0.0f) { dryS = dryG; meter (0.0f, inPk, n); return; }
+        const float dStep = (dryG - dryS) / (float) n, wStep = (wetG - wetS) / (float) n;
 
         // Lineas: longitud, ganancia (RT60 exacto) y absorcion de agudos (Jot)
         double len[8]; float g[8], p[8];
@@ -322,12 +327,14 @@ public:
                 const double over = dyn::gainToDb (duckEnv) + 30.0;   // empieza a apartarse por encima de -30 dBFS
                 dg = (float) dyn::dbToGain (-juce::jlimit (0.0, duckDb, over * 0.5));
             }
-            wl *= dg * wetG; wr *= dg * wetG;
+            dryS += dStep; wetS += wStep;
+            wl *= dg * wetS; wr *= dg * wetS;
             peakWet = std::max (peakWet, std::max (std::abs (wl), std::abs (wr)));
 
-            buffer.setSample (0, i, inL * dryG + wl);
-            if (nCh > 1) buffer.setSample (1, i, inR * dryG + wr);
+            buffer.setSample (0, i, inL * dryS + wl);
+            if (nCh > 1) buffer.setSample (1, i, inR * dryS + wr);
         }
+        dryS = dryG; wetS = wetG;
         meter (peakWet, inPk, n);
     }
 
@@ -351,6 +358,7 @@ private:
     std::array<double, 8> lfoPhase {};
     std::array<std::array<dyn::Biquad, 4>, 2> eq;
     double lastLow = -1, lastHigh = -1, duckEnv = 0;
+    float dryS = -1.0f, wetS = -1.0f;
     float accPk = 0, accIn = 0; int accN = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HangarProcessor)

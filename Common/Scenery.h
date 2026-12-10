@@ -15,7 +15,7 @@
 //   Niebla NR ............ colinas que se pierden entre bancos de niebla
 //   Brissa ............. campo de hierba con manga de viento
 //   Kármán CP ............ la línea de Kármán sobre la curva de la Tierra
-//   Cavok ........... lago en calma con el reflejo nítido
+//   Loud&Clear ...... lago en calma con el reflejo nítido
 //   Hangar RB ............ hangar abovedado en un aeródromo
 //   Eco Charlie DL ....... cañón con crestas que se repiten
 // ============================================================================

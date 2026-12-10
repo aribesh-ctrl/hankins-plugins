@@ -21,7 +21,7 @@ NAMES=("Vuelo EQ" "Flight EQ" "The EQ" "Pulso EQ"
        "Caja Negra" "Torre de Control MT"
        "Roger Vocal" "Controlador VX" "Locutor VX"
        "Brissa" "Brisa DS"
-       "Cavok" "Cleaner CL"
+       "Loud and Clear" "Cavok" "Cleaner CL"
        "Damper Resonances" "Turbulencia Cero DY"
        "Tuning" "Diapason TU"
        "Karman CP" "Techo CP"
@@ -41,7 +41,14 @@ for dir in "${FOLDERS[@]}"; do
     id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$b/Contents/Info.plist" 2>/dev/null || true)
     case "$id" in com.hankinsstudio.*) borrar "$b"; continue ;; esac
     base=$(basename "$b"); base="${base%.*}"
-    for n in "${NAMES[@]}"; do [ "$base" = "$n" ] && { borrar "$b"; break; }; done
+    # Por nombre solo si ademas lleva la marca de Hankins dentro (fabricante Hnks o "Hankins"):
+    # hay nombres genericos ("Tuning", "Low Pass", "The EQ"...) que podria usar otra marca
+    for n in "${NAMES[@]}"; do
+      if [ "$base" = "$n" ]; then
+        if grep -qiE "hankins|Hnks" "$b/Contents/Info.plist" 2>/dev/null; then borrar "$b"; else echo "respetado (otra marca): $b" >> "$LOG"; fi
+        break
+      fi
+    done
   done
 done
 

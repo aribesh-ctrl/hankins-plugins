@@ -45,7 +45,11 @@ set_target_properties(HankinsAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # --- Funcion comun para dar de alta cada plugin de la coleccion -------------
 function(hankins_add_plugin target product code)
-    cmake_parse_arguments(ARG "" "AAX_CATEGORY;VST3_CATEGORY" "SOURCES" ${ARGN})
+    cmake_parse_arguments(ARG "" "AAX_CATEGORY;VST3_CATEGORY;DISPLAY_NAME" "SOURCES" ${ARGN})
+    # Nombre que ve el DAW; el de los archivos (PRODUCT_NAME) evita signos como "&"
+    if(NOT ARG_DISPLAY_NAME)
+        set(ARG_DISPLAY_NAME "${product}")
+    endif()
     juce_add_plugin(${target}
         COMPANY_NAME                "Hankins Studio"
         COMPANY_WEBSITE             "https://www.hankinsstudio.com"
@@ -53,7 +57,8 @@ function(hankins_add_plugin target product code)
         PLUGIN_MANUFACTURER_CODE    Hnks
         PLUGIN_CODE                 ${code}
         PRODUCT_NAME                "${product}"
-        DESCRIPTION                 "${product}, by Hankins Studio"
+        PLUGIN_NAME                 "${ARG_DISPLAY_NAME}"
+        DESCRIPTION                 "${ARG_DISPLAY_NAME}, by Hankins Studio"
         ICON_BIG                    Resources/logo_badge_navy.png
         FORMATS                     ${HS_FORMATS}
         IS_SYNTH                    FALSE
@@ -115,7 +120,8 @@ hankins_add_plugin(Techo "Karman CP" TchC
     AAX_CATEGORY AAX_ePlugInCategory_NoiseReduction  VST3_CATEGORY Restoration
     SOURCES Plugins/Techo/Techo.cpp)
 
-hankins_add_plugin(Cleaner "Cavok" ClnC
+hankins_add_plugin(Cleaner "Loud and Clear" ClnC
+    DISPLAY_NAME "Loud&Clear"
     AAX_CATEGORY AAX_ePlugInCategory_NoiseReduction  VST3_CATEGORY Restoration
     SOURCES Plugins/Cleaner/Cleaner.cpp)
 

@@ -123,7 +123,7 @@ static std::vector<Entry> entries() { return {
     { "Canal", "Canal Hankins CH", false, [] () -> juce::AudioProcessor* { return new p_canal::CanalProcessor(); } },
     { "Carga", "Carga Pesada FT", false, [] () -> juce::AudioProcessor* { return new p_carga::CargaProcessor(); } },
     { "Chispa", "Chispa XC", false, [] () -> juce::AudioProcessor* { return new p_chispa::ChispaProcessor(); } },
-    { "Cleaner", "Cavok", false, [] () -> juce::AudioProcessor* { return new p_cleaner::CleanerProcessor(); } },
+    { "Cleaner", "Loud&Clear", false, [] () -> juce::AudioProcessor* { return new p_cleaner::CleanerProcessor(); } },
     { "Diapason", "Tuning", true, [] () -> juce::AudioProcessor* { return new p_diapason::DiapasonProcessor(); } },
     { "Eco", "Eco Charlie DL", false, [] () -> juce::AudioProcessor* { return new p_eco::EcoProcessor(); } },
     { "Hangar", "Hangar RB", false, [] () -> juce::AudioProcessor* { return new p_hangar::HangarProcessor(); } },
@@ -589,20 +589,189 @@ static void threads (const Entry& e)
     std::printf ("  hecho\n");
 }
 
+
+// ----------------------------------------------------------------------------
+//  Sonido (--sound): aliasing, DC, clics al automatizar, 44,1 vs 96 kHz y mono,
+//  con cada preset de fabrica. Solo mide; no cambia nada.
+// ----------------------------------------------------------------------------
+static bool soundExcluded (const juce::String& id)
+{ return id == "bypass" || id == "autogain" || id == "delta" || id == "phase" || id == "channel" || id == "quality" || id == "live"; }
+
+struct Bq { double b0=1,b1=0,b2=0,a1=0,a2=0,z1=0,z2=0;
+    void hp (double f, double fs) { const double w=2*kPi*f/fs, c=std::cos(w), a=std::sin(w)/(2*0.7071), n=1+a;
+        b0=(1+c)/2/n; b1=-(1+c)/n; b2=(1+c)/2/n; a1=-2*c/n; a2=(1-a)/n; }
+    double tick (double x) { const double y=b0*x+z1; z1=b1*x-a1*y+z2; z2=b2*x-a2*y; return y; } };
+
+static void loadPreset (juce::AudioProcessor& p, int i, double fs, int block)
+{ if (i >= 0) p.setCurrentProgram (i); pump(); p.prepareToPlay (fs, block); pump(); }
+
+// Devuelve aliasing (dBc, energia en armonicos plegados) y DC (dBFS)
+static void aliasDc (juce::AudioProcessor& p, double& aliasDbc, double& dcDb)
+{
+    const double fs = 48000, f = 7919; const int lat = p.getLatencySamples(), skip = lat + 24000, N = 32768;
+    Buf in (2, skip + N);
+    for (int i = 0; i < in.getNumSamples(); ++i) { const float v = (float) (0.5 * std::sin (2 * kPi * f * i / fs)); in.setSample (0, i, v); in.setSample (1, i, v); }
+    auto out = run (p, in, 512);
+    juce::dsp::FFT fft (15); std::vector<float> w (2 * N, 0.0f);
+    double dc = 0;
+    for (int i = 0; i < N; ++i) { const float x = out.getSample (0, skip + i); dc += x; w[(size_t) i] = x * (float) (0.5 - 0.5 * std::cos (2 * kPi * i / (N - 1))); }
+    dcDb = dbOf (dc / N);
+    fft.performFrequencyOnlyForwardTransform (w.data());
+    auto binE = [&] (double fr) { const int b = juce::roundToInt (fr / fs * N); double e = 0; for (int k = b - 3; k <= b + 3; ++k) if (k > 0 && k < N / 2) e += (double) w[(size_t) k] * w[(size_t) k]; return e; };
+    const double fund = binE (f);
+    double al = 0;
+    for (int k = 4; k <= 25; ++k)
+    {
+        double a = std::fmod (k * f, fs); if (a > fs / 2) a = fs - a;
+        bool near = a < 40; for (int h = 1; h <= 3; ++h) if (std::abs (a - h * f) < 40) near = true;
+        if (near) continue;
+        // solo cuenta si hay un pico de verdad en esa frecuencia: 10 dB por encima del entorno
+        // (una reverb o un chorus esparcen energia por todas partes y eso no es aliasing)
+        const int bc = juce::roundToInt (a / fs * N);
+        double floorE = 0; int nf = 0;
+        for (int k = 12; k <= 60; ++k) for (int sgn : { -1, 1 }) { const int q = bc + sgn * k; if (q > 0 && q < N / 2) { floorE += (double) w[(size_t) q] * w[(size_t) q]; ++nf; } }
+        floorE = nf > 0 ? floorE / nf * 7.0 : 0.0;   // 7 bins, como binE
+        const double e = binE (a);
+        if (e > 10.0 * floorE) al += e - floorE;
+    }
+    aliasDbc = 10 * std::log10 ((al + 1e-30) / (fund + 1e-30));
+}
+
+// Respuesta en tercios de octava (salida/entrada) con ruido rosa
+static std::vector<double> thirdOct (juce::AudioProcessor& p, double fs)
+{
+    const int n = (int) (fs * 5), lat = p.getLatencySamples();
+    auto in = pink (n, 2, 0.35f); auto out = run (p, in, 512);
+    const int order = fs > 60000 ? 15 : 14, N = 1 << order; juce::dsp::FFT fft (order);   // ~0,35 s en las dos frecuencias
+    std::vector<double> X (N / 2, 0), Y (N / 2, 0); std::vector<float> a (2 * N), b (2 * N);
+    for (int s = (int) (fs * 1.0); s + N + lat < n; s += N / 2)
+    {
+        std::fill (a.begin(), a.end(), 0.0f); std::fill (b.begin(), b.end(), 0.0f);
+        for (int i = 0; i < N; ++i) { const float h = (float) (0.5 - 0.5 * std::cos (2 * kPi * i / (N - 1))); a[(size_t) i] = in.getSample (0, s + i) * h; b[(size_t) i] = out.getSample (0, s + lat + i) * h; }
+        fft.performFrequencyOnlyForwardTransform (a.data()); fft.performFrequencyOnlyForwardTransform (b.data());
+        for (int k = 0; k < N / 2; ++k) { X[(size_t) k] += (double) a[(size_t) k] * a[(size_t) k]; Y[(size_t) k] += (double) b[(size_t) k] * b[(size_t) k]; }
+    }
+    std::vector<double> r;
+    for (double fc = 50; fc <= 16001; fc *= std::pow (2.0, 1.0 / 3.0))
+    {
+        double ex = 0, ey = 0;
+        for (int k = 1; k < N / 2; ++k) { const double fr = k * fs / N; if (fr >= fc / std::pow (2.0, 1.0 / 6.0) && fr < fc * std::pow (2.0, 1.0 / 6.0)) { ex += X[(size_t) k]; ey += Y[(size_t) k]; } }
+        r.push_back (10 * std::log10 ((ey + 1e-30) / (ex + 1e-30)));
+    }
+    return r;
+}
+
+// Clics: sube y baja cada mando deprisa con un seno de 200 Hz; compara la energia >5 kHz
+// durante el movimiento con la de los tramos quietos.
+static void clicks (const Entry& e, juce::StringArray& worst, double& worstDb)
+{
+    const double fs = 48000; const int blk = 64;
+    auto p = make (e, fs, blk);
+    worstDb = -300;
+    FILE* dumpF = std::getenv ("HS_CLICK_DUMP") != nullptr ? std::fopen ("/tmp/click.f32", "wb") : nullptr;
+    for (auto* x : p->getParameters())
+    {
+        auto* r = dynamic_cast<juce::RangedAudioParameter*> (x); if (r == nullptr || soundExcluded (r->paramID)) continue;
+        p->setStateInformation (nullptr, 0);
+        for (auto* y : p->getParameters()) y->setValueNotifyingHost (y->getDefaultValue());
+        pump(); p->prepareToPlay (fs, blk); pump();
+        const int segQ = 4800, segR = 960;   // 100 ms quieto, 20 ms moviendo
+        const int steps = r->getNumSteps() > 0 && r->getNumSteps() < 64 ? r->getNumSteps() : 0;
+        const float v0 = 0.0f, v1 = 1.0f;
+        Bq h1, h2; h1.hp (5000, fs); h2.hp (5000, fs);
+        double quiet = 0, moving = 0, ph = 0; juce::MidiBuffer midi;
+        // tramos: quieto(v0) sube quieto(v1) baja quieto(v0)
+        const int plan[] { 0, 1, 2, 3, 4 };
+        x->setValueNotifyingHost (v0);
+        for (int seg : plan)
+        {
+            const bool moveSeg = seg == 1 || seg == 3; const int len = moveSeg ? segR : segQ;
+            for (int pos = 0; pos < len; pos += blk)
+            {
+                if (moveSeg)
+                {
+                    double t = (pos + blk) / (double) len; if (seg == 3) t = 1 - t;
+                    float v = (float) t; if (steps > 0) v = std::round (v * (steps - 1)) / (float) (steps - 1);
+                    x->setValueNotifyingHost (v);
+                }
+                else x->setValueNotifyingHost (seg == 2 ? v1 : v0);
+                Buf b (2, blk);
+                for (int i = 0; i < blk; ++i) { const float s = (float) (0.25 * std::sin (ph)); ph += 2 * kPi * 200 / fs; b.setSample (0, i, s); b.setSample (1, i, s); }
+                p->processBlock (b, midi);
+                if (dumpF != nullptr && r->paramID == juce::String (std::getenv ("HS_CLICK_DUMP"))) std::fwrite (b.getReadPointer (0), sizeof (float), (size_t) blk, dumpF);
+                for (int i = 0; i < blk; ++i)
+                {
+                    const double hf = std::abs (h2.tick (h1.tick (b.getSample (0, i))));
+                    if (seg == 0 && pos < 2400) continue;   // arranque
+                    if (moveSeg || (pos < 2400 && seg != 0)) moving = std::max (moving, hf);   // incluye 50 ms despues del movimiento
+                    else quiet = std::max (quiet, hf);
+                }
+            }
+        }
+        const double exc = dbOf (moving) - std::max (dbOf (quiet), -90.0);
+        if (dbOf (moving) > -60 && exc > 10) worst.add (r->getName (40) + " (+" + juce::String (exc, 0) + " dB, " + juce::String (dbOf (moving), 0) + " dBFS)");
+        if (dbOf (moving) > -60) worstDb = std::max (worstDb, exc);
+    }
+    if (dumpF != nullptr) std::fclose (dumpF);
+}
+
+static void sound (const Entry& e, juce::File outDir)
+{
+    std::printf ("\n=== %s: sonido ===\n", e.name);
+    juce::StringArray md; md.add ("# " + juce::String (e.name) + " — sonido"); md.add ("");
+    md.add ("| Preset | Aliasing (dBc) | DC (dBFS) | Dif. 44,1/96 kHz (dB) | Mono→estéreo (dB) |"); md.add ("|---|---|---|---|---|");
+    auto pa = make (e, 48000, 512), p44 = make (e, 44100, 512), p96 = make (e, 96000, 512);
+    const int np = pa->getNumPrograms();
+    double wAl = -300, wDc = -300, wSr = 0, wSide = -300; juce::String nAl, nDc, nSr, nSide;
+    for (int i = -1; i < np; ++i)
+    {
+        const juce::String name = i < 0 ? "(en blanco)" : pa->getProgramName (i);
+        loadPreset (*pa, i, 48000, 512);
+        double al, dc; aliasDc (*pa, al, dc);
+        // mono -> estereo
+        loadPreset (*pa, i, 48000, 512);
+        auto mo = run (*pa, multitone (96000, 48000, 2, 0.3f), 512);
+        { Buf m = multitone (96000, 48000, 2, 0.3f); }
+        double side = 0, mid = 1e-12;
+        { auto in = pink (96000, 2, 0.3f); loadPreset (*pa, i, 48000, 512); auto o = run (*pa, in, 512);
+          for (int k = 48000; k < 96000; ++k) { const double l = o.getSample (0, k), r = o.getSample (1, k); side += (l - r) * (l - r); mid += (l + r) * (l + r); } }
+        const double sideDb = 10 * std::log10 (side / mid + 1e-30);
+        loadPreset (*p44, i, 44100, 512); loadPreset (*p96, i, 96000, 512);
+        auto r44 = thirdOct (*p44, 44100), r96 = thirdOct (*p96, 96000);
+        // solo bandas que de verdad suenan (a menos de 24 dB del maximo): en las bandas cortadas
+        // por un filtro la diferencia no significa nada
+        double top = -300; for (auto x : r44) top = std::max (top, x);
+        double sr = 0; for (size_t k = 0; k < std::min (r44.size(), r96.size()); ++k) if (r44[k] > top - 24 && r96[k] > top - 24) sr = std::max (sr, std::abs (r44[k] - r96[k]));
+        if (std::getenv ("HS_SR_DEBUG") != nullptr && sr > 6)
+        { std::printf ("  [%s]\n", name.toRawUTF8()); double fc = 50; for (size_t k = 0; k < r44.size(); ++k, fc *= std::pow (2.0, 1.0 / 3.0)) std::printf ("   %7.0f Hz  44,1: %6.1f  96: %6.1f\n", fc, r44[k], r96[k]); }
+        md.add ("| " + name + " | " + juce::String (al, 1) + " | " + juce::String (dc, 1) + " | " + juce::String (sr, 2) + " | " + juce::String (sideDb, 1) + " |");
+        if (al > wAl) { wAl = al; nAl = name; } if (dc > wDc) { wDc = dc; nDc = name; } if (sr > wSr) { wSr = sr; nSr = name; } if (sideDb > wSide) { wSide = sideDb; nSide = name; }
+    }
+    juce::StringArray cl; double wCl; clicks (e, cl, wCl);
+    std::printf ("  aliasing peor  %7.1f dBc   (%s)\n", wAl, nAl.toRawUTF8());
+    std::printf ("  DC peor        %7.1f dBFS  (%s)\n", wDc, nDc.toRawUTF8());
+    std::printf ("  44,1 vs 96 kHz %7.2f dB    (%s)\n", wSr, nSr.toRawUTF8());
+    std::printf ("  mono->estereo  %7.1f dB    (%s)\n", wSide, nSide.toRawUTF8());
+    std::printf ("  clics          %d mandos: %s\n", cl.size(), cl.joinIntoString ("; ").toRawUTF8());
+    std::printf ("SONIDO %s | alias %.1f | dc %.1f | sr %.2f | side %.1f | clics %d\n", e.name, wAl, wDc, wSr, wSide, cl.size());
+    md.add (""); md.add ("Clics al automatizar: " + (cl.isEmpty() ? juce::String ("ninguno") : cl.joinIntoString ("; ")));
+    outDir.getChildFile ("sonido_" + juce::String (e.id) + ".md").replaceWithText (md.joinIntoString ("\n"));
+}
+
 int main (int argc, char** argv)
 {
     { hsAllocs = 0; hsCountAllocs = true; auto* probe = new std::vector<float> (64); hsCountAllocs = false; delete probe;
       std::printf ("Contador de reservas: %s\n", hsAllocs.load() >= 2 ? "funciona" : "NO FUNCIONA (prueba N no valida)"); }
     juce::ScopedJuceInitialiser_GUI init;
     const juce::String which = argc > 1 ? argv[1] : "all";
-    bool quick = false, thr = false;
-    for (int i = 2; i < argc; ++i) { if (juce::String (argv[i]) == "--quick") quick = true; if (juce::String (argv[i]) == "--threads") thr = true; }
+    bool quick = false, thr = false, snd = false;
+    for (int i = 2; i < argc; ++i) { if (juce::String (argv[i]) == "--quick") quick = true; if (juce::String (argv[i]) == "--threads") thr = true; if (juce::String (argv[i]) == "--sound") snd = true; }
     auto outDir = juce::File::getCurrentWorkingDirectory().getChildFile ("audit_results");
     outDir.createDirectory();
     for (auto& e : entries())
     {
         if (which != "all" && which != e.id) continue;
-        if (thr) threads (e); else audit (e, quick, outDir);
+        if (snd) sound (e, outDir); else if (thr) threads (e); else audit (e, quick, outDir);
     }
     return 0;
 }

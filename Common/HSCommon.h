@@ -60,6 +60,26 @@ inline void addCommonParameters (juce::AudioProcessorValueTreeState::ParameterLa
 }
 
 // ============================================================================
+//  Rampa de ganancia: el host cambia los mandos una vez por bloque; aplicar la
+//  ganancia nueva de golpe da un escalon (clic). Aqui se va de la anterior a la
+//  nueva muestra a muestra a lo largo del bloque.
+// ============================================================================
+struct GainRamp
+{
+    float cur = -1.0f;
+    void reset() { cur = -1.0f; }
+    // devuelve la ganancia de la muestra i (de n) y avanza al final del bloque con end()
+    void apply (float* const* ch, int nCh, int n, float target)
+    {
+        if (cur < 0.0f) cur = target;
+        if (std::abs (target - cur) < 1.0e-6f) { if (cur != 1.0f) for (int c = 0; c < nCh; ++c) juce::FloatVectorOperations::multiply (ch[c], cur, n); cur = target; return; }
+        const float step = (target - cur) / (float) juce::jmax (1, n);
+        for (int c = 0; c < nCh; ++c) { float g = cur; for (int i = 0; i < n; ++i) { g += step; ch[c][i] *= g; } }
+        cur = target;
+    }
+};
+
+// ============================================================================
 class OutputStage
 {
 public:

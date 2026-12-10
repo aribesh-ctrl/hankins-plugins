@@ -219,9 +219,12 @@ public:
                 grMax = std::max (grMax, (float) gr);
             }
         };
-        const bool compOn = v (ids::compThr) < -0.05f || std::abs (v (ids::compMakeup)) > 0.005f;   // umbral a 0 dB y sin ganancia: en blanco
+        // umbral a 0 dB y sin ganancia: en blanco. Sigue activo mientras la ganancia suavizada no haya vuelto a 0 dB
+        // (antes se apagaba al cruzar 0 dB y al volver arrancaba con una ganancia vieja: salto de hasta 20 dB)
+        const bool compOn = v (ids::compThr) < -0.05f || std::abs (v (ids::compMakeup)) > 0.005f || (makeS > 0 && std::abs (makeS - 1.0) > 1e-4) || compGrLast > 0.01f;   // tambien hasta que suelte la compresion
         auto comp1 = [&] { if (compOn) doComp(); };
         if (compFirst) { comp1(); doEq(); } else { doEq(); comp1(); }
+        compGrLast = compOn ? grMax : 0.0f;
 
         // 4) De-esser: detecta la banda de agudos frente al total; baja solo esa banda
         const double dsAmt = v (ids::dsAmount), fds = v (ids::dsFreq);
@@ -290,6 +293,7 @@ private:
     vintage::Saturation sat;
     dyn::cabina::Engine comp;
     std::array<std::array<dyn::Biquad, 2>, 2> dsHp;
+    float compGrLast = 0.0f;
     double gateEnv = 0, gateGain = 1, dsEnvB = 0, dsEnvF = 0, dsG = 1, lastDsFreq = -1, makeS = -1;
     int gateHold = 0, accN = 0;
     float outGainS = -1, accGate = 0, accComp = 0, accDs = 0, accIn = 0, accOut = 0;

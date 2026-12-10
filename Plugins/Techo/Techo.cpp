@@ -158,7 +158,7 @@ public:
 
     int currentLatency() const override { return DeclipChannel::latency; }
     void prepare (double, int, int) override { resetState(); }
-    void resetState() override { for (auto& c : ch) c.reset(); autoPeak = 0; histDecay = 0; for (auto& h : hist) h = 0; }
+    void resetState() override { outPrev = -1.0f; for (auto& c : ch) c.reset(); autoPeak = 0; histDecay = 0; for (auto& h : hist) h = 0; }
 
     void processInner (juce::AudioBuffer<float>& buffer, int nCh) override
     {
@@ -168,6 +168,7 @@ public:
         const float tol = v (ids::soft) / 100.0f;
         const float maxLin = (float) dyn::dbToGain (v (ids::maxBoost));
         const float outG = (float) dyn::dbToGain (v (ids::output));
+        if (outPrev < 0.0f) outPrev = outG;   // la salida va de la ganancia anterior a la nueva dentro del bloque (sin clic)
 
         // Techo automatico: pico que se mantiene (cae muy despacio) y solo si
         // muchas muestras se amontonan junto a el
@@ -193,7 +194,7 @@ public:
             {
                 float out;
                 if (ch[(size_t) c].push (x[i], out, thrLin, tol, maxLin, thrLin < 2.0f)) { ++repairsTotal; markRepair = true; }
-                x[i] = out * outG;
+                x[i] = out * (outPrev + (outG - outPrev) * (float) (i + 1) / (float) n);
                 if (c == 0)
                 {
                     const float a = std::abs (out);
@@ -202,6 +203,7 @@ public:
                 }
             }
         }
+        outPrev = outG;
     }
 
     struct Col { float peak = 0, repaired = 0; };
@@ -215,7 +217,7 @@ public:
 private:
     int hop() const { return juce::jmax (32, (int) (fs * 0.008)); }
     std::array<DeclipChannel, 2> ch;
-    float autoPeak = 0, clipShare = 0, accMax = 0, histDecay = 0;
+    float autoPeak = 0, clipShare = 0, accMax = 0, histDecay = 0, outPrev = -1.0f;
     int accN = 0;
     bool markRepair = false;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TechoProcessor)

@@ -29,7 +29,7 @@ int main (int argc, char** argv)
     {
         cells = { { "Vuelo EQ", 0, "Vuelo EQ" }, { "Vuelo Raso BX", 0, "Vuelo Raso BX" }, { "Axial Compressor", 0, "Axial Compressor" }, { "Altitud", 0, "Altitud Máxima L" },
                   { "Controlador", 0, "Roger Vocal" }, { "Torre", 0, "Caja Negra" }, { "Niebla", 0, "Niebla NR" }, { "Brisa", 0, "Brissa" },
-                  { "Karman", 0, "Kármán CP" }, { "Cleaner", 0, "Cavok" }, { "Hangar", 0, "Hangar RB" }, { "Eco", 0, "Eco Charlie DL" },
+                  { "Karman", 0, "Kármán CP" }, { "Cleaner", 0, "Loud&Clear" }, { "Hangar", 0, "Hangar RB" }, { "Eco", 0, "Eco Charlie DL" },
                   { "Carga", 0, "Carga Pesada FT · avión de carga con el morro abierto" }, { "Chispa", 0, "Chispa XC · motor radial y hélice: la chispa" },
                   { "Diapason", 0, "Tuning · rosa de los vientos" }, { "Sonrisa", 0, "Sonrisa RS · el despegue" },
                   { "Turbulencia", 0, "Damper Resonances · aire en calma, vuelo nivelado" },
