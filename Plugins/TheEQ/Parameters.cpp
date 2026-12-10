@@ -8,7 +8,7 @@ namespace heq
 juce::StringArray bandTypeNames()
 {
     return { T ("Campana"), T ("Estante grave"), T ("Estante agudo"), T ("Corte graves"),
-             T ("Corte agudos"), T ("Notch"), T ("Paso banda"), T ("Tilt") };
+             T ("Corte agudos"), T ("Notch"), T ("Paso banda"), T ("Tilt"), T ("Meseta") };
 }
 
 juce::StringArray slopeNames()

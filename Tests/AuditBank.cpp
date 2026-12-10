@@ -41,6 +41,8 @@
 #include "PdfWriter.h"
 #include "BassDsp.h"
 #include "Analyzer.h"
+#include "SpectrumPair.h"   // cabeceras comunes fuera de los espacios de nombres de cada plugin
+#include "ScopeWindow.h"
 #include <chrono>
 #include <new>
 // Contador de reservas de memoria: solo cuenta mientras el hilo esta dentro de processBlock (prueba N)

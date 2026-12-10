@@ -147,7 +147,7 @@ public:
         {
             juce::PopupMenu m;
             const float cur = (float) globalSettings().getDoubleValue ("escala", 1.0);
-            for (int pct : { 100, 125, 150, 175 }) m.addItem (pct, juce::String (pct) + " %", true, std::abs (cur * 100.0f - (float) pct) < 1.0f);
+            for (int pct : { 75, 100, 125, 150, 175 }) m.addItem (pct, juce::String (pct) + " %", true, std::abs (cur * 100.0f - (float) pct) < 1.0f);
             m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&scaleButton), [this] (int r)
             {
                 if (r <= 0) return;
@@ -265,7 +265,12 @@ public:
     void applyScale()
     {
         if (auto* ed = dynamic_cast<juce::AudioProcessorEditor*> (&root))
-            ed->setScaleFactor ((float) juce::jlimit (1.0, 1.75, globalSettings().getDoubleValue ("escala", 1.0)));
+            {
+                const float sc = (float) juce::jlimit (0.75, 1.75, globalSettings().getDoubleValue ("escala", 1.0));
+                heq::theme::smallTextBoost() = sc < 0.99f ? 1.15f : 1.0f;
+                ed->setScaleFactor (sc);
+                ed->repaint();
+            }
     }
 
     // Solo en los plugins donde la calidad cambia algo

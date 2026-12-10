@@ -142,6 +142,88 @@ static ld::Verdict verdictFor (const ld::Profile& p, const hs::meter::LoudnessMe
     return v;
 }
 
+// ----------------------------------------------------------------------------
+//  Lista de comprobaciones de entrega (se muestra al terminar la reproduccion)
+//  e informe corto de fase y compatibilidad. Todo sale de las medidas reales;
+//  lo que el perfil no exige no se comprueba.
+// ----------------------------------------------------------------------------
+struct Check { ld::Status status; juce::String label, value; };
+
+// Perdida de nivel al sumar a mono frente a una senal centrada, a partir de la correlacion:
+// con L y R de igual nivel, la potencia de (L+R)/2 es (1+r)/2 de la de un canal.
+static double monoLossDb (double corr) { return -10.0 * std::log10 (std::max (1.0e-4, (1.0 + corr) * 0.5)); }
+
+static double timeOutOfPhasePercent (const hs::meter::LoudnessMeter& m)
+{
+    const int count = m.histCount.load(), w = m.histWrite.load(), N = hs::meter::LoudnessMeter::historySize;
+    if (count <= 0) return 0.0;
+    int neg = 0;
+    for (int i = 0; i < count; ++i) if (m.historyCorr[(size_t) ((w - count + i + N) % N)].load() < 0.0f) ++neg;
+    return 100.0 * neg / count;
+}
+
+static std::vector<Check> deliveryChecklist (const ld::Profile& p, const hs::meter::LoudnessMeter& m)
+{
+    using S = ld::Status;
+    std::vector<Check> c;
+    const double integ = m.integrated.load(), tp = m.truePeakMax.load(), corr = m.averageCorrelation.load(),
+                 low = m.lowCorrelation.load(), bal = m.balanceDb.load(), dc = m.dcOffset.load();
+
+    if (p.gate == ld::Gate::LeqM)
+        c.push_back ({ S::Warning, T ("Nivel Leq(m) de sala"), T ("no se mide en esta beta") });
+    else
+    {
+        const double diff = integ - p.target;
+        const bool range = p.tolLow < 50.0;
+        const bool ok = range ? (diff <= p.tolHigh && diff >= -p.tolLow) : diff <= p.tolHigh;
+        const auto want = range ? num (p.target) + T (" ±") + num (p.tolHigh) : T ("≤ ") + num (p.target + p.tolHigh);
+        c.push_back ({ ok ? S::Ok : (p.kind == ld::Kind::Delivery ? S::Fail : S::Warning), T ("Sonoridad integrada (") + want + " LUFS)", num (integ) + " LUFS" });
+    }
+    double tpLimit = p.maxTruePeak;
+    if (p.maxTruePeakIfLoud && integ > p.target) tpLimit = *p.maxTruePeakIfLoud;
+    c.push_back ({ tp <= tpLimit ? S::Ok : (p.kind == ld::Kind::Delivery ? S::Fail : S::Warning), T ("True peak ≤ ") + num (tpLimit) + " dBTP", num (tp) + " dBTP" });
+    if (p.maxShortTerm)
+        c.push_back ({ m.maxShortTerm.load() <= *p.maxShortTerm ? S::Ok : S::Fail, T ("Corto plazo ≤ ") + num (*p.maxShortTerm) + " LUFS", num (m.maxShortTerm.load()) + " LUFS" });
+    if (p.maxLRA)
+        c.push_back ({ m.lra.load() <= *p.maxLRA ? S::Ok : S::Warning, T ("Rango de sonoridad ≤ ") + num (*p.maxLRA) + " LU", num (m.lra.load()) + " LU" });
+    c.push_back ({ corr >= 0.3 ? S::Ok : (corr >= 0.0 ? S::Warning : S::Fail), T ("Fase: correlación media ≥ 0"), num (corr, 2) });
+    c.push_back ({ low >= 0.7 ? S::Ok : (low >= 0.3 ? S::Warning : S::Fail), T ("Graves centrados (< 150 Hz)"), num (low, 2) });
+    const double loss = monoLossDb (corr);
+    c.push_back ({ loss <= 3.0 ? S::Ok : (loss <= 6.0 ? S::Warning : S::Fail), T ("Compatible en mono (pérdida ≤ 3 dB)"), (loss < 0.05 ? juce::String ("0,0") : "-" + num (loss)) + " dB" });
+    c.push_back ({ std::abs (bal) <= 1.5 ? S::Ok : S::Warning, T ("Balance L/R (≤ 1,5 dB)"), num (bal) + " dB" });
+    c.push_back ({ std::abs (dc) <= 0.002 ? S::Ok : S::Warning, T ("Sin continua (DC)"), std::abs (dc) <= 0.002 ? T ("no") : T ("sí") });
+    return c;
+}
+
+// Informe corto de fase: frases cortas, de lo mas grave a lo informativo
+static std::vector<Finding> phaseReport (const hs::meter::LoudnessMeter& m)
+{
+    using S = ld::Status;
+    std::vector<Finding> f;
+    const double corr = m.averageCorrelation.load(), low = m.lowCorrelation.load();
+    const double bands[] { m.bandCorr[0].load(), m.bandCorr[1].load(), m.bandCorr[2].load() };
+    const double outPct = timeOutOfPhasePercent (m), loss = monoLossDb (corr);
+
+    if (corr < 0.0)
+        f.push_back ({ S::Fail, T ("Polaridad o fase invertida en buena parte de la mezcla: en mono desaparecerá lo que está en contrafase") });
+    if (outPct > 5.0)
+        f.push_back ({ outPct > 20.0 ? S::Fail : S::Warning, num (outPct, 0) + T (" % del tiempo (últimos 2 min) con correlación negativa") });
+    const char* bandName[] { "Graves (< 250 Hz)", "Medios", "Agudos (> 4 kHz)" };
+    const char* bandWhy[] { ": micros de bombo/bajo en contrafase o graves con efecto estéreo",
+                            ": revisa micros de pareja, dobles de guitarra o voces con retardo",
+                            ": suele ser reverb, chorus o ensanchador estéreo" };
+    for (int b = 0; b < 3; ++b)
+        if (bands[b] < 0.0)
+            f.push_back ({ b == 0 ? S::Fail : S::Warning, T (bandName[b]) + T (" en contrafase (") + num (bands[b], 2) + ")" + T (bandWhy[b]) });
+    if (low < 0.7)
+        f.push_back ({ S::Warning, T ("Vinilo: graves poco centrados (") + num (low, 2) + T ("); el corte del surco pide graves en mono") });
+    if (loss > 3.0)
+        f.push_back ({ loss > 6.0 ? S::Fail : S::Warning, T ("Móvil, altavoz bluetooth, radio o TV en mono: el nivel baja unos ") + num (loss) + " dB" });
+    if (f.empty())
+        f.push_back ({ S::Ok, T ("Sin problemas de fase: suena igual de sólida en mono (pérdida ") + num (loss) + " dB)" });
+    return f;
+}
+
 // ============================================================================
 class TorreProcessor : public juce::AudioProcessor
 {
@@ -187,6 +269,8 @@ public:
                 const bool playing = pos->getIsPlaying();
                 if (playing && ! wasPlaying && apvts.getRawParameterValue (ids::resetOnPlay)->load() > 0.5f)
                     meter.requestReset();
+                if (playing && ! wasPlaying) { stoppedAfterPlay = false; playStarts.fetch_add (1); }
+                if (! playing && wasPlaying) stoppedAfterPlay = true;
                 wasPlaying = playing;
             }
 
@@ -194,6 +278,12 @@ public:
         const float* l = buffer.getReadPointer (0);
         const float* r = nCh > 1 ? buffer.getReadPointer (1) : nullptr;
         meter.process (l, r, n);
+        {
+            // Silencio (menos de -80 dBFS): sirve para saber que la reproduccion ha terminado
+            float pk = 0;
+            for (int i = 0; i < n; ++i) pk = std::max (pk, std::max (std::abs (l[i]), r != nullptr ? std::abs (r[i]) : 0.0f));
+            silentSeconds = pk < 1.0e-4f ? silentSeconds.load() + n / fs.load() : 0.0;
+        }
         fifoL.push (l, n);
         fifoR.push (r != nullptr ? r : l, n);
 
@@ -231,6 +321,11 @@ public:
 
         s << T ("DIAGNÓSTICO\n");
         for (auto& f : diagnose (m)) s << "  " << mark (f.status) << " " << f.text << "\n";
+
+        s << T ("\nCOMPROBACIONES DEL PERFIL ELEGIDO (") << profile().name << ")\n";
+        for (auto& c : deliveryChecklist (profile(), m)) s << "  " << mark (c.status) << " " << c.label << ": " << c.value << "\n";
+        s << T ("\nFASE Y COMPATIBILIDAD\n");
+        for (auto& f : phaseReport (m)) s << "  " << mark (f.status) << " " << f.text << "\n";
 
         s << T ("\nPERFILES DE ENTREGA\n");
         for (auto& p : ld::profiles())
@@ -357,6 +452,26 @@ public:
         }
         y += 12;
 
+        y = section (y, T ("Comprobaciones de entrega · ") + prof.name);
+        for (auto& c : deliveryChecklist (prof, m))
+        {
+            d.circle (L + 5, y - 3, 3.5f, stCol (c.status));
+            d.text (L + 16, y, 9.5f, false, ink, c.label);
+            d.text (R - pdf::Document::width (c.value, 9.5f, true), y, 9.5f, true, stCol (c.status), c.value);
+            y += 15;
+        }
+        y += 12;
+        if (y + 90 > 790) { footer(); header (false); y = 90; }
+        y = section (y, T ("Fase y compatibilidad"));
+        for (auto& f : phaseReport (m))
+        {
+            d.circle (L + 5, y - 3, 3.5f, stCol (f.status));
+            d.text (L + 16, y, 9.5f, false, ink, f.text);
+            y += 15;
+        }
+        y += 12;
+        if (y + 60 > 790) { footer(); header (false); y = 90; }
+
         y = section (y, T ("Plataformas de entrega"));
         for (auto& p : ld::profiles())
         {
@@ -408,6 +523,11 @@ public:
     std::atomic<double> fs { 48000.0 };
     hs::OutputStage output;
     std::unique_ptr<hs::PresetManager> presets;
+
+    // Fin de la reproduccion (para la lista de comprobaciones)
+    std::atomic<bool> stoppedAfterPlay { false };
+    std::atomic<int> playStarts { 0 };
+    std::atomic<double> silentSeconds { 0.0 };
 
 private:
     std::vector<float> mono;
@@ -477,6 +597,11 @@ public:
         addAndMakeVisible (holdButton);
         planeImage = theme::plane();
 
+        endReport.painter = [this] (juce::Graphics& g) { paintEndReport (g); };
+        endReport.onClick = [this] { endDismissed = true; endReport.setVisible (false); phaseViewBox.setVisible (true); };
+        endReport.setMouseCursor (juce::MouseCursor::PointingHandCursor);
+        addChildComponent (endReport);
+
         setResizable (true, true);
         setResizeLimits (1120, 700, 1900, 1200);
         setSize (1200, 780);
@@ -538,6 +663,7 @@ public:
         r.removeFromTop (12);
         phaseArea = r;
         phaseViewBox.setBounds (phaseArea.reduced (14, 0).withTrimmedTop (16).withHeight (26));
+        endReport.setBounds (profileArea.getUnion (phaseArea).withTop (profileArea.getY() - 12));
     }
 
     void paint (juce::Graphics& g) override
@@ -1088,7 +1214,17 @@ private:
         const int N = hs::meter::LoudnessMeter::scopeSize, w = m.scopeWrite.load();
         float peak = 1e-4f;
         for (int i = 0; i < N; ++i) peak = std::max (peak, std::max (std::abs (m.scopeL[(size_t) i]), std::abs (m.scopeR[(size_t) i])));
-        gonScale = gonScale * 0.9f + 0.1f * (1.0f / peak);
+        // Zoom automatico: se aleja al momento si sube el nivel (nada sale de la caja) y se acerca
+        // despacio cuando baja; con silencio no se amplifica mas de 30 dB.
+        {
+            const float target = juce::jlimit (1.0f, 31.6f, 1.0f / peak);
+            gonScale = target < gonScale ? target : gonScale * 0.95f + 0.05f * target;
+        }
+        g.saveState();
+        {
+            juce::Path clip; clip.addRoundedRectangle (gon, 6.0f);
+            g.reduceClipRegion (clip);
+        }
 
         if (view == 2)
         {
@@ -1161,6 +1297,8 @@ private:
                 }
             }
         }
+
+        g.restoreState();
 
         corrBar (bars.removeFromTop (30), T ("CORRELACIÓN"), m.correlation.load());
         bars.removeFromTop (4);
@@ -1235,10 +1373,124 @@ private:
 
     void timerCallback() override
     {
+        // Al terminar la reproduccion: transporte parado tras reproducir, 1,5 s de silencio
+        // o la medida detenida (el anfitrion deja de llamar al proceso)
+        {
+            const double secs = proc.meter.measuredSeconds.load();
+            const auto now = juce::Time::getMillisecondCounter();
+            if (secs != lastMeasured) { lastMeasured = secs; lastMeasureMs = now; }
+            if (proc.playStarts.load() != lastPlayStarts) { lastPlayStarts = proc.playStarts.load(); endDismissed = false; }
+            const bool ended = secs >= 5.0 && (proc.stoppedAfterPlay.load() || proc.silentSeconds.load() > 1.5 || now - lastMeasureMs > 1500);
+            if (! ended) endDismissed = false;
+            const bool show = ended && ! endDismissed;
+            if (show != endReport.isVisible())
+            {
+                endReport.setVisible (show);
+                phaseViewBox.setVisible (! show);
+                if (show) endReport.toFront (false);
+            }
+        }
         specChanBox.setEnabled (specMode() == 0);
         holdButton.setEnabled (specMode() != 1);
         updateSpectrum();
         repaint();
+    }
+
+    // Informe al terminar: tapa el perfil y la fase; un clic lo cierra hasta la proxima reproduccion
+    struct Overlay : public juce::Component
+    {
+        std::function<void (juce::Graphics&)> painter;
+        std::function<void()> onClick;
+        void paint (juce::Graphics& g) override { if (painter) painter (g); }
+        void mouseUp (const juce::MouseEvent&) override { if (onClick) onClick(); }
+    } endReport;
+    bool endDismissed = false;
+    double lastMeasured = -1.0;
+    juce::uint32 lastMeasureMs = 0;
+    int lastPlayStarts = 0;
+
+    void paintEndReport (juce::Graphics& g)
+    {
+        auto area = endReport.getLocalBounds();
+        g.setColour (theme::bg());
+        g.fillRect (area);
+        area.removeFromTop (12);   // sitio para el titulo de la tarjeta
+        const auto prof = proc.profile();
+        auto& m = proc.meter;
+        const auto checks = deliveryChecklist (prof, m);
+        int nOk = 0, nFail = 0;
+        for (auto& c : checks) { if (c.status == ld::Status::Ok) ++nOk; if (c.status == ld::Status::Fail) ++nFail; }
+
+        card (g, area, T ("AL TERMINAR · ") + prof.name.toUpperCase());
+        auto r = area.reduced (14, 12).withTrimmedTop (22);
+
+        // Resumen
+        {
+            auto top = r.removeFromTop (30);
+            const auto st = nFail > 0 ? ld::Status::Fail : (nOk == (int) checks.size() ? ld::Status::Ok : ld::Status::Warning);
+            g.setColour (statusColour (st));
+            auto badge = top.removeFromLeft (150);
+            g.fillRoundedRectangle (badge.toFloat(), 15.0f);
+            g.setColour (theme::white);
+            g.setFont (theme::font (12.5f, 700, 0.16f));
+            g.drawText (st == ld::Status::Ok ? T ("TODO CUMPLE") : st == ld::Status::Fail ? T ("NO CUMPLE") : T ("REVISAR"), badge, juce::Justification::centred);
+            g.setColour (theme::fg().withAlpha (0.8f));
+            g.setFont (theme::font (10.5f, 600, 0.04f));
+            g.drawText ("  " + juce::String (nOk) + T (" de ") + juce::String ((int) checks.size()) + T (" superadas  ·  ") + timeString (m.measuredSeconds.load()),
+                        top, juce::Justification::centredLeft);
+        }
+        r.removeFromTop (8);
+
+        auto mark = [&] (juce::Rectangle<int> b, ld::Status st)
+        {
+            const auto c = b.toFloat().withSizeKeepingCentre (14.0f, 14.0f);
+            g.setColour (statusColour (st));
+            g.fillEllipse (c);
+            g.setColour (theme::white);
+            juce::Path p;
+            if (st == ld::Status::Ok) { p.startNewSubPath (c.getX() + 3.5f, c.getCentreY()); p.lineTo (c.getX() + 6.0f, c.getBottom() - 4.0f); p.lineTo (c.getRight() - 3.5f, c.getY() + 4.0f); }
+            else if (st == ld::Status::Fail) { p.startNewSubPath (c.getX() + 4, c.getY() + 4); p.lineTo (c.getRight() - 4, c.getBottom() - 4); p.startNewSubPath (c.getRight() - 4, c.getY() + 4); p.lineTo (c.getX() + 4, c.getBottom() - 4); }
+            else { p.startNewSubPath (c.getCentreX(), c.getY() + 3.5f); p.lineTo (c.getCentreX(), c.getBottom() - 6.0f); p.startNewSubPath (c.getCentreX(), c.getBottom() - 3.8f); p.lineTo (c.getCentreX(), c.getBottom() - 3.6f); }
+            g.strokePath (p, juce::PathStrokeType (1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        };
+
+        const int rowH = juce::jlimit (16, 21, (r.getHeight() - 150) / juce::jmax (1, (int) checks.size()));
+        for (auto& c : checks)
+        {
+            auto row = r.removeFromTop (rowH);
+            g.setColour (theme::fg().withAlpha (0.08f));
+            g.drawHorizontalLine (row.getBottom() - 1, (float) row.getX(), (float) row.getRight());
+            mark (row.removeFromLeft (20), c.status);
+            row.removeFromLeft (4);
+            g.setColour (c.status == ld::Status::Ok ? theme::fg() : statusColour (c.status).darker (0.2f));
+            g.setFont (theme::font (10.5f, 700));
+            g.drawText (c.value, row.removeFromRight (90), juce::Justification::centredRight);
+            g.setColour (theme::fg());
+            g.setFont (theme::font (10.5f, 500));
+            g.drawText (c.label, row, juce::Justification::centredLeft);
+        }
+
+        r.removeFromTop (10);
+        g.setColour (theme::fg());
+        g.setFont (theme::font (10.0f, 700, 0.2f));
+        g.drawText (T ("FASE Y COMPATIBILIDAD"), r.removeFromTop (16), juce::Justification::centredLeft);
+        auto hint = r.removeFromBottom (14);
+        for (auto& f : phaseReport (m))
+        {
+            juce::AttributedString as;
+            as.append (f.text, theme::font (10.5f, 500), theme::fg());
+            juce::TextLayout tl;
+            tl.createLayout (as, (float) r.getWidth() - 24.0f);
+            const int h = (int) std::ceil (tl.getHeight()) + 5;
+            if (h > r.getHeight()) break;
+            auto row = r.removeFromTop (h);
+            mark (row.removeFromLeft (20).removeFromTop (16), f.status);
+            row.removeFromLeft (4);
+            tl.draw (g, row.toFloat());
+        }
+        g.setColour (theme::fg().withAlpha (0.55f));
+        g.setFont (theme::font (9.0f, 600, 0.1f));
+        g.drawText (T ("Clic para volver a la medida en directo  ·  se repite al terminar la próxima reproducción"), hint, juce::Justification::centredLeft);
     }
 
     TorreProcessor& proc;

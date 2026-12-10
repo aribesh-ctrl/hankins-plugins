@@ -12,6 +12,8 @@
 #include "BinaryData.h"
 #include "Scenery.h"
 
+#include <atomic>
+
 namespace heq::theme
 {
 // --- Colores de marca -------------------------------------------------------
@@ -56,6 +58,48 @@ inline juce::Colour fill()     { return isDark() ? juce::Colour (0xff2c4a63) : n
 inline juce::Colour onFill()   { return isDark() ? juce::Colour (0xfff0ebe0) : paper; }
 // Acento neutro de los mandos de salida, mezcla...
 inline juce::Colour neutral()  { return isDark() ? juce::Colour (0xff8fb0cc) : navyLight; }
+
+// Fondo de panel "de maquina": el color de la placa original mezclado con el papel,
+// para que se vea de un vistazo en que equipo se inspira cada modo.
+//  Pultec EQP-1A: placa gris azulado acero con rotulos dorados.
+//  Neve 1073: gris azulado claro "Neve" con acentos rojos.
+//  LA-2A (opto): gris plata con acento crema.  1176 (FET): negro con acento plata/azul.
+//  SSL bus: gris marengo con acento rojo/azul.  Fairchild 670: gris claro con acento negro.
+enum class Machine { None = 0, Pultec, Neve, Opto, Fet, SslBus, Vari };
+inline juce::Colour machinePlate (Machine m)
+{
+    switch (m)
+    {
+        case Machine::Pultec: return juce::Colour (0xff4f6274);
+        case Machine::Neve:   return juce::Colour (0xff7d93a8);
+        case Machine::Opto:   return juce::Colour (0xffa3a6a8);
+        case Machine::Fet:    return juce::Colour (0xff1d1f22);
+        case Machine::SslBus: return juce::Colour (0xff3b4046);
+        case Machine::Vari:   return juce::Colour (0xffb9b4a6);
+        default:              return bg();
+    }
+}
+inline juce::Colour machineAccent (Machine m)
+{
+    switch (m)
+    {
+        case Machine::Pultec: return juce::Colour (0xffc9a456);
+        case Machine::Neve:   return juce::Colour (0xffc23b32);
+        case Machine::Opto:   return juce::Colour (0xffe2d4b0);
+        case Machine::Fet:    return juce::Colour (0xff6fa2d6);
+        case Machine::SslBus: return juce::Colour (0xffd04a3c);
+        case Machine::Vari:   return juce::Colour (0xff2a2a2a);
+        default:              return fg();
+    }
+}
+inline void paintMachinePanel (juce::Graphics& g, juce::Rectangle<int> r, Machine m, float amount = 0.2f)
+{
+    if (m == Machine::None) return;
+    g.setColour (bg().interpolatedWith (machinePlate (m), isDark() ? amount * 1.2f : amount));
+    g.fillRect (r);
+    g.setColour (machineAccent (m).withAlpha (0.85f));
+    g.fillRect (r.getX(), r.getY(), r.getWidth(), 3);
+}
 
 // Colores fijados a mano en un componente (setColour) siguen al tema: si el
 // color coincide con un papel del tema (en claro o en oscuro), se sustituye.
@@ -109,8 +153,17 @@ inline juce::Typeface::Ptr typeface (int weight)
     return weight >= 700 ? bold : weight >= 600 ? semibold : medium;
 }
 
+// Vista al 75 %: los textos pequenos (rotulos, escalas) crecen un poco para seguir
+// leyendose; se compensa con menos espaciado entre letras para que quepan igual.
+inline std::atomic<float>& smallTextBoost() { static std::atomic<float> b { 1.0f }; return b; }
+
 inline juce::Font font (float height, int weight = 500, float kerning = 0.0f)
 {
+    if (height < 11.5f)
+    {
+        const float b = smallTextBoost().load();
+        if (b > 1.0f) { const float nh = std::min (11.5f, height * b); kerning = kerning * height / nh - (nh / height - 1.0f) * 0.25f; height = nh; }
+    }
     return juce::Font (juce::FontOptions (typeface (weight)).withHeight (height)).withExtraKerningFactor (kerning);
 }
 

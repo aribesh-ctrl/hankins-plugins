@@ -316,6 +316,53 @@ int main()
         CHECK (std::abs (l1 + 12.0) < 0.5, "al principio no filtra");
     }
 
+    // Meseta (band shelf estilo Kirchhoff) y escucha de banda
+    {
+        std::printf ("[M] Meseta +6 dB @1 kHz, Q 0,5, 72 dB/oct; escucha de banda\n");
+        resetAll (p);
+        setP (p, ids::eqMode, 0);
+        setBand (p, 3, BandType::BandShelf, 1000, 6, 0.5f);
+        setP (p, ids::band (3, ids::slope), 4);
+        BandSettings m; m.type = BandType::BandShelf; m.freqHz = 1000; m.gainDb = 6; m.q = 0.5; m.slopeIndex = 4;
+        const double c = expectedDb (m, 1000, fs), lo = expectedDb (m, 100, fs), hi = expectedDb (m, 10000, fs);
+        const double e1 = expectedDb (m, 600, fs), e2 = expectedDb (m, 1700, fs);
+        std::printf ("    teorico: 100 Hz %.2f  600 Hz %.2f  1 kHz %.2f  1,7 kHz %.2f  10 kHz %.2f dB\n", lo, e1, c, e2, hi);
+        CHECK (std::abs (c - 6.0) < 0.3, "meseta centro %.2f", c);
+        CHECK (std::abs (e1 - 6.0) < 1.0 && std::abs (e2 - 6.0) < 1.0, "meseta no plana: %.2f / %.2f", e1, e2);
+        CHECK (std::abs (lo) < 0.3 && std::abs (hi) < 0.3, "meseta fuera: %.2f / %.2f", lo, hi);
+        auto ir = impulseResponse (p, 0, 48000);
+        for (double f : { 100.0, 1000.0, 10000.0 })
+        {
+            const double got = magnitudeDb (ir[0], f, fs), exp = expectedDb (m, f, fs);
+            std::printf ("    medido %6.0f Hz: %6.2f dB (esperado %6.2f)\n", f, got, exp);
+            CHECK (std::abs (got - exp) < 0.1, "meseta medida %f Hz", f);
+        }
+
+        // Escucha: con el solo en la banda de 1 kHz, un tono de 100 Hz casi desaparece y uno de 1 kHz pasa
+        auto tone = [&] (double hz)
+        {
+            juce::AudioBuffer<float> buf (2, 512); juce::MidiBuffer midi; double rms = 0; int n = 0;
+            for (int blk = 0; blk < 60; ++blk)
+            {
+                for (int i = 0; i < 512; ++i) { const float v = 0.25f * (float) std::sin (2 * kPi * hz * (blk * 512 + i) / fs); buf.setSample (0, i, v); buf.setSample (1, i, v); }
+                p.processBlock (buf, midi);
+                if (blk >= 30) for (int i = 0; i < 512; ++i) { rms += buf.getSample (0, i) * buf.getSample (0, i); ++n; }
+            }
+            return gainToDb (std::sqrt (rms / n) / (0.25 / std::sqrt (2.0)));
+        };
+        setP (p, ids::band (3, ids::gain), 0.0f);
+        p.soloBand.store (3);
+        const double t100 = tone (100), t1k = tone (1000);
+        p.soloBand.store (-1);
+        const double back = tone (100);
+        std::printf ("    escucha banda: 100 Hz %.1f dB, 1 kHz %.1f dB; sin solo 100 Hz %.1f dB\n", t100, t1k, back);
+        CHECK (t100 < -20.0, "la escucha deja pasar 100 Hz (%.1f dB)", t100);
+        CHECK (std::abs (t1k) < 1.5, "la escucha no deja pasar el centro (%.1f dB)", t1k);
+        CHECK (std::abs (back) < 0.3, "al quitar el solo no vuelve la señal (%.1f dB)", back);
+        resetAll (p);
+    }
+
+
     // 10) EQ por referencia: la referencia tiene +6 dB a 2 kHz y -4 dB de agudos frente a la pista
     {
         std::printf ("[10] EQ por referencia\n");

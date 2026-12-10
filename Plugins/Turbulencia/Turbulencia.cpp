@@ -82,20 +82,49 @@ static std::vector<hs::Preset> turbPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Supresor de resonancias (estilo soothe2): zonas y ataques segun los usos que publican
+    // oeksound y los foros de mezcla: voz 1,5-12 kHz para asperezas y 4-16 kHz para sibilancia;
+    // caja de guitarra acustica en 150-1200 Hz; platos por encima de 3 kHz; bajo en 40-400 Hz con
+    // release largo; master con poca profundidad.
     return {
-        P ("Instrumento/Voz", "Voz más suave (asperezas)",     { { depth, 45 }, { sel, 55 }, { sharp, 55 }, { lo, 1500 }, { hi, 12000 }, { rel, 80 } }),
-        P ("Instrumento/Voz", "Voz nasal / de caja",           { { depth, 50 }, { sel, 50 }, { sharp, 40 }, { lo, 300 }, { hi, 3000 }, { rel, 120 } }),
-        P ("Instrumento/Voz", "Sibilancia y silbidos",         { { depth, 55 }, { sel, 60 }, { sharp, 70 }, { lo, 4000 }, { hi, 16000 }, { rel, 40 }, { tilt, 40 } }),
+        P ("Instrumento/Voz", "Más suave (asperezas)",          { { depth, 45 }, { sel, 55 }, { sharp, 55 }, { lo, 1500 }, { hi, 12000 }, { rel, 80 } }),
+        P ("Instrumento/Voz", "Nasal o de caja",                { { depth, 50 }, { sel, 50 }, { sharp, 40 }, { lo, 300 }, { hi, 3000 }, { rel, 120 } }),
+        P ("Instrumento/Voz", "Sibilancia y silbidos",          { { depth, 55 }, { sel, 60 }, { sharp, 70 }, { lo, 4000 }, { hi, 16000 }, { rel, 40 }, { tilt, 40 } }),
+        P ("Instrumento/Voz", "Gritada (rock)",                 { { depth, 60 }, { sel, 50 }, { sharp, 50 }, { lo, 1200 }, { hi, 8000 }, { rel, 60 }, { mode, 1 } }),
+        P ("Instrumento/Coros", "Pared sin dureza",             { { depth, 45 }, { sel, 50 }, { sharp, 50 }, { lo, 2000 }, { hi, 10000 }, { rel, 80 } }),
+        P ("Instrumento/Coros", "Sin barro",                    { { depth, 40 }, { sel, 50 }, { sharp, 40 }, { lo, 200 }, { hi, 1000 }, { rel, 150 } }),
+        P ("Instrumento/Coros", "Sibilancia apilada",           { { depth, 55 }, { sel, 60 }, { sharp, 70 }, { lo, 4000 }, { hi, 14000 }, { rel, 40 } }),
+        P ("Instrumento/Caja", "Sin pitido",                    { { depth, 55 }, { sel, 60 }, { sharp, 85 }, { lo, 300 }, { hi, 2500 }, { rel, 150 }, { mode, 1 } }),
+        P ("Instrumento/Caja", "Bordonero menos áspero",        { { depth, 45 }, { sel, 50 }, { sharp, 50 }, { lo, 3000 }, { hi, 9000 }, { rel, 60 } }),
+        P ("Instrumento/Caja", "Anillo de la caja",             { { depth, 60 }, { sel, 65 }, { sharp, 90 }, { lo, 400 }, { hi, 1200 }, { rel, 200 }, { mode, 1 } }),
+        P ("Instrumento/Overheads", "Sin chirrido",             { { depth, 50 }, { sel, 50 }, { sharp, 50 }, { lo, 3000 }, { hi, 16000 }, { rel, 50 }, { tilt, 30 } }),
+        P ("Instrumento/Overheads", "Platos suaves",            { { depth, 40 }, { sel, 45 }, { sharp, 45 }, { lo, 4000 }, { hi, 16000 }, { rel, 80 } }),
+        P ("Instrumento/Overheads", "Sala sin resonancias",     { { depth, 40 }, { sel, 55 }, { sharp, 60 }, { lo, 150 }, { hi, 1500 }, { rel, 150 } }),
+        P ("Instrumento/Bajo", "Notas que retumban",            { { depth, 45 }, { sel, 55 }, { sharp, 60 }, { lo, 40 }, { hi, 400 }, { rel, 200 }, { tilt, -40 } }),
+        P ("Instrumento/Bajo", "Cuerdas menos ásperas",         { { depth, 35 }, { sel, 50 }, { sharp, 50 }, { lo, 800 }, { hi, 5000 }, { rel, 80 } }),
+        P ("Instrumento/Bajo", "808 uniforme",                  { { depth, 50 }, { sel, 60 }, { sharp, 70 }, { lo, 30 }, { hi, 200 }, { rel, 250 }, { tilt, -50 } }),
         P ("Instrumento/Guitarra acústica", "Resonancias de la caja", { { depth, 45 }, { sel, 55 }, { sharp, 70 }, { lo, 150 }, { hi, 1200 }, { rel, 150 } }),
+        P ("Instrumento/Guitarra acústica", "Púa menos dura",   { { depth, 40 }, { sel, 50 }, { sharp, 55 }, { lo, 2000 }, { hi, 10000 }, { rel, 60 } }),
+        P ("Instrumento/Guitarra acústica", "Rasgueo suave",    { { depth, 35 }, { sel, 45 }, { sharp, 45 }, { lo, 200 }, { hi, 8000 }, { rel, 80 } }),
         P ("Instrumento/Guitarra eléctrica", "Distorsión menos áspera", { { depth, 50 }, { sel, 45 }, { sharp, 45 }, { lo, 2000 }, { hi, 9000 }, { rel, 70 } }),
-        P ("Instrumento/Batería", "Overheads sin chirrido",    { { depth, 50 }, { sel, 50 }, { sharp, 50 }, { lo, 3000 }, { hi, 16000 }, { rel, 50 }, { tilt, 30 } }),
-        P ("Instrumento/Batería", "Caja sin pitido",           { { depth, 55 }, { sel, 60 }, { sharp, 85 }, { lo, 300 }, { hi, 2500 }, { rel, 150 }, { mode, 1 } }),
-        P ("Instrumento/Bajo", "Notas que retumban",           { { depth, 45 }, { sel, 55 }, { sharp, 60 }, { lo, 40 }, { hi, 400 }, { rel, 200 }, { tilt, -40 } }),
-        P ("Instrumento/Metales", "Metales menos chillones",   { { depth, 45 }, { sel, 50 }, { sharp, 50 }, { lo, 1500 }, { hi, 8000 }, { rel, 70 } }),
+        P ("Instrumento/Guitarra eléctrica", "Sin barro de pantalla", { { depth, 40 }, { sel, 50 }, { sharp, 50 }, { lo, 200 }, { hi, 1000 }, { rel, 120 } }),
+        P ("Instrumento/Guitarra eléctrica", "Limpia sin silbido", { { depth, 40 }, { sel, 55 }, { sharp, 65 }, { lo, 3000 }, { hi, 12000 }, { rel, 50 } }),
+        P ("Instrumento/Piano", "Notas que saltan",             { { depth, 35 }, { sel, 60 }, { sharp, 65 }, { lo, 100 }, { hi, 2000 }, { rel, 150 } }),
+        P ("Instrumento/Piano", "Agudos menos metálicos",       { { depth, 35 }, { sel, 50 }, { sharp, 50 }, { lo, 2500 }, { hi, 10000 }, { rel, 70 } }),
+        P ("Instrumento/Piano", "Vertical (caja)",              { { depth, 45 }, { sel, 50 }, { sharp, 45 }, { lo, 250 }, { hi, 1500 }, { rel, 120 } }),
+        P ("Instrumento/Metales", "Menos chillones",            { { depth, 45 }, { sel, 50 }, { sharp, 50 }, { lo, 1500 }, { hi, 8000 }, { rel, 70 } }),
+        P ("Instrumento/Metales", "Trompeta con sordina",       { { depth, 40 }, { sel, 55 }, { sharp, 60 }, { lo, 1000 }, { hi, 5000 }, { rel, 80 } }),
+        P ("Instrumento/Metales", "Saxo sin graznido",          { { depth, 45 }, { sel, 50 }, { sharp, 55 }, { lo, 800 }, { hi, 4000 }, { rel, 90 } }),
+        P ("Instrumento/Cuerdas", "Arco menos rasposo",         { { depth, 40 }, { sel, 50 }, { sharp, 50 }, { lo, 2000 }, { hi, 9000 }, { rel, 70 } }),
+        P ("Instrumento/Cuerdas", "Violín agudo",               { { depth, 45 }, { sel, 55 }, { sharp, 55 }, { lo, 3000 }, { hi, 12000 }, { rel, 60 } }),
+        P ("Instrumento/Cuerdas", "Resonancias de sala",        { { depth, 35 }, { sel, 55 }, { sharp, 60 }, { lo, 100 }, { hi, 1000 }, { rel, 180 } }),
         P ("Tarea/Mezcla y máster", "Máster: solo lo justo",   { { depth, 20 }, { sel, 65 }, { sharp, 55 }, { lo, 200 }, { hi, 16000 }, { rel, 100 } }),
         P ("Tarea/Mezcla y máster", "Bus de voces",            { { depth, 35 }, { sel, 55 }, { sharp, 50 }, { lo, 800 }, { hi, 12000 }, { rel, 80 } }),
+        P ("Tarea/Mezcla y máster", "Bus de batería",          { { depth, 30 }, { sel, 50 }, { sharp, 50 }, { lo, 2000 }, { hi, 16000 }, { rel, 60 } }),
         P ("Tarea/Postproducción", "Diálogo con sala",         { { depth, 40 }, { sel, 50 }, { sharp, 45 }, { lo, 200 }, { hi, 6000 }, { rel, 120 } }),
+        P ("Tarea/Postproducción", "Diálogo de exteriores",    { { depth, 50 }, { sel, 45 }, { sharp, 45 }, { lo, 1500 }, { hi, 10000 }, { rel, 70 } }),
         P ("Tarea/Limpieza", "A fondo (duro)",                 { { depth, 75 }, { sel, 40 }, { sharp, 50 }, { lo, 100 }, { hi, 18000 }, { rel, 60 }, { mode, 1 } }),
+        P ("Tarea/Limpieza", "Inteligente (amplio)",           { { depth, 45 }, { sel, 50 }, { sharp, 50 }, { lo, 100 }, { hi, 16000 }, { rel, 80 }, { mode, 4 } }),
     };
 }
 
@@ -192,6 +221,14 @@ private:
         const float aud = auditionHz.load();
         dispBins = numBins;
 
+        // autocuracion: si algo del estado deja de ser un numero, se reinicia en lugar de arrastrarlo
+        for (int c = 0; c < nCh; ++c)
+            for (int k = 0; k < numBins; ++k)
+                if (! std::isfinite (bins[c][k].real()) || ! std::isfinite (bins[c][k].imag())) { bins[c][k] = {}; needHeal = true; }
+        for (auto& st : grState) for (auto& x : st) if (! std::isfinite (x)) { x = 0.0f; needHeal = true; }
+        for (auto& x : volGr) if (! std::isfinite (x)) x = 0.0f;
+        for (auto& x : bandSlow) if (! std::isfinite (x)) x = -120.0f;
+
         std::array<std::array<float, maxBins>, 2> db;
         for (int c = 0; c < nCh; ++c)
             for (int k = 0; k < numBins; ++k)
@@ -286,8 +323,9 @@ private:
                 const float hotDecay = std::exp (-hop / (10.0f * (float) fs));   // puntos calientes: lo de los ultimos ~10 s
                 for (int k = 0; k < numBins; ++k)
                 {
-                    dispIn[(size_t) k] = d[(size_t) k]; dispRef[(size_t) k] = ref[(size_t) k] + selDb; dispGr[(size_t) k] = gr[(size_t) k];
-                    dispHot[(size_t) k] = dispHot[(size_t) k].load (std::memory_order_relaxed) * hotDecay + gr[(size_t) k] * (1.0f - hotDecay);
+                    auto fin = [] (float v, float dflt) { return std::isfinite (v) ? v : dflt; };   // la pantalla nunca recibe NaN
+                    dispIn[(size_t) k] = fin (d[(size_t) k], -140.0f); dispRef[(size_t) k] = fin (ref[(size_t) k] + selDb, -140.0f); dispGr[(size_t) k] = fin (gr[(size_t) k], 0.0f);
+                    dispHot[(size_t) k] = fin (dispHot[(size_t) k].load (std::memory_order_relaxed) * hotDecay + gr[(size_t) k] * (1.0f - hotDecay), 0.0f);
                 }
             }
         }
@@ -298,6 +336,7 @@ private:
     int activeQ = 0;
     std::array<std::array<float, maxBins>, 2> grState {}, longTerm {};
     std::array<float, 2> bandSlow {}, volGr {};
+    bool needHeal = false;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TurbulenciaProcessor)
 };
 
@@ -601,7 +640,9 @@ private:
         const int nb = juce::jmax (2, proc.dispBins.load());
         float mx = 0.0f;
         for (int k = 1; k < nb; ++k) mx = std::max (mx, proc.dispGr[(size_t) k].load (std::memory_order_relaxed));
+        if (! std::isfinite (mx)) mx = 0.0f;
         held = mx > held ? mx : held * 0.92f + mx * 0.08f;
+        if (! std::isfinite (held) || ! std::isfinite (strutPos) || ! std::isfinite (strutVel)) held = strutPos = strutVel = 0.0f;
         const float target = juce::jlimit (0.0f, 1.0f, held / 12.0f);
         const float dt = 1.0f / 30.0f;
         const float k = target > strutPos ? 260.0f : 90.0f, damping = target > strutPos ? 14.0f : 7.0f;   // toque rapido, rebote al soltar

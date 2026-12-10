@@ -23,6 +23,14 @@ int main (int argc, char** argv)
     }
     setP (*p, ids::band (4, ids::threshold), -40);
     if (argc > 4) p->setCurrentProgram (atoi (argv[4]));
+    if (std::getenv ("HS_SNAP_MESETA") != nullptr)   // banda de meseta (estilo Kirchhoff)
+    {
+        setP (*p, ids::band (3, ids::type), (float) (int) BandType::BandShelf); setP (*p, ids::band (3, ids::freq), 1200);
+        setP (*p, ids::band (3, ids::gain), 6); setP (*p, ids::band (3, ids::q), 0.45f); setP (*p, ids::band (3, ids::slope), 4);
+        setP (*p, ids::band (3, ids::on), 1);
+    }
+    if (auto* m = std::getenv ("HS_SNAP_MODE")) setP (*p, ids::eqMode, (float) atoi (m));
+    if (auto* sb = std::getenv ("HS_SNAP_SOLO")) p->soloBand.store (atoi (sb));
     // Ruido rosa aproximado para el analizador
     juce::Random rng (1); juce::AudioBuffer<float> buf (2, 512); juce::MidiBuffer midi;
     double b0=0,b1=0,b2=0;

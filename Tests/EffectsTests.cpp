@@ -4,6 +4,8 @@
 #include "PluginShell.h"
 #include "Dynamics.h"
 #include "VintageEQ.h"
+#include "SpectrumPair.h"   // cabeceras comunes fuera de los espacios de nombres de cada plugin
+#include "ScopeWindow.h"
 #include <cstdio>
 
 namespace hg {
@@ -108,8 +110,9 @@ static void eco()
         check ("Eco digital: primer eco a 250 ms exactos (muestras de error)", std::abs (p1 - 12100) <= 1, p1 - 12100);
         check ("Eco digital: segundo eco a 500 ms (muestras de error)", std::abs (p2 - 24100) <= 1, p2 - 24100);
         const double g12 = std::sqrt (energy (l, p2, 200) / energy (l, p1, 200)), g23 = std::sqrt (energy (l, p3, 200) / energy (l, p2, 200));
-        check ("Eco digital: cada repeticion al 50 % de la anterior (2.a/1.a)", std::abs (g12 - 0.5) < 0.03, g12);
-        check ("Eco digital: cada repeticion al 50 % de la anterior (3.a/2.a)", std::abs (g23 - 0.5) < 0.03, g23);
+        // Repeticiones al 50 %: curva de cinta (raiz) -> ~0,71 por pasada, menos lo poco que quitan los filtros suaves del bucle
+        check ("Eco digital: repeticiones al 50 % -> cada eco ~0,7 del anterior (2.a/1.a)", g12 > 0.6 && g12 < 0.75, g12);
+        check ("Eco digital: caida progresiva y constante (3.a/2.a igual que 2.a/1.a)", std::abs (g23 - g12) < 0.03, g23);
     }
     {   // Sincronia: a 120 BPM una negra = 500 ms; con puntillo de corchea = 375 ms
         auto p = make<ec::EcoProcessor>();

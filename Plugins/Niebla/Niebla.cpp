@@ -53,7 +53,25 @@ static std::vector<hs::Preset> nieblaPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Reduccion moderada (10-20 dB) con suavizado alto para evitar el sonido "acuatico";
+    // zumbido de red a 50 Hz en Europa y 60 Hz en America, con sus armonicos.
     return {
+        P ("Instrumento/Voz", "Voz limpia (modo voz)",           { { mode, 1 }, { reduction, 12 }, { threshold, 4 }, { smooth, 55 }, { adaptive, 1 } }),
+        P ("Instrumento/Voz", "Podcast en casa",                 { { mode, 1 }, { reduction, 15 }, { threshold, 4 }, { smooth, 60 }, { adaptive, 1 }, { hum, 1 }, { humHarm, 4 } }),
+        P ("Instrumento/Voz", "Entrevista en la calle",          { { mode, 1 }, { reduction, 20 }, { threshold, 6 }, { smooth, 60 }, { adaptive, 1 } }),
+        P ("Instrumento/Voz", "Voz cantada (suave)",             { { mode, 1 }, { reduction, 8 }, { threshold, 3 }, { smooth, 65 }, { adaptive, 1 } }),
+        P ("Instrumento/Diálogo de cine", "Limpieza de diálogo", { { mode, 1 }, { reduction, 10 }, { threshold, 3 }, { smooth, 70 }, { adaptive, 1 } }),
+        P ("Instrumento/Diálogo de cine", "Exteriores con viento", { { mode, 1 }, { reduction, 18 }, { threshold, 6 }, { smooth, 65 }, { adaptive, 1 } }),
+        P ("Instrumento/Diálogo de cine", "Interior con aire",   { { mode, 1 }, { reduction, 12 }, { threshold, 4 }, { smooth, 70 }, { adaptive, 1 } }),
+        P ("Instrumento/Guitarra acústica", "Respetar el aire",  { { reduction, 8 }, { threshold, 2 }, { smooth, 60 }, { adaptive, 1 } }),
+        P ("Instrumento/Guitarra acústica", "Micro de previo ruidoso", { { reduction, 14 }, { threshold, 4 }, { smooth, 60 }, { adaptive, 1 } }),
+        P ("Instrumento/Guitarra acústica", "Pastilla con zumbido", { { reduction, 10 }, { threshold, 3 }, { smooth, 55 }, { adaptive, 1 }, { hum, 1 }, { humHarm, 6 } }),
+        P ("Instrumento/Guitarra eléctrica", "Ruido de amplificador", { { reduction, 14 }, { threshold, 4 }, { smooth, 55 }, { adaptive, 1 }, { hum, 1 }, { humHarm, 8 } }),
+        P ("Instrumento/Guitarra eléctrica", "Pastillas de bobina simple", { { hum, 1 }, { humHarm, 10 }, { humDepth, 30 }, { reduction, 8 }, { adaptive, 1 } }),
+        P ("Instrumento/Guitarra eléctrica", "Distorsión (soplido)", { { reduction, 18 }, { threshold, 5 }, { smooth, 55 }, { adaptive, 1 } }),
+        P ("Instrumento/Bajo", "Zumbido de cable",               { { hum, 1 }, { humHarm, 6 }, { humDepth, 30 } }),
+        P ("Instrumento/Bajo", "Ruido de previo",                { { reduction, 10 }, { threshold, 3 }, { smooth, 55 }, { adaptive, 1 } }),
+        P ("Instrumento/Bajo", "Zumbido y ruido",                { { hum, 1 }, { humHarm, 6 }, { humDepth, 25 }, { reduction, 10 }, { adaptive, 1 } }),
         P ("Tarea/Ruido de fondo", "Suave (aire acondicionado)", { { reduction, 12 }, { threshold, 3 }, { smooth, 50 }, { adaptive, 1 } }),
         P ("Tarea/Ruido de fondo", "Fuerte",                     { { reduction, 24 }, { threshold, 5 }, { smooth, 65 }, { adaptive, 1 } }),
         P ("Tarea/Ruido de fondo", "Soplido de cinta",           { { reduction, 15 }, { threshold, 2 }, { smooth, 70 }, { adaptive, 1 } }),
@@ -61,12 +79,6 @@ static std::vector<hs::Preset> nieblaPresets()
         P ("Tarea/Zumbido", "50 Hz (Europa)",                    { { hum, 1 }, { humHarm, 6 }, { humDepth, 30 } }),
         P ("Tarea/Zumbido", "60 Hz (América)",                   { { hum, 2 }, { humHarm, 6 }, { humDepth, 30 } }),
         P ("Tarea/Zumbido", "50 Hz y ruido de fondo",            { { hum, 1 }, { humHarm, 6 }, { humDepth, 30 }, { reduction, 12 }, { adaptive, 1 } }),
-        P ("Instrumento/Voz", "Voz limpia (modo voz)",           { { mode, 1 }, { reduction, 12 }, { threshold, 4 }, { smooth, 55 }, { adaptive, 1 } }),
-        P ("Instrumento/Voz", "Podcast en casa",                 { { mode, 1 }, { reduction, 15 }, { threshold, 4 }, { smooth, 60 }, { adaptive, 1 }, { hum, 1 }, { humHarm, 4 } }),
-        P ("Instrumento/Voz", "Entrevista en la calle",          { { mode, 1 }, { reduction, 20 }, { threshold, 6 }, { smooth, 60 }, { adaptive, 1 } }),
-        P ("Instrumento/Guitarra acústica", "Respetar el aire",  { { reduction, 8 }, { threshold, 2 }, { smooth, 60 }, { adaptive, 1 } }),
-        P ("Instrumento/Guitarra eléctrica", "Ruido de amplificador", { { reduction, 14 }, { threshold, 4 }, { smooth, 55 }, { adaptive, 1 }, { hum, 1 }, { humHarm, 8 } }),
-        P ("Instrumento/Diálogo de cine", "Limpieza de diálogo",  { { mode, 1 }, { reduction, 10 }, { threshold, 3 }, { smooth, 70 }, { adaptive, 1 } }),
     };
 }
 

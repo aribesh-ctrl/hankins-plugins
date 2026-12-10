@@ -59,23 +59,34 @@ static std::vector<hs::Preset> locutorPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Tipos: 0 Cantada, 1 Hablada, 2 Rap, 3 Radio, 4 Coros. "Compresion" es el umbral del nivelador.
+    // Referencias: compresion de voz 3:1-8:1 con 5-12 dB en los picos (Music Guy Mixing, Sound On
+    // Sound), locucion de podcast a -16 LUFS y radio muy comprimida; puertas suaves para el ruido
+    // entre frases.
     return {
-        P ("Instrumento/Voz principal", "Cantada natural",   { { type, 0 }, { comp, -12 }, { gate, -60 }, { gain, 2 }, { hpf, 1 } }),
-        P ("Instrumento/Voz principal", "Cantada al frente", { { type, 0 }, { comp, -20 }, { gate, -55 }, { gain, 4 }, { hpf, 1 } }),
-        P ("Instrumento/Voz de rap", "Palabra a palabra",    { { type, 2 }, { comp, -22 }, { gate, -50 }, { gain, 4 }, { hpf, 1 } }),
-        P ("Instrumento/Coros", "Empastar",                  { { type, 4 }, { comp, -16 }, { gate, -55 }, { gain, 2 }, { hpf, 1 } }),
-        P ("Instrumento/Locución", "Podcast",                { { type, 1 }, { comp, -18 }, { gate, -50 }, { gain, 4 }, { hpf, 1 } }),
+        P ("Instrumento/Voz cantada", "Natural",            { { type, 0 }, { comp, -12 }, { gate, -60 }, { gain, 2 }, { hpf, 1 } }),
+        P ("Instrumento/Voz cantada", "Al frente",          { { type, 0 }, { comp, -20 }, { gate, -55 }, { gain, 4 }, { hpf, 1 } }),
+        P ("Instrumento/Voz cantada", "Íntima",             { { type, 0 }, { comp, -8 }, { gate, -65 }, { gain, 1 }, { hpf, 1 } }),
+        P ("Instrumento/Voz cantada", "Rock (muy nivelada)", { { type, 0 }, { comp, -24 }, { gate, -50 }, { gain, 5 }, { hpf, 1 } }),
+        P ("Instrumento/Voz de rap", "Palabra a palabra",   { { type, 2 }, { comp, -22 }, { gate, -50 }, { gain, 4 }, { hpf, 1 } }),
+        P ("Instrumento/Voz de rap", "Trap al frente",      { { type, 2 }, { comp, -26 }, { gate, -45 }, { gain, 6 }, { hpf, 1 } }),
+        P ("Instrumento/Voz de rap", "Ad-libs detrás",      { { type, 2 }, { comp, -18 }, { gate, -48 }, { gain, 2 }, { hpf, 1 } }),
+        P ("Instrumento/Coros", "Empastar",                 { { type, 4 }, { comp, -16 }, { gate, -55 }, { gain, 2 }, { hpf, 1 } }),
+        P ("Instrumento/Coros", "Pared muy pareja",         { { type, 4 }, { comp, -24 }, { gate, -50 }, { gain, 4 }, { hpf, 1 } }),
+        P ("Instrumento/Coros", "Suaves (respiran)",        { { type, 4 }, { comp, -10 }, { gate, -62 }, { gain, 1 }, { hpf, 1 } }),
+        P ("Instrumento/Locución", "Podcast",               { { type, 1 }, { comp, -18 }, { gate, -50 }, { gain, 4 }, { hpf, 1 } }),
         P ("Instrumento/Locución", "Voz en off publicitaria", { { type, 3 }, { comp, -24 }, { gate, -48 }, { gain, 6 }, { hpf, 1 } }),
-        P ("Instrumento/Locución", "Doblaje y documental",   { { type, 1 }, { comp, -10 }, { gate, -60 }, { gain, 2 }, { hpf, 1 } }),
-        P ("Estilo/Pop", "Voz pop",                          { { type, 0 }, { comp, -18 }, { gate, -55 }, { gain, 4 }, { hpf, 1 } }),
-        P ("Estilo/Rock", "Voz rock",                        { { type, 0 }, { comp, -24 }, { gate, -50 }, { gain, 5 }, { hpf, 1 } }),
-        P ("Estilo/Urbano", "Rap y trap",                    { { type, 2 }, { comp, -26 }, { gate, -45 }, { gain, 6 }, { hpf, 1 } }),
-        P ("Estilo/Acústico", "Íntima",                      { { type, 0 }, { comp, -8 }, { gate, -65 }, { gain, 1 }, { hpf, 1 } }),
-        P ("Estilo/Radio", "Emisora",                        { { type, 3 }, { comp, -28 }, { gate, -45 }, { gain, 7 }, { hpf, 1 } }),
-        P ("Tarea/Limpiar", "Quitar ruido de fondo",         { { type, 1 }, { comp, -6 }, { gate, -42 }, { gain, 1 }, { hpf, 1 } }),
-        P ("Tarea/Nivelar", "Entrevista a dos micros",       { { type, 1 }, { comp, -22 }, { gate, -48 }, { gain, 4 }, { hpf, 1 } }),
-        P ("Tarea/Directo", "Voz en directo",                { { type, 0 }, { comp, -14 }, { gate, -50 }, { gain, 2 }, { hpf, 1 } }),
-        P ("Tarea/Grabación", "Seguridad al grabar",         { { type, 0 }, { comp, -6 }, { gain, 0 } }),
+        P ("Instrumento/Locución", "Doblaje y documental",  { { type, 1 }, { comp, -10 }, { gate, -60 }, { gain, 2 }, { hpf, 1 } }),
+        P ("Instrumento/Locución", "Emisora de radio",      { { type, 3 }, { comp, -28 }, { gate, -45 }, { gain, 7 }, { hpf, 1 } }),
+        P ("Tarea/Limpiar", "Quitar ruido de fondo",        { { type, 1 }, { comp, -6 }, { gate, -42 }, { gain, 1 }, { hpf, 1 } }),
+        P ("Tarea/Limpiar", "Solo filtro y puerta suave",   { { type, 0 }, { comp, 0 }, { gate, -55 }, { hpf, 1 } }),
+        P ("Tarea/Nivelar", "Entrevista a dos micros",      { { type, 1 }, { comp, -22 }, { gate, -48 }, { gain, 4 }, { hpf, 1 } }),
+        P ("Tarea/Nivelar", "Clase grabada (aula)",         { { type, 1 }, { comp, -20 }, { gate, -45 }, { gain, 5 }, { hpf, 1 } }),
+        P ("Tarea/Nivelar", "Mesa redonda",                 { { type, 1 }, { comp, -16 }, { gate, -50 }, { gain, 3 }, { hpf, 1 } }),
+        P ("Tarea/Directo", "Voz en directo",               { { type, 0 }, { comp, -14 }, { gate, -50 }, { gain, 2 }, { hpf, 1 } }),
+        P ("Tarea/Directo", "Presentador",                  { { type, 1 }, { comp, -16 }, { gate, -45 }, { gain, 3 }, { hpf, 1 } }),
+        P ("Tarea/Grabación", "Seguridad al grabar",        { { type, 0 }, { comp, -6 }, { gain, 0 } }),
+        P ("Tarea/Grabación", "Locución al grabar",         { { type, 1 }, { comp, -8 }, { gain, 0 }, { hpf, 1 } }),
     };
 }
 

@@ -65,6 +65,12 @@ public:
     // Modo de ecualizador: 0 = Vuelo, 1 = Pulso, 2 = Lancaster
     int getEqMode() const noexcept { return juce::roundToInt (eqModeParam->load()); }
 
+    // Escucha de banda (como Pro-Q): clic derecho mantenido en un nodo (listenBand)
+    // o boton SOLO del panel (soloBand). Se oye solo la zona de la banda: paso banda
+    // sobre la entrada, centrado en su frecuencia y con su anchura. -1 = nadie.
+    std::atomic<int> listenBand { -1 }, soloBand { -1 };
+    int auditionedBand() const noexcept { const int l = listenBand.load(); return l >= 0 ? l : soloBand.load(); }
+
     // Para las pruebas: recalcula los kernels de fase lineal al momento
     void rebuildLinearPhaseNow() { rebuildLinearPhase (true); }
 
@@ -137,6 +143,11 @@ private:
 
     std::atomic<int> reportedLatency { 0 }, wantedLatency { 0 };
     std::vector<float> monoScratch;
+    juce::AudioBuffer<float> auditionDry;
+    std::array<std::array<heq::Biquad, 2>, 2> auditionBp {};
+    int auditionLast = -1;
+    float auditionMix = 0.0f;
+    void applyAudition (juce::AudioBuffer<float>&, int nCh);
 
     // Estado del ultimo kernel de fase lineal enviado
     std::vector<float> lastLinearSnapshot;

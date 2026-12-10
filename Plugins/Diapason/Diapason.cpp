@@ -136,17 +136,24 @@ static std::vector<hs::Preset> diapasonPresets()
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
     std::vector<hs::Preset> out {
-        P ("Tarea/Referencia", "La 440 Hz (estándar)",        { { ref, 440 } }),
-        P ("Tarea/Referencia", "La 442 Hz (orquesta europea)", { { ref, 442 } }),
-        P ("Tarea/Referencia", "La 443 Hz (orquesta alemana)", { { ref, 443 } }),
-        P ("Tarea/Referencia", "La 432 Hz",                    { { ref, 432 } }),
-        P ("Tarea/Referencia", "La 415 Hz (barroco)",          { { ref, 415 } }),
-        P ("Instrumento/Guitarra y bajo", "Guitarra y bajo (C D E)", { { ref, 440 }, { notation, 1 } }),
-        P ("Instrumento/Guitarra y bajo", "Estroboscopio fino", { { ref, 440 }, { view, 1 }, { notation, 1 } }),
-        P ("Instrumento/Vientos", "Trompeta, clarinete, saxo tenor (Si bemol)", { { transpose, 1 } }),
-        P ("Instrumento/Vientos", "Saxo alto y barítono (Mi bemol)", { { transpose, 2 } }),
-        P ("Instrumento/Vientos", "Trompa (Fa)",                { { transpose, 3 } }),
-        P ("Instrumento/Voz", "Afinación de voz",              { { ref, 440 }, { view, 0 } }),
+        // Referencias de La: 440 Hz (ISO 16), 442-443 Hz en orquestas europeas, 415 Hz en barroco.
+        // Las afinaciones de cuerda (guitarra, bajo, ukelele, arco...) se añaden abajo, una por afinación.
+        P ("Instrumento/Metales", "Trompeta, clarinete, saxo tenor (Si bemol)", { { transpose, 1 } }),
+        P ("Instrumento/Metales", "Saxo alto y barítono (Mi bemol)", { { transpose, 2 } }),
+        P ("Instrumento/Metales", "Trompa (Fa)",                { { transpose, 3 } }),
+        P ("Instrumento/Metales", "Trombón y tuba (en Do)",     { { transpose, 0 } }),
+        P ("Instrumento/Voz", "Afinación de voz (aguja)",       { { ref, 440 }, { view, 0 } }),
+        P ("Instrumento/Voz", "Horizonte (clase)",              { { ref, 440 }, { view, 2 } }),
+        P ("Instrumento/Voz", "Coro a 442 Hz",                  { { ref, 442 }, { view, 0 } }),
+        P ("Instrumento/Guitarra", "Ajuste fino (estroboscopio)", { { ref, 440 }, { view, 1 }, { notation, 1 }, { strings, 1 } }),
+        P ("Tarea/Referencia", "La 440 Hz (estándar)",          { { ref, 440 } }),
+        P ("Tarea/Referencia", "La 442 Hz (orquesta europea)",  { { ref, 442 } }),
+        P ("Tarea/Referencia", "La 443 Hz (orquesta alemana)",  { { ref, 443 } }),
+        P ("Tarea/Referencia", "La 432 Hz",                     { { ref, 432 } }),
+        P ("Tarea/Referencia", "La 415 Hz (barroco)",           { { ref, 415 } }),
+        P ("Tarea/Directo", "Afinar en silencio",               { { ref, 440 }, { mute, 1 } }),
+        P ("Tarea/Directo", "Notación C D E",                   { { ref, 440 }, { notation, 1 } }),
+        P ("Tarea/Directo", "Orquesta (442, estroboscopio)",    { { ref, 442 }, { view, 1 } }),
     };
     // una por afinación de cuerdas, agrupadas por instrumento
     const auto& t = tunings::all();

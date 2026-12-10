@@ -1,6 +1,7 @@
 // Renderiza la interfaz de un plugin de la coleccion a PNG, con una senal de
 // prueba (bajo + bombo) pasando por el analizador.
 #include "DrumSignal.h"
+#include "Theme.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -12,6 +13,7 @@ juce::MemoryBlock hsTorrePdf (juce::AudioProcessor& p);
 
 int main (int argc, char** argv)
 {
+    if (auto* sc = std::getenv ("HS_SCALE")) if (atof (sc) < 0.99) heq::theme::smallTextBoost() = 1.15f;   // como la vista al 75 %
     juce::ScopedJuceInitialiser_GUI init;
     const double fs = 48000.0;
     std::unique_ptr<juce::AudioProcessor> p (createPluginFilter());
@@ -115,7 +117,9 @@ int main (int argc, char** argv)
         if (blocks <= 200 || blk % 4 == 0 || blk > blocks - 40) juce::MessageManager::getInstance()->runDispatchLoopUntil (blocks > 200 ? 12 : 10);
     }
 
-    auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 2.0f);
+    if (auto* e = std::getenv ("HS_SNAP_IDLE"))   // segundos sin audio antes de la captura (fin de la reproduccion)
+        juce::MessageManager::getInstance()->runDispatchLoopUntil ((int) (1000 * atof (e)));
+    auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, std::getenv ("HS_SCALE") ? (float) atof (std::getenv ("HS_SCALE")) : 2.0f);
    #if HS_TORRE
     if (auto* e = std::getenv ("HS_EXPORT_PDF")) { auto mb = hsTorrePdf (*p); juce::File (e).replaceWithData (mb.getData(), mb.getSize()); }
    #endif

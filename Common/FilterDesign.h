@@ -21,19 +21,19 @@ namespace heq
 {
 constexpr double kPi    = 3.14159265358979323846;
 constexpr int kNumBands = 8;
-constexpr int kMaxSections = 8;   // 96 dB/oct = orden 16 = 8 biquads
+constexpr int kMaxSections = 16;  // cortes: 96 dB/oct = 8 biquads; meseta: hasta 16
 
-enum class BandType { Bell = 0, LowShelf, HighShelf, LowCut, HighCut, Notch, BandPass, TiltShelf };
+enum class BandType { Bell = 0, LowShelf, HighShelf, LowCut, HighCut, Notch, BandPass, TiltShelf, BandShelf };
 enum class Placement { Stereo = 0, Mid, Side, Left, Right };
 
 inline bool typeHasGain (BandType t)
 {
-    return t == BandType::Bell || t == BandType::LowShelf || t == BandType::HighShelf || t == BandType::TiltShelf;
+    return t == BandType::Bell || t == BandType::LowShelf || t == BandType::HighShelf || t == BandType::TiltShelf || t == BandType::BandShelf;
 }
 
 inline bool typeSupportsDynamics (BandType t) { return typeHasGain (t); }
 
-inline bool typeUsesSlope (BandType t) { return t == BandType::LowCut || t == BandType::HighCut; }
+inline bool typeUsesSlope (BandType t) { return t == BandType::LowCut || t == BandType::HighCut || t == BandType::BandShelf; }
 
 // Pendientes disponibles para los filtros de corte (dB/octava)
 constexpr std::array<int, 6> kSlopesDb { 12, 24, 36, 48, 72, 96 };
@@ -247,6 +247,31 @@ inline BandDesign designBand (const BandSettings& s, double sampleRate)
             c.b0 *= k; c.b1 *= k; c.b2 *= k;
             d.sections[0] = c;
             d.numSections = 1;
+            break;
+        }
+
+        case BandType::BandShelf:
+        {
+            // Meseta (como la "band shelf" de Kirchhoff-EQ y Pro-Q): ganancia plana entre dos
+            // frecuencias y flancos con pendiente elegible. La Q marca el ancho (en octavas, como
+            // una campana) y cada flanco es un estante de orden alto (estantes de Butterworth en
+            // cascada, Holters y Zolzer 2006): 12 dB/oct = orden 2 ... 96 dB/oct = orden 16.
+            const int slope = kSlopesDb[(size_t) std::clamp (s.slopeIndex, 0, (int) kSlopesDb.size() - 1)];
+            const int order = std::max (2, slope / 6);
+            const int half = order / 2;                       // secciones por flanco
+            const double bwOct = 2.0 * std::asinh (1.0 / (2.0 * q)) / std::log (2.0);
+            const double f1 = std::clamp (f / std::pow (2.0, 0.5 * bwOct), 5.0, nyquistSafe);
+            const double f2 = std::clamp (f * std::pow (2.0, 0.5 * bwOct), 5.0, nyquistSafe);
+            const double w1 = 2.0 * kPi * f1 / sampleRate, w2 = 2.0 * kPi * f2 / sampleRate;
+            const double gPer = s.gainDb / half;
+            int n = 0;
+            for (int k = 0; k < half && n < kMaxSections - 1; ++k)
+            {
+                const double secQ = 1.0 / (2.0 * std::cos ((2.0 * (k + 1) - 1.0) * kPi / (2.0 * order)));
+                d.sections[(size_t) n++] = designHighShelf (w1, secQ, gPer);    // sube (o baja) a partir de f1
+                d.sections[(size_t) n++] = designHighShelf (w2, secQ, -gPer);   // y vuelve a 0 a partir de f2
+            }
+            d.numSections = n;
             break;
         }
 

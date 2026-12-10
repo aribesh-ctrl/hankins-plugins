@@ -52,21 +52,37 @@ static std::vector<hs::Preset> brisaPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
-    // Umbrales relativos: nivel de la zona de "s" respecto al nivel total
+    // Umbrales relativos: nivel de la zona de "s" respecto al nivel total.
+    // Sibilancia: 3-6 kHz en voces de hombre y 5-8 kHz en voces de mujer (Apple, DeEsser 2);
+    // en general entre 4 y 10 kHz (Softube). Platos asperos en 6-10 kHz.
     return {
-        P ("Instrumento/Voz", "Voz masculina",            { { mode, 0 }, { freq, 5200 }, { relative, 1 }, { threshold, -16 }, { range, 8 } }),
+        P ("Instrumento/Voz", "Voz masculina",            { { mode, 0 }, { freq, 5000 }, { relative, 1 }, { threshold, -16 }, { range, 8 } }),
         P ("Instrumento/Voz", "Voz femenina",             { { mode, 0 }, { freq, 7000 }, { relative, 1 }, { threshold, -16 }, { range, 8 } }),
         P ("Instrumento/Voz", "Voz muy sibilante",        { { mode, 2 }, { freq, 5500 }, { relative, 1 }, { threshold, -20 }, { range, 12 } }),
         P ("Instrumento/Voz", "Voz susurrada / íntima",   { { mode, 2 }, { freq, 6500 }, { relative, 1 }, { threshold, -14 }, { range, 6 } }),
-        P ("Instrumento/Voz", "Coros",                    { { mode, 1 }, { freq, 6000 }, { relative, 1 }, { threshold, -18 }, { range, 6 } }),
-        P ("Instrumento/Batería", "Platos ásperos",        { { mode, 0 }, { freq, 8000 }, { relative, 1 }, { threshold, -12 }, { range, 6 } }),
+        P ("Instrumento/Coros", "Coros",                  { { mode, 1 }, { freq, 6000 }, { relative, 1 }, { threshold, -18 }, { range, 6 } }),
+        P ("Instrumento/Coros", "Dobles apilados",        { { mode, 2 }, { freq, 6500 }, { relative, 1 }, { threshold, -20 }, { range, 10 } }),
+        P ("Instrumento/Coros", "Coros femeninos",        { { mode, 0 }, { freq, 7500 }, { relative, 1 }, { threshold, -17 }, { range, 7 } }),
+        P ("Instrumento/Overheads", "Platos ásperos",     { { mode, 0 }, { freq, 8000 }, { relative, 1 }, { threshold, -12 }, { range, 6 } }),
+        P ("Instrumento/Overheads", "Charles que pica",   { { mode, 0 }, { freq, 9000 }, { relative, 1 }, { threshold, -14 }, { range, 6 } }),
+        P ("Instrumento/Overheads", "Platos (espectral)", { { mode, 2 }, { freq, 7000 }, { relative, 1 }, { threshold, -14 }, { range, 5 } }),
         P ("Instrumento/Guitarra acústica", "Roce de cuerdas", { { mode, 2 }, { freq, 4500 }, { relative, 1 }, { threshold, -18 }, { range, 6 } }),
-        P ("Estilo/Rap y urbano", "Voz principal",         { { mode, 0 }, { freq, 6000 }, { relative, 1 }, { threshold, -18 }, { range, 10 } }),
-        P ("Estilo/Pop", "Voz brillante",                  { { mode, 2 }, { freq, 7500 }, { relative, 1 }, { threshold, -17 }, { range, 7 } }),
+        P ("Instrumento/Guitarra acústica", "Púa brillante", { { mode, 0 }, { freq, 6000 }, { relative, 1 }, { threshold, -16 }, { range, 5 } }),
+        P ("Instrumento/Guitarra acústica", "Rasgueo duro",  { { mode, 1 }, { freq, 5000 }, { relative, 1 }, { threshold, -16 }, { range, 4 } }),
+        P ("Instrumento/Metales", "Trompeta estridente", { { mode, 0 }, { freq, 3500 }, { relative, 1 }, { threshold, -16 }, { range, 5 } }),
+        P ("Instrumento/Metales", "Saxo con aire",       { { mode, 2 }, { freq, 5000 }, { relative, 1 }, { threshold, -18 }, { range, 6 } }),
+        P ("Instrumento/Metales", "Sección",             { { mode, 1 }, { freq, 4000 }, { relative, 1 }, { threshold, -16 }, { range, 4 } }),
+        P ("Instrumento/Cuerdas", "Arco rasposo",        { { mode, 2 }, { freq, 4000 }, { relative, 1 }, { threshold, -18 }, { range, 5 } }),
+        P ("Instrumento/Cuerdas", "Violín agudo",        { { mode, 0 }, { freq, 5500 }, { relative, 1 }, { threshold, -16 }, { range, 5 } }),
+        P ("Instrumento/Cuerdas", "Sección (suave)",     { { mode, 1 }, { freq, 4500 }, { relative, 1 }, { threshold, -15 }, { range, 3 } }),
         P ("Tarea/Podcast y locución", "Locución",         { { mode, 1 }, { freq, 5500 }, { relative, 1 }, { threshold, -18 }, { range, 6 } }),
+        P ("Tarea/Podcast y locución", "Voz de hombre (radio)", { { mode, 0 }, { freq, 4500 }, { relative, 1 }, { threshold, -17 }, { range, 7 } }),
+        P ("Tarea/Podcast y locución", "Voz de mujer (radio)",  { { mode, 0 }, { freq, 6500 }, { relative, 1 }, { threshold, -17 }, { range, 7 } }),
         P ("Tarea/Diálogo de cine", "Diálogo",             { { mode, 0 }, { freq, 5000 }, { relative, 1 }, { threshold, -17 }, { range, 6 } }),
+        P ("Tarea/Diálogo de cine", "Doblaje",             { { mode, 2 }, { freq, 6000 }, { relative, 1 }, { threshold, -18 }, { range, 8 } }),
         P ("Tarea/Mezcla y máster", "Bus de voces",        { { mode, 0 }, { freq, 6500 }, { relative, 1 }, { threshold, -15 }, { range, 4 } }),
         P ("Tarea/Mezcla y máster", "Máster suave",        { { mode, 2 }, { freq, 7000 }, { relative, 1 }, { threshold, -14 }, { range, 3 } }),
+        P ("Tarea/Mezcla y máster", "Máster con platos duros", { { mode, 2 }, { freq, 8500 }, { relative, 1 }, { threshold, -14 }, { range, 3 } }),
     };
 }
 

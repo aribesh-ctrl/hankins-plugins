@@ -74,21 +74,30 @@ static std::vector<hs::Preset> pistaPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Tambores: 0 Bombo, 1 Caja arriba, 2 Caja abajo, 3 Toms, 4 Charles, 5 Libre.
+    // Referencias: puertas de bateria con apertura rapida (decenas de microsegundos a 1 ms), una
+    // retencion de 20-40 ms contra el traqueteo y cierre segun la cola (Sound On Sound, Shure,
+    // Produce Like A Pro); unos 10 dB de reduccion entre golpes para que suene natural.
     return {
         P ("Instrumento/Bombo", "Bombo limpio",                 { { drum, 0 }, { range, 40 }, { length, 120 }, { release, 160 }, { debleed, 30 } }),
-        P ("Instrumento/Bombo", "Bombo de rock con aire",      { { drum, 0 }, { range, 25 }, { length, 200 }, { release, 300 }, { debleed, 15 } }),
-        P ("Instrumento/Bombo", "Bombo para disparar samples", { { drum, 0 }, { range, 80 }, { attack, 0.05f }, { length, 40 }, { release, 25 } }),
-        P ("Instrumento/Caja", "Caja arriba natural",          { { drum, 1 }, { range, 18 }, { length, 150 }, { release, 250 }, { ghost, 40 }, { debleed, 35 } }),
-        P ("Instrumento/Caja", "Caja con fantasmas",           { { drum, 1 }, { range, 15 }, { length, 130 }, { release, 220 }, { ghost, 85 }, { debleed, 25 } }),
-        P ("Instrumento/Caja", "Caja abajo: solo bordón",      { { drum, 2 }, { range, 30 }, { length, 110 }, { release, 140 }, { debleed, 50 } }),
-        P ("Instrumento/Toms", "Toms abiertos",                { { drum, 3 }, { range, 25 }, { length, 350 }, { release, 600 }, { debleed, 45 } }),
-        P ("Instrumento/Toms", "Toms cortos y secos",          { { drum, 3 }, { range, 40 }, { length, 160 }, { release, 220 }, { debleed, 60 } }),
-        P ("Instrumento/Charles", "Charles sin caja ni bombo", { { drum, 4 }, { range, 12 }, { length, 70 }, { release, 90 }, { debleed, 55 } }),
-        P ("Estilo/Metal", "Doble pedal",                      { { drum, 0 }, { range, 60 }, { attack, 0.05f }, { length, 45 }, { release, 40 }, { sens, 40 } }),
-        P ("Estilo/Jazz", "Puerta que no se nota",            { { drum, 1 }, { range, 8 }, { length, 300 }, { release, 900 }, { ghost, 100 } }),
-        P ("Estilo/Pop", "Caja controlada",                    { { drum, 1 }, { range, 24 }, { length, 120 }, { release, 180 }, { ghost, 30 }, { debleed, 40 } }),
-        P ("Tarea/Limpiar", "Solo quitar sangrado",            { { drum, 1 }, { range, 0 }, { debleed, 70 } }),
-        P ("Tarea/Limpiar", "Puerta suave para el directo",    { { drum, 5 }, { range, 12 }, { length, 250 }, { release, 400 }, { sens, 60 } }),
+        P ("Instrumento/Bombo", "Bombo con aire",               { { drum, 0 }, { range, 25 }, { length, 200 }, { release, 300 }, { debleed, 15 } }),
+        P ("Instrumento/Bombo", "Para disparar samples",        { { drum, 0 }, { range, 80 }, { attack, 0.05f }, { length, 40 }, { release, 25 } }),
+        P ("Instrumento/Bombo", "Doble pedal",                  { { drum, 0 }, { range, 60 }, { attack, 0.05f }, { length, 45 }, { release, 40 }, { sens, 40 } }),
+        P ("Instrumento/Caja", "Arriba natural",                { { drum, 1 }, { range, 18 }, { length, 150 }, { release, 250 }, { ghost, 40 }, { debleed, 35 } }),
+        P ("Instrumento/Caja", "Con notas fantasma",            { { drum, 1 }, { range, 15 }, { length, 130 }, { release, 220 }, { ghost, 85 }, { debleed, 25 } }),
+        P ("Instrumento/Caja", "Controlada (10 dB)",            { { drum, 1 }, { range, 10 }, { length, 120 }, { release, 180 }, { ghost, 30 }, { debleed, 40 } }),
+        P ("Instrumento/Caja", "Abajo: solo bordón",            { { drum, 2 }, { range, 30 }, { length, 110 }, { release, 140 }, { debleed, 50 } }),
+        P ("Instrumento/Toms", "Abiertos",                      { { drum, 3 }, { range, 25 }, { length, 350 }, { release, 600 }, { debleed, 45 } }),
+        P ("Instrumento/Toms", "Cortos y secos",                { { drum, 3 }, { range, 40 }, { length, 160 }, { release, 220 }, { debleed, 60 } }),
+        P ("Instrumento/Toms", "Solo quitar ruido (10 dB)",     { { drum, 3 }, { range, 10 }, { length, 400 }, { release, 700 }, { debleed, 30 } }),
+        P ("Instrumento/Charles", "Sin caja ni bombo",          { { drum, 4 }, { range, 12 }, { length, 70 }, { release, 90 }, { debleed, 55 } }),
+        P ("Instrumento/Charles", "Abierto y cerrado",          { { drum, 4 }, { range, 8 }, { length, 150 }, { release, 250 }, { debleed, 40 } }),
+        P ("Instrumento/Charles", "Solo sangrado",              { { drum, 4 }, { range, 0 }, { debleed, 65 } }),
+        P ("Tarea/Limpiar", "Solo quitar sangrado",             { { drum, 1 }, { range, 0 }, { debleed, 70 } }),
+        P ("Tarea/Limpiar", "Puerta suave para el directo",     { { drum, 5 }, { range, 12 }, { length, 250 }, { release, 400 }, { sens, 60 } }),
+        P ("Tarea/Limpiar", "Puerta que no se nota",            { { drum, 1 }, { range, 8 }, { length, 300 }, { release, 900 }, { ghost, 100 } }),
+        P ("Tarea/Efecto", "Cola cortada (gated)",              { { drum, 1 }, { range, 60 }, { attack, 0.1f }, { length, 180 }, { release, 20 } }),
+        P ("Tarea/Efecto", "Puerta en el bajo",                 { { drum, 5 }, { range, 30 }, { length, 80 }, { release, 60 } }),
     };
 }
 

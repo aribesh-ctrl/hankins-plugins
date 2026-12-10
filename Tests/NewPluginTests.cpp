@@ -5,6 +5,8 @@
 #include "Spectral.h"
 #include "Dynamics.h"
 #include "VintageEQ.h"
+#include "SpectrumPair.h"   // cabeceras comunes fuera de los espacios de nombres de cada plugin
+#include "ScopeWindow.h"
 #include <cstdio>
 
 namespace cg {

@@ -47,15 +47,27 @@ static std::vector<hs::Preset> techoPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Reconstruccion de picos recortados: automatico por defecto; tolerancia alta para recortes
+    // blandos (previo o grabadora saturada) y baja para recorte digital duro.
     return {
+        P ("Instrumento/Voz", "Voz que se pasó de nivel",           { { autoDetect, 1 }, { maxBoost, 6 }, { output, -6 }, { soft, 25 } }),
+        P ("Instrumento/Voz", "Grito recortado",                    { { autoDetect, 1 }, { maxBoost, 9 }, { output, -8 }, { soft, 40 } }),
+        P ("Instrumento/Voz", "Previo saturado",                    { { autoDetect, 1 }, { maxBoost, 6 }, { output, -6 }, { soft, 70 } }),
+        P ("Instrumento/Bombo", "Bombo recortado",                  { { autoDetect, 1 }, { maxBoost, 9 }, { output, -8 }, { soft, 20 } }),
+        P ("Instrumento/Bombo", "Recorte ligero",                   { { autoDetect, 1 }, { maxBoost, 4 }, { output, -4 }, { soft, 15 } }),
+        P ("Instrumento/Bombo", "Interfaz saturada",                { { autoDetect, 1 }, { maxBoost, 8 }, { output, -7 }, { soft, 50 } }),
+        P ("Instrumento/Caja", "Caja recortada",                    { { autoDetect, 1 }, { maxBoost, 9 }, { output, -8 }, { soft, 20 } }),
+        P ("Instrumento/Caja", "Recorte ligero",                    { { autoDetect, 1 }, { maxBoost, 4 }, { output, -4 }, { soft, 15 } }),
+        P ("Instrumento/Caja", "Micro saturado",                    { { autoDetect, 1 }, { maxBoost, 8 }, { output, -7 }, { soft, 55 } }),
+        P ("Instrumento/Diálogo de cine", "Grito recortado",        { { autoDetect, 1 }, { maxBoost, 9 }, { output, -8 }, { soft, 40 } }),
+        P ("Instrumento/Diálogo de cine", "Grabadora de campo",     { { autoDetect, 1 }, { maxBoost, 8 }, { output, -8 }, { soft, 50 } }),
+        P ("Instrumento/Diálogo de cine", "Petaca saturada",        { { autoDetect, 1 }, { maxBoost, 6 }, { output, -6 }, { soft, 65 } }),
         P ("Tarea/Recorte digital", "Automático",                   { { autoDetect, 1 }, { maxBoost, 6 }, { output, -6 }, { soft, 20 } }),
         P ("Tarea/Recorte digital", "Automático suave (poco recorte)", { { autoDetect, 1 }, { maxBoost, 3 }, { output, -3 }, { soft, 10 } }),
         P ("Tarea/Recorte digital", "Recorte fuerte",               { { autoDetect, 1 }, { maxBoost, 10 }, { output, -9 }, { soft, 30 } }),
         P ("Tarea/Recorte analógico", "Previo saturado (recorte blando)", { { autoDetect, 1 }, { maxBoost, 6 }, { output, -6 }, { soft, 70 } }),
         P ("Tarea/Recorte analógico", "Grabadora de campo",         { { autoDetect, 1 }, { maxBoost, 8 }, { output, -8 }, { soft, 50 } }),
-        P ("Instrumento/Voz", "Voz que se pasó de nivel",           { { autoDetect, 1 }, { maxBoost, 6 }, { output, -6 }, { soft, 25 } }),
-        P ("Instrumento/Batería", "Caja o bombo recortados",        { { autoDetect, 1 }, { maxBoost, 9 }, { output, -8 }, { soft, 20 } }),
-        P ("Instrumento/Diálogo de cine", "Grito recortado",        { { autoDetect, 1 }, { maxBoost, 9 }, { output, -8 }, { soft, 40 } }),
+        P ("Tarea/Recorte analógico", "Cinta saturada",             { { autoDetect, 1 }, { maxBoost, 5 }, { output, -5 }, { soft, 85 } }),
         P ("Tarea/Techo manual", "Recorte a -1 dBFS",               { { threshold, -1 }, { maxBoost, 6 }, { output, -6 } }),
         P ("Tarea/Techo manual", "Recorte a -3 dBFS",               { { threshold, -3 }, { maxBoost, 6 }, { output, -4 } }),
         P ("Tarea/Techo manual", "Recorte a -6 dBFS",               { { threshold, -6 }, { maxBoost, 6 }, { output, -1 } }),

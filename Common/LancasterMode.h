@@ -41,13 +41,17 @@ inline const Tables& tables (int model)
     return model == m1084 ? t1084 : (model == m1081 ? t1081 : t1073);
 }
 
+// Agudos del 1073: el original los tiene fijos en 12 kHz; aqui se pueden elegir
+// 8, 10, 12 o 16 kHz (como en las versiones con selector y los 1073 modificados).
+inline const std::vector<double>& high1073() { static const std::vector<double> v { 8000, 10000, 12000, 16000 }; return v; }
+
 namespace ids
 {
     static const juce::String model { "la_model" }, hpf { "la_hpf" }, lpf { "la_lpf" },
                               loF { "la_lo_freq" }, loG { "la_lo_gain" }, loPeak { "la_lo_peak" },
                               lmF { "la_lm_freq" }, lmG { "la_lm_gain" }, lmHiQ { "la_lm_hiq" },
                               midF { "la_mid_freq" }, midG { "la_mid_gain" }, midHiQ { "la_mid_hiq" },
-                              hiF { "la_hi_freq" }, hiG { "la_hi_gain" }, hiPeak { "la_hi_peak" },
+                              hiF { "la_hi_freq" }, hi73 { "la_hi73_freq" }, hiG { "la_hi_gain" }, hiPeak { "la_hi_peak" },
                               drive { "la_drive" }, output { "la_output" };
 }
 
@@ -79,6 +83,7 @@ inline void addParams (juce::AudioProcessorValueTreeState::ParameterLayout& l)
     gain (ids::midG, "Lancaster: medios, ganancia");
     flag (ids::midHiQ, "Lancaster: medios, Hi-Q");
     idx (ids::hiF, "Lancaster: agudos, frecuencia", 4, 0);
+    idx (ids::hi73, "Lancaster: agudos del 1073, frecuencia", 3, 2);   // 12 kHz, como el original
     gain (ids::hiG, "Lancaster: agudos, ganancia");
     flag (ids::hiPeak, "Lancaster: agudos en campana");
     group->addChild (std::make_unique<::hs::SmartFloat> (ParameterID { ids::drive, 1 }, T ("Lancaster: saturación"), NormalisableRange<float> (0, 100, 0.1f), 0.0f,
@@ -136,7 +141,7 @@ inline Sections design (const juce::AudioProcessorValueTreeState& s, double fs)
     // Agudos. El de 12 kHz del 1073 es muy ancho y se nota bastante por debajo.
     {
         const double g = juce::jlimit (-shelfMax, shelfMax, f (ids::hiG));
-        const double w = omega (pick (t.high, ids::hiF), fs);
+        const double w = omega (m == m1073 ? pick (high1073(), ids::hi73) : pick (t.high, ids::hiF), fs);
         if (m == m1081 && on (ids::hiPeak)) c[7] = designBell (w, 0.9, g);
         else c[7] = designHighShelf (w, m == m1073 ? 0.4 : 0.6, g);
     }
@@ -183,36 +188,72 @@ inline std::vector<hs::Preset> presets (const juce::String& modeId, float modeVa
             { ids::loF, ix (t.low, v.loF) }, { ids::loG, (float) v.loG }, { ids::loPeak, v.loPeak ? 1.0f : 0.0f },
             { ids::lmF, ix (t.lowMid, v.lmF) }, { ids::lmG, (float) v.lmG }, { ids::lmHiQ, v.lmHiQ ? 1.0f : 0.0f },
             { ids::midF, ix (t.mid, v.midF) }, { ids::midG, (float) v.midG }, { ids::midHiQ, v.midHiQ ? 1.0f : 0.0f },
-            { ids::hiF, ix (t.high, v.hiF) }, { ids::hiG, (float) v.hiG }, { ids::hiPeak, v.hiPeak ? 1.0f : 0.0f },
+            { ids::hiF, ix (t.high, v.hiF) }, { ids::hi73, ix (high1073(), v.model == m1073 ? v.hiF : 12000.0) }, { ids::hiG, (float) v.hiG }, { ids::hiPeak, v.hiPeak ? 1.0f : 0.0f },
             { ids::drive, (float) v.drive } }, T ("Lancaster") };
     };
     // hpf/lpf: 0 = apagado, 1.. = posicion en la tabla del modelo
     return {
-        P ("Instrumento/Voz", "Presencia 1073",        [] (LV& p) { p.hpf = 2; p.midF = 3200; p.midG = 3; p.hiG = 2; }),
-        P ("Instrumento/Voz", "Cálida y gruesa",       [] (LV& p) { p.hpf = 2; p.loF = 220; p.loG = 2; p.midF = 4800; p.midG = 1.5; p.drive = 30; }),
-        P ("Instrumento/Voz", "Aire 1084",             [] (LV& p) { p.model = m1084; p.hpf = 2; p.midF = 3200; p.midG = 2; p.midHiQ = false; p.hiF = 16000; p.hiG = 4; }),
-        P ("Instrumento/Bombo", "Pegada clásica",      [] (LV& p) { p.loF = 60; p.loG = 4; p.midF = 360; p.midG = -4; p.hiG = 2; }),
-        P ("Instrumento/Bombo", "Clic 1081",           [] (LV& p) { p.model = m1081; p.loF = 56; p.loG = 4; p.loPeak = true; p.lmF = 390; p.lmG = -5; p.midF = 3300; p.midG = 4; p.midHiQ = true; }),
-        P ("Instrumento/Caja", "Cuerpo y chasquido",   [] (LV& p) { p.hpf = 1; p.loF = 220; p.loG = 3; p.midF = 4800; p.midG = 3; }),
-        P ("Instrumento/Bajo", "Nariz que asoma",      [] (LV& p) { p.hpf = 1; p.loF = 110; p.loG = 3; p.midF = 700; p.midG = 3; p.drive = 25; }),
-        P ("Instrumento/Guitarra eléctrica", "Rock",   [] (LV& p) { p.hpf = 2; p.loF = 110; p.loG = -2; p.midF = 1600; p.midG = 2; p.drive = 35; }),
-        P ("Instrumento/Guitarra acústica", "Abierta", [] (LV& p) { p.hpf = 2; p.loF = 220; p.loG = -2; p.hiG = 3; }),
-        P ("Instrumento/Overheads", "Platos 1073",     [] (LV& p) { p.hpf = 2; p.midF = 360; p.midG = -2; p.hiG = 4; }),
-        P ("Instrumento/Piano", "Claro",               [] (LV& p) { p.hpf = 1; p.midF = 360; p.midG = -2; p.hiG = 2; }),
-        P ("Instrumento/Metales", "Brillo sin dureza", [] (LV& p) { p.model = m1081; p.hpf = 3; p.lmF = 470; p.lmG = -2; p.midF = 2700; p.midG = -1.5; p.hiF = 10000; p.hiG = 2; }),
-        P ("Instrumento/Bus de batería", "Consola",    [] (LV& p) { p.loF = 60; p.loG = 2; p.hiG = 2; p.drive = 30; }),
-        P ("Estilo/Pop", "Brillante",                  [] (LV& p) { p.model = m1084; p.hpf = 1; p.midF = 3200; p.midG = 1.5; p.hiF = 16000; p.hiG = 3; }),
-        P ("Estilo/Rock", "Medios con carácter",       [] (LV& p) { p.hpf = 2; p.midF = 1600; p.midG = 3; p.drive = 45; }),
-        P ("Estilo/Urbano", "Grave y presencia",       [] (LV& p) { p.loF = 60; p.loG = 3; p.midF = 3200; p.midG = 2; }),
-        P ("Estilo/Electrónica", "Limpio y abierto",   [] (LV& p) { p.model = m1081; p.lmF = 330; p.lmG = -2; p.hiF = 10000; p.hiG = 3; }),
-        P ("Estilo/Acústico", "Natural",               [] (LV& p) { p.hpf = 1; p.hiG = 1.5; p.drive = 10; }),
-        P ("Estilo/Vintage", "Consola caliente",       [] (LV& p) { p.loF = 110; p.loG = 2; p.hiG = -2; p.drive = 60; }),
-        P ("Tarea/Color", "Solo consola",              [] (LV& p) { p.drive = 40; }),
-        P ("Tarea/Limpieza", "Quitar barro",           [] (LV& p) { p.midF = 360; p.midG = -4; }),
-        P ("Tarea/Limpieza", "Cortar graves (80 Hz)",  [] (LV& p) { p.hpf = 2; }),
-        P ("Tarea/Presencia", "Voz que corta",         [] (LV& p) { p.midF = 3200; p.midG = 4; }),
-        P ("Tarea/Aire", "16 kHz",                     [] (LV& p) { p.model = m1084; p.hiF = 16000; p.hiG = 4; }),
-        P ("Tarea/Efecto", "Radio antigua",            [] (LV& p) { p.model = m1084; p.hpf = 4; p.lpf = 1; p.midF = 1600; p.midG = 4; p.drive = 50; }),
+        // Por instrumento: 3-4 puntos de partida. Base: ajustes publicados para el 1073 (Vintage King,
+        // MusicRadar, Sound On Sound) y frecuencias de referencia de las guias de mezcla
+        // (filtro de voz 80-160 Hz, barro en 360 Hz, presencia en 3,2-4,8 kHz, aire en 12-16 kHz).
+        P ("Instrumento/Voz", "Presencia 1073",           [] (LV& p) { p.hpf = 2; p.midF = 3200; p.midG = 3; p.hiG = 2; }),
+        P ("Instrumento/Voz", "Cálida y gruesa",          [] (LV& p) { p.hpf = 2; p.loF = 220; p.loG = 2; p.midF = 4800; p.midG = 1.5; p.drive = 30; }),
+        P ("Instrumento/Voz", "Aire 1084",                [] (LV& p) { p.model = m1084; p.hpf = 2; p.midF = 3200; p.midG = 2; p.hiF = 16000; p.hiG = 4; }),
+        P ("Instrumento/Voz", "Sin barro ni nasalidad",   [] (LV& p) { p.model = m1081; p.hpf = 3; p.lmF = 470; p.lmG = -3; p.midF = 1000; p.midG = -2; p.midHiQ = true; p.hiF = 10000; p.hiG = 2; }),
+        P ("Instrumento/Coros", "Fondo ligero",           [] (LV& p) { p.hpf = 3; p.midF = 360; p.midG = -3; p.hiF = 12000; p.hiG = 3; }),
+        P ("Instrumento/Coros", "Pared de voces",         [] (LV& p) { p.hpf = 2; p.midF = 700; p.midG = -2; p.hiF = 16000; p.hiG = 4; p.drive = 15; }),
+        P ("Instrumento/Coros", "Detrás de la voz",       [] (LV& p) { p.hpf = 3; p.midF = 3200; p.midG = -2; p.hiF = 10000; p.hiG = 1; }),
+        P ("Instrumento/Bombo", "Pegada clásica",         [] (LV& p) { p.loF = 60; p.loG = 4; p.midF = 360; p.midG = -4; p.hiG = 2; }),
+        P ("Instrumento/Bombo", "Clic 1081",              [] (LV& p) { p.model = m1081; p.loF = 56; p.loG = 4; p.loPeak = true; p.lmF = 390; p.lmG = -5; p.midF = 3300; p.midG = 4; p.midHiQ = true; }),
+        P ("Instrumento/Bombo", "Redondo",                [] (LV& p) { p.loF = 60; p.loG = 3; p.midF = 360; p.midG = -3; p.hiF = 8000; p.hiG = -2; p.drive = 20; }),
+        P ("Instrumento/Caja", "Cuerpo y chasquido",      [] (LV& p) { p.hpf = 1; p.loF = 220; p.loG = 3; p.midF = 4800; p.midG = 3; }),
+        P ("Instrumento/Caja", "Menos caja (cartón)",     [] (LV& p) { p.hpf = 2; p.midF = 700; p.midG = -3; p.hiF = 12000; p.hiG = 2; }),
+        P ("Instrumento/Caja", "Gorda con consola",       [] (LV& p) { p.hpf = 1; p.loF = 220; p.loG = 4; p.midF = 1600; p.midG = 2; p.drive = 40; }),
+        P ("Instrumento/Toms", "Redondos",                [] (LV& p) { p.model = m1081; p.hpf = 1; p.loF = 100; p.loG = 3; p.lmF = 390; p.lmG = -3; p.midF = 4700; p.midG = 2; }),
+        P ("Instrumento/Toms", "Ataque",                  [] (LV& p) { p.hpf = 1; p.midF = 4800; p.midG = 4; p.hiF = 10000; p.hiG = -2; }),
+        P ("Instrumento/Toms", "Base profundo",           [] (LV& p) { p.loF = 60; p.loG = 4; p.midF = 360; p.midG = -4; }),
+        P ("Instrumento/Overheads", "Platos 1073",        [] (LV& p) { p.hpf = 2; p.midF = 360; p.midG = -2; p.hiG = 4; }),
+        P ("Instrumento/Overheads", "Kit completo",       [] (LV& p) { p.hpf = 1; p.loF = 110; p.loG = 1; p.midF = 700; p.midG = -2; p.hiF = 12000; p.hiG = 2; }),
+        P ("Instrumento/Overheads", "Platos más oscuros", [] (LV& p) { p.hpf = 3; p.midF = 4800; p.midG = -2; p.hiF = 16000; p.hiG = -2; }),
+        P ("Instrumento/Bus de batería", "Consola",       [] (LV& p) { p.loF = 60; p.loG = 2; p.hiG = 2; p.drive = 30; }),
+        P ("Instrumento/Bus de batería", "Pegada",        [] (LV& p) { p.model = m1081; p.loF = 56; p.loG = 2; p.lmF = 390; p.lmG = -2; p.midF = 3300; p.midG = 2; p.drive = 20; }),
+        P ("Instrumento/Bus de batería", "Sucia",         [] (LV& p) { p.loF = 110; p.loG = 3; p.midF = 1600; p.midG = 3; p.drive = 60; }),
+        P ("Instrumento/Bajo", "Nariz que asoma",         [] (LV& p) { p.hpf = 1; p.loF = 110; p.loG = 3; p.midF = 700; p.midG = 3; p.drive = 25; }),
+        P ("Instrumento/Bajo", "Peso redondo",            [] (LV& p) { p.loF = 60; p.loG = 4; p.midF = 360; p.midG = -2; p.drive = 15; }),
+        P ("Instrumento/Bajo", "Definición de cuerdas",   [] (LV& p) { p.hpf = 1; p.loF = 110; p.loG = 2; p.midF = 1600; p.midG = 3; p.hiF = 8000; p.hiG = -2; }),
+        P ("Instrumento/Guitarra eléctrica", "Rock",      [] (LV& p) { p.hpf = 2; p.loF = 110; p.loG = -2; p.midF = 1600; p.midG = 2; p.drive = 35; }),
+        P ("Instrumento/Guitarra eléctrica", "Rítmica sin barro", [] (LV& p) { p.model = m1081; p.hpf = 3; p.lmF = 390; p.lmG = -3; p.midF = 3300; p.midG = 2; }),
+        P ("Instrumento/Guitarra eléctrica", "Limpia y abierta", [] (LV& p) { p.hpf = 2; p.midF = 700; p.midG = -1.5; p.hiF = 10000; p.hiG = 3; }),
+        P ("Instrumento/Guitarra eléctrica", "Solo al frente", [] (LV& p) { p.hpf = 2; p.midF = 1600; p.midG = 4; p.drive = 30; }),
+        P ("Instrumento/Guitarra acústica", "Abierta",    [] (LV& p) { p.hpf = 2; p.loF = 220; p.loG = -2; p.hiG = 3; }),
+        P ("Instrumento/Guitarra acústica", "Rasgueo en la mezcla", [] (LV& p) { p.model = m1081; p.hpf = 3; p.lmF = 390; p.lmG = -3; p.midF = 3300; p.midG = 2; p.hiF = 10000; p.hiG = 2; }),
+        P ("Instrumento/Guitarra acústica", "Cuerpo (punteo)", [] (LV& p) { p.hpf = 1; p.loF = 110; p.loG = 2; p.midF = 700; p.midG = -1.5; p.drive = 15; }),
+        P ("Instrumento/Piano", "Claro",                  [] (LV& p) { p.hpf = 1; p.midF = 360; p.midG = -2; p.hiG = 2; }),
+        P ("Instrumento/Piano", "Pop brillante",          [] (LV& p) { p.hpf = 2; p.midF = 700; p.midG = -2; p.hiF = 16000; p.hiG = 4; }),
+        P ("Instrumento/Piano", "Cálido",                 [] (LV& p) { p.loF = 110; p.loG = 2; p.hiF = 10000; p.hiG = -1.5; p.drive = 25; }),
+        P ("Instrumento/Teclados y sintes", "Pad que se aparta", [] (LV& p) { p.hpf = 3; p.midF = 1600; p.midG = -2; p.hiF = 12000; p.hiG = -1; }),
+        P ("Instrumento/Teclados y sintes", "Lead que corta", [] (LV& p) { p.hpf = 2; p.midF = 3200; p.midG = 3; p.drive = 20; }),
+        P ("Instrumento/Teclados y sintes", "Órgano con consola", [] (LV& p) { p.hpf = 1; p.midF = 700; p.midG = 2; p.drive = 45; }),
+        P ("Instrumento/Cuerdas", "Seda",                 [] (LV& p) { p.hpf = 1; p.midF = 3200; p.midG = -1.5; p.hiF = 12000; p.hiG = 2; }),
+        P ("Instrumento/Cuerdas", "Cuerpo grave",         [] (LV& p) { p.loF = 110; p.loG = 2; p.midF = 360; p.midG = 1.5; }),
+        P ("Instrumento/Cuerdas", "Menos rasposo",        [] (LV& p) { p.model = m1081; p.midF = 2700; p.midG = -3; p.hiF = 10000; p.hiG = -1; }),
+        P ("Instrumento/Metales", "Brillo sin dureza",    [] (LV& p) { p.model = m1081; p.hpf = 3; p.lmF = 470; p.lmG = -2; p.midF = 2700; p.midG = -1.5; p.hiF = 10000; p.hiG = 2; }),
+        P ("Instrumento/Metales", "Pegada de sección",    [] (LV& p) { p.hpf = 2; p.midF = 1600; p.midG = 3; p.drive = 25; }),
+        P ("Instrumento/Metales", "Saxo cálido",          [] (LV& p) { p.hpf = 1; p.loF = 220; p.loG = 2; p.midF = 3200; p.midG = -2; }),
+        P ("Tarea/Color", "Solo consola",                 [] (LV& p) { p.drive = 40; }),
+        P ("Tarea/Color", "Consola caliente",             [] (LV& p) { p.loF = 110; p.loG = 2; p.hiG = -2; p.drive = 60; }),
+        P ("Tarea/Color", "Color discreto",               [] (LV& p) { p.drive = 20; }),
+        P ("Tarea/Limpieza", "Quitar barro",              [] (LV& p) { p.midF = 360; p.midG = -4; }),
+        P ("Tarea/Limpieza", "Quitar caja (cartón)",      [] (LV& p) { p.midF = 700; p.midG = -4; }),
+        P ("Tarea/Limpieza", "Cortar graves (80 Hz)",     [] (LV& p) { p.hpf = 2; }),
+        P ("Tarea/Limpieza", "Cortar graves (160 Hz)",    [] (LV& p) { p.hpf = 3; }),
+        P ("Tarea/Presencia", "Voz que corta",            [] (LV& p) { p.midF = 3200; p.midG = 4; }),
+        P ("Tarea/Presencia", "Instrumento al frente",    [] (LV& p) { p.midF = 1600; p.midG = 3; }),
+        P ("Tarea/Presencia", "Atrás en la mezcla",       [] (LV& p) { p.midF = 3200; p.midG = -3; p.hiF = 10000; p.hiG = -2; }),
+        P ("Tarea/Aire", "12 kHz",                        [] (LV& p) { p.hiF = 12000; p.hiG = 4; }),
+        P ("Tarea/Aire", "16 kHz",                        [] (LV& p) { p.hiF = 16000; p.hiG = 4; }),
+        P ("Tarea/Efecto", "Radio antigua",               [] (LV& p) { p.model = m1084; p.hpf = 4; p.lpf = 1; p.midF = 1600; p.midG = 4; p.drive = 50; }),
+        P ("Tarea/Efecto", "Teléfono",                    [] (LV& p) { p.model = m1084; p.hpf = 4; p.lpf = 2; p.midF = 1600; p.midG = 6; p.drive = 35; }),
     };
 }
 
@@ -244,7 +285,9 @@ public:
         midF = combo (ids::midF, T ("MEDIOS"), T ("Frecuencia de los medios"));
         midG = knob (ids::midG, T ("GANANCIA"), cMid, T ("Ganancia de los medios"));
         midHiQ = toggle (ids::midHiQ, "HI-Q", cMid, T ("Campana estrecha (1084 y 1081)"));
-        hiF = combo (ids::hiF, T ("FRECUENCIA"), T ("Frecuencia de los agudos (en el 1073 es fija en 12 kHz)"));
+        hiF = combo (ids::hiF, T ("FRECUENCIA"), T ("Frecuencia de los agudos"));
+        hi73 = combo (ids::hi73, T ("FRECUENCIA"), T ("Frecuencia de los agudos del 1073: 12 kHz es la del original; 8, 10 y 16 kHz, como en las versiones con selector"));
+        hi73->box->setItems (freqNames (high1073()));
         hiG = knob (ids::hiG, T ("GANANCIA"), cHi, T ("Estantería de agudos"));
         hiPeak = toggle (ids::hiPeak, T ("CAMPANA"), cHi, T ("Cambia la estantería por una campana (1081)"));
 
@@ -313,6 +356,7 @@ public:
                 band (r.withSizeKeepingCentre (juce::jmin (r.getWidth(), 160), r.getHeight()), midF, midG, midHiQ);
         }
         band (inner (gHigh), hiF, hiG, hiPeak);
+        hi73->box->setBounds (hiF->box->getBounds()); hi73->label.setBounds (hiF->label.getBounds());
     }
 
 private:
@@ -335,6 +379,8 @@ private:
         midF->box->setItems (freqNames (t.mid));
         hiF->box->setItems (freqNames (t.high));
         hiF->box->setEnabled (t.high.size() > 1);
+        setVisible (m != m1073, { hiF->box.get(), &hiF->label });
+        setVisible (m == m1073, { hi73->box.get(), &hi73->label });
 
         const bool is81 = m == m1081;
         setVisible (is81, { lmF->box.get(), &lmF->label, &lmG->slider, &lmG->label, &lmHiQ->button, &loPeak->button, &hiPeak->button });
@@ -348,7 +394,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> modelAtt;
     juce::Label modelLabel;
     Knob* driveK {}, * outK {}, * loG {}, * lmG {}, * midG {}, * hiG {};
-    Combo* hpf {}, * lpf {}, * loF {}, * lmF {}, * midF {}, * hiF {};
+    Combo* hpf {}, * lpf {}, * loF {}, * lmF {}, * midF {}, * hiF {}, * hi73 {};
     Toggle* loPeak {}, * lmHiQ {}, * midHiQ {}, * hiPeak {};
     juce::Rectangle<int> gModule, gFilt, gLow, gMid, gHigh;
     int lastModel = -1;

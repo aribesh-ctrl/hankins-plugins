@@ -48,21 +48,51 @@ static std::vector<hs::Preset> chispaPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Excitador: genera armonicos por encima de la sintonia. Modos: 0 Calido (pares), 1 Brillante
+    // (impares), 2 Aire. Referencias de uso (Aphex Aural Exciter, Waves Vitamin, iZotope): voz en
+    // 3-5 kHz para presencia y 8-12 kHz para aire; bajo en 700 Hz-1 kHz para que se oiga en
+    // altavoces pequeños; platos por encima de 8 kHz; poca cantidad en el master.
     return {
         P ("Instrumento/Voz", "Presencia",                 { { freq, 3500 }, { drive, 40 }, { amount, 30 }, { mode, 0 } }),
         P ("Instrumento/Voz", "Aire arriba",               { { freq, 9000 }, { drive, 35 }, { amount, 35 }, { mode, 2 } }),
         P ("Instrumento/Voz", "Voz apagada (despertar)",   { { freq, 2500 }, { drive, 55 }, { amount, 45 }, { mode, 1 } }),
+        P ("Instrumento/Voz", "Brillo de radio",           { { freq, 5000 }, { drive, 50 }, { amount, 35 }, { mode, 1 } }),
+        P ("Instrumento/Coros", "Aire en los coros",       { { freq, 8000 }, { drive, 35 }, { amount, 35 }, { mode, 2 } }),
+        P ("Instrumento/Coros", "Pared brillante",         { { freq, 5000 }, { drive, 40 }, { amount, 30 }, { mode, 1 } }),
+        P ("Instrumento/Coros", "Cálidos",                 { { freq, 3000 }, { drive, 35 }, { amount, 25 }, { mode, 0 } }),
+        P ("Instrumento/Bombo", "Clic de maza",            { { freq, 3500 }, { drive, 60 }, { amount, 35 }, { mode, 1 } }),
+        P ("Instrumento/Bombo", "Se oye en el móvil",      { { freq, 800 }, { drive, 55 }, { amount, 35 }, { mode, 0 } }),
+        P ("Instrumento/Bombo", "Clic fino",               { { freq, 6000 }, { drive, 45 }, { amount, 25 }, { mode, 2 } }),
+        P ("Instrumento/Caja", "Caja con chasquido",       { { freq, 3000 }, { drive, 60 }, { amount, 35 }, { mode, 1 } }),
+        P ("Instrumento/Caja", "Bordonero vivo",           { { freq, 6000 }, { drive, 45 }, { amount, 30 }, { mode, 2 } }),
+        P ("Instrumento/Caja", "Cuerpo cálido",            { { freq, 1500 }, { drive, 45 }, { amount, 30 }, { mode, 0 } }),
+        P ("Instrumento/Overheads", "Platos con aire",     { { freq, 8000 }, { drive, 35 }, { amount, 30 }, { mode, 2 } }),
+        P ("Instrumento/Overheads", "Platos apagados",     { { freq, 6000 }, { drive, 45 }, { amount, 35 }, { mode, 1 } }),
+        P ("Instrumento/Overheads", "Brillo suave",        { { freq, 10000 }, { drive, 25 }, { amount, 20 }, { mode, 2 } }),
+        P ("Instrumento/Bajo", "Se oye en el móvil",       { { freq, 900 }, { drive, 60 }, { amount, 40 }, { mode, 0 } }),
+        P ("Instrumento/Bajo", "Cuerdas con brillo",       { { freq, 2500 }, { drive, 50 }, { amount, 30 }, { mode, 1 } }),
+        P ("Instrumento/Bajo", "Gruñido",                  { { freq, 700 }, { drive, 70 }, { amount, 35 }, { mode, 1 } }),
+        P ("Instrumento/Guitarra eléctrica", "Limpia que brilla", { { freq, 4000 }, { drive, 40 }, { amount, 30 }, { mode, 1 } }),
+        P ("Instrumento/Guitarra eléctrica", "Rítmica al frente", { { freq, 2500 }, { drive, 45 }, { amount, 25 }, { mode, 0 } }),
+        P ("Instrumento/Guitarra eléctrica", "Aire en la púa", { { freq, 7000 }, { drive, 35 }, { amount, 25 }, { mode, 2 } }),
         P ("Instrumento/Guitarra acústica", "Cuerdas que brillan", { { freq, 5000 }, { drive, 40 }, { amount, 30 }, { mode, 1 } }),
-        P ("Instrumento/Bajo", "Bajo que se oye en el móvil", { { freq, 900 }, { drive, 60 }, { amount, 40 }, { mode, 0 } }),
-        P ("Instrumento/Batería", "Platos con aire",       { { freq, 8000 }, { drive, 35 }, { amount, 30 }, { mode, 2 } }),
-        P ("Instrumento/Batería", "Caja con chasquido",    { { freq, 3000 }, { drive, 60 }, { amount, 35 }, { mode, 1 } }),
+        P ("Instrumento/Guitarra acústica", "Aire",         { { freq, 9000 }, { drive, 30 }, { amount, 30 }, { mode, 2 } }),
+        P ("Instrumento/Guitarra acústica", "Cuerpo cálido", { { freq, 2000 }, { drive, 35 }, { amount, 25 }, { mode, 0 } }),
         P ("Instrumento/Piano", "Piano abierto",           { { freq, 4000 }, { drive, 30 }, { amount, 25 }, { mode, 0 } }),
-        P ("Instrumento/Teclados", "Pad brillante",        { { freq, 6000 }, { drive, 45 }, { amount, 30 }, { mode, 1 } }),
-        P ("Estilo/Pop", "Brillo de radio",                { { freq, 5000 }, { drive, 50 }, { amount, 35 }, { mode, 1 } }),
-        P ("Estilo/Lo-fi", "Grabación vieja revivida",     { { freq, 2000 }, { drive, 70 }, { amount, 40 }, { mode, 0 } }),
+        P ("Instrumento/Piano", "Brillo pop",              { { freq, 6000 }, { drive, 40 }, { amount, 30 }, { mode, 1 } }),
+        P ("Instrumento/Piano", "Aire suave",              { { freq, 10000 }, { drive, 25 }, { amount, 25 }, { mode, 2 } }),
+        P ("Instrumento/Teclados y sintes", "Pad brillante", { { freq, 6000 }, { drive, 45 }, { amount, 30 }, { mode, 1 } }),
+        P ("Instrumento/Teclados y sintes", "Lead al frente", { { freq, 3000 }, { drive, 50 }, { amount, 30 }, { mode, 0 } }),
+        P ("Instrumento/Teclados y sintes", "Rhodes con chispa", { { freq, 2500 }, { drive, 45 }, { amount, 30 }, { mode, 0 } }),
+        P ("Instrumento/Cuerdas", "Seda",                  { { freq, 8000 }, { drive, 25 }, { amount, 25 }, { mode, 2 } }),
+        P ("Instrumento/Cuerdas", "Presencia",             { { freq, 3000 }, { drive, 35 }, { amount, 25 }, { mode, 0 } }),
+        P ("Instrumento/Cuerdas", "Pizzicato vivo",        { { freq, 4000 }, { drive, 45 }, { amount, 30 }, { mode, 1 } }),
         P ("Tarea/Mezcla y máster", "Aire de máster",      { { freq, 10000 }, { drive, 25 }, { amount, 20 }, { mode, 2 } }),
         P ("Tarea/Mezcla y máster", "Bus de voces",        { { freq, 4500 }, { drive, 35 }, { amount, 20 }, { mode, 0 } }),
+        P ("Tarea/Mezcla y máster", "Bus de batería",      { { freq, 5000 }, { drive, 40 }, { amount, 20 }, { mode, 1 } }),
         P ("Tarea/Restauración", "Recuperar agudos de un MP3", { { freq, 7000 }, { drive, 55 }, { amount, 35 }, { mode, 2 } }),
+        P ("Tarea/Restauración", "Grabación vieja revivida", { { freq, 2000 }, { drive, 70 }, { amount, 40 }, { mode, 0 } }),
+        P ("Tarea/Restauración", "Cinta gastada",          { { freq, 5000 }, { drive, 55 }, { amount, 35 }, { mode, 1 } }),
     };
 }
 
@@ -345,37 +375,123 @@ private:
         earth.startNewSubPath (cx + W * 0.26f, yy); earth.lineTo (cx + W * 0.26f, gapBot); earth.lineTo (cx - W * 0.12f, gapBot);
         g.strokePath (earth, juce::PathStrokeType (5.0f, juce::PathStrokeType::mitered, juce::PathStrokeType::butt));
 
-        // brillo y arcos: proporcionales a la chispa anadida
+        // brillo y arcos: proporcionales a la chispa anadida, con un dibujo distinto por caracter
+        //  Calido (pares, suave): arco ambar curvo y lento, brasas que suben.
+        //  Brillante (impares, mordida): rayo blanco-azulado quebrado, con ramas, cambia en cada fotograma.
+        //  Aire (solo lo mas alto): filamentos finisimos violeta-cian, corona y destellos diminutos.
         if (level > 0.02f)
         {
-            const float gy = (gapTop + gapBot) * 0.5f;
-            const float glowR = 8.0f + 34.0f * level;
-            juce::ColourGradient glow (spark.withAlpha (0.25f + 0.55f * level), cx, gy, spark.withAlpha (0.0f), cx + glowR, gy, true);
+            const int mode = juce::jlimit (0, 2, proc.iv (ids::mode));
+            const float gy = (gapTop + gapBot) * 0.5f, gapH = gapBot - gapTop - 2.5f;
+            const Colour glowC = mode == 0 ? Colour (0xffff9a3c) : mode == 1 ? Colour (0xffbfe8ff) : Colour (0xffc7a6ff);
+            const Colour core  = mode == 0 ? Colour (0xffffe2a8) : mode == 1 ? juce::Colours::white : Colour (0xffe9fbff);
+            const Colour edge  = mode == 0 ? Colour (0xffff7a1a) : mode == 1 ? sparkHot : Colour (0xff7fe7ff);
+            const int tick = mode == 0 ? frame / 3 : frame;                    // el calido parpadea mas despacio
+            juce::Random rnd ((juce::int64) tick * 7919 + mode * 31);
+
+            const float glowR = (mode == 2 ? 14.0f : 8.0f) + (mode == 0 ? 40.0f : 30.0f) * level;
+            juce::ColourGradient glow (glowC.withAlpha ((mode == 0 ? 0.35f : 0.22f) + 0.5f * level), cx, gy, glowC.withAlpha (0.0f), cx + glowR, gy, true);
             g.setGradientFill (glow); g.fillEllipse (cx - glowR, gy - glowR, glowR * 2, glowR * 2);
-            juce::Random rnd ((juce::int64) frame * 7919);
-            const int arcs = 1 + juce::roundToInt (level * 3.0f);
-            for (int k = 0; k < arcs; ++k)
+
+            if (mode == 0)
             {
-                juce::Path z; float x0 = cx + rnd.nextFloat() * 3 - 1.5f;
-                z.startNewSubPath (x0, gapTop);
-                const int segs = 4;
-                for (int s2 = 1; s2 <= segs; ++s2)
+                // arcos curvos y gruesos
+                const int arcs = 1 + juce::roundToInt (level * 2.0f);
+                for (int k = 0; k < arcs; ++k)
                 {
-                    const float t = (float) s2 / segs;
-                    const float spread = (1.5f + 5.0f * level) * (s2 < segs ? 1.0f : 0.2f);
-                    z.lineTo (cx + (rnd.nextFloat() * 2 - 1) * spread, gapTop + t * (gapBot - gapTop - 2.5f));
+                    juce::Path z;
+                    const float bow = (rnd.nextFloat() * 2 - 1) * (3.0f + 6.0f * level);
+                    z.startNewSubPath (cx, gapTop);
+                    z.cubicTo (cx + bow, gapTop + gapH * 0.33f, cx - bow * 0.6f, gapTop + gapH * 0.66f, cx + bow * 0.2f, gapTop + gapH);
+                    g.setColour (edge.withAlpha (0.45f)); g.strokePath (z, juce::PathStrokeType (7.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                    g.setColour (core); g.strokePath (z, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
                 }
-                g.setColour (spark.withAlpha (0.35f)); g.strokePath (z, juce::PathStrokeType (4.0f));
-                g.setColour (k == 0 ? juce::Colours::white : sparkHot); g.strokePath (z, juce::PathStrokeType (1.4f));
+                // brasas que suben despacio
+                const int embers = juce::roundToInt (level * 10.0f);
+                for (int k = 0; k < embers; ++k)
+                {
+                    juce::Random er ((juce::int64) k * 104729 + 17);
+                    const float life = std::fmod ((float) frame * 0.012f * (0.6f + er.nextFloat()) + er.nextFloat(), 1.0f);
+                    const float ex = cx + (er.nextFloat() * 2 - 1) * (8.0f + 18.0f * level) + std::sin (life * 6.0f + k) * 3.0f;
+                    const float ey = gy - life * (30.0f + 40.0f * level);
+                    const float sz = 2.6f * (1.0f - life) + 0.8f;
+                    g.setColour (edge.interpolatedWith (core, er.nextFloat()).withAlpha (0.85f * (1.0f - life)));
+                    g.fillEllipse (ex - sz * 0.5f, ey - sz * 0.5f, sz, sz);
+                }
             }
-            // chispas que saltan hacia fuera
-            const int flecks = juce::roundToInt (level * 14.0f);
-            for (int k = 0; k < flecks; ++k)
+            else if (mode == 1)
             {
-                const float an = rnd.nextFloat() * juce::MathConstants<float>::twoPi, d = 6.0f + rnd.nextFloat() * (10.0f + 30.0f * level);
-                const juce::Point<float> p0 (cx + std::cos (an) * d, gy + std::sin (an) * d);
-                g.setColour (spark.withAlpha (0.5f + 0.5f * rnd.nextFloat()));
-                g.drawLine (p0.x, p0.y, p0.x + std::cos (an) * 3.5f, p0.y + std::sin (an) * 3.5f, 1.3f);
+                // rayo quebrado con ramas
+                const int arcs = 1 + juce::roundToInt (level * 3.0f);
+                for (int k = 0; k < arcs; ++k)
+                {
+                    juce::Path z, branch;
+                    juce::Point<float> pt (cx + rnd.nextFloat() * 3 - 1.5f, gapTop);
+                    z.startNewSubPath (pt);
+                    const int segs = 7;
+                    for (int s2 = 1; s2 <= segs; ++s2)
+                    {
+                        const float t = (float) s2 / segs;
+                        const float spread = (2.0f + 7.0f * level) * (s2 < segs ? 1.0f : 0.15f);
+                        const juce::Point<float> np (cx + (rnd.nextFloat() * 2 - 1) * spread, gapTop + t * gapH);
+                        z.lineTo (np);
+                        if (s2 > 1 && s2 < segs && rnd.nextFloat() < 0.25f + 0.4f * level)
+                        {
+                            const float dir = rnd.nextBool() ? 1.0f : -1.0f, len = 6.0f + 14.0f * level * rnd.nextFloat();
+                            branch.startNewSubPath (np);
+                            branch.lineTo (np.x + dir * len * 0.6f, np.y + len * 0.25f);
+                            branch.lineTo (np.x + dir * len, np.y + len * (rnd.nextFloat() - 0.2f));
+                        }
+                        pt = np;
+                    }
+                    g.setColour (glowC.withAlpha (0.4f)); g.strokePath (z, juce::PathStrokeType (4.0f));
+                    g.setColour (k == 0 ? core : edge); g.strokePath (z, juce::PathStrokeType (1.4f));
+                    g.setColour (edge.withAlpha (0.8f)); g.strokePath (branch, juce::PathStrokeType (0.9f));
+                }
+                const int flecks = juce::roundToInt (level * 16.0f);
+                for (int k = 0; k < flecks; ++k)
+                {
+                    const float an = rnd.nextFloat() * juce::MathConstants<float>::twoPi, d = 6.0f + rnd.nextFloat() * (10.0f + 30.0f * level);
+                    const juce::Point<float> p0 (cx + std::cos (an) * d, gy + std::sin (an) * d);
+                    g.setColour (core.withAlpha (0.5f + 0.5f * rnd.nextFloat()));
+                    g.drawLine (p0.x, p0.y, p0.x + std::cos (an) * 4.0f, p0.y + std::sin (an) * 4.0f, 1.3f);
+                }
+            }
+            else
+            {
+                // corona: anillo tenue que respira
+                const float cr = 10.0f + 16.0f * level + 2.0f * std::sin ((float) frame * 0.2f);
+                g.setColour (edge.withAlpha (0.25f + 0.3f * level));
+                g.drawEllipse (cx - cr, gy - cr, cr * 2, cr * 2, 1.0f);
+                // muchos filamentos finisimos que salen del hueco
+                const int fil = 4 + juce::roundToInt (level * 14.0f);
+                for (int k = 0; k < fil; ++k)
+                {
+                    const float an = rnd.nextFloat() * juce::MathConstants<float>::twoPi;
+                    const float len = 6.0f + rnd.nextFloat() * (10.0f + 26.0f * level);
+                    juce::Path f;
+                    f.startNewSubPath (cx, gy);
+                    const int segs = 4;
+                    for (int s2 = 1; s2 <= segs; ++s2)
+                    {
+                        const float t = (float) s2 / segs, wob = (rnd.nextFloat() * 2 - 1) * 2.0f;
+                        f.lineTo (cx + std::cos (an) * len * t - std::sin (an) * wob, gy + std::sin (an) * len * t + std::cos (an) * wob);
+                    }
+                    g.setColour ((k % 2 == 0 ? edge : glowC).withAlpha (0.35f + 0.45f * rnd.nextFloat()));
+                    g.strokePath (f, juce::PathStrokeType (0.6f));
+                }
+                // destellos diminutos
+                const int dots = juce::roundToInt (level * 22.0f);
+                for (int k = 0; k < dots; ++k)
+                {
+                    const float an = rnd.nextFloat() * juce::MathConstants<float>::twoPi, d = 4.0f + rnd.nextFloat() * (14.0f + 34.0f * level);
+                    g.setColour (core.withAlpha (0.4f + 0.6f * rnd.nextFloat()));
+                    g.fillEllipse (cx + std::cos (an) * d - 0.8f, gy + std::sin (an) * d - 0.8f, 1.6f, 1.6f);
+                }
+                // hilo central finisimo
+                juce::Path z; z.startNewSubPath (cx, gapTop);
+                for (int s2 = 1; s2 <= 5; ++s2) z.lineTo (cx + (rnd.nextFloat() * 2 - 1) * 1.5f, gapTop + gapH * s2 / 5.0f);
+                g.setColour (core); g.strokePath (z, juce::PathStrokeType (0.8f));
             }
         }
     }

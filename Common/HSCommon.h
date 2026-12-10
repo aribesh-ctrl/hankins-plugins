@@ -93,6 +93,9 @@ public:
         if (! structInit) { active = requested; structInit = true; }
     }
     int structure (int i) const { return active[(size_t) juce::jlimit (0, (int) active.size() - 1, i)]; }
+    // Sin audio en marcha (al preparar): el camino pedido pasa a ser el activo sin fundido,
+    // asi la latencia declarada al host ya es la del modo elegido
+    void snapStructure() { active = requested; structInit = true; switchState = 0; switchPos = 0.0f; }
 
     // inner(buffer) procesa un trozo de como mucho maxBlock muestras
     template <typename Inner>

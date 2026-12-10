@@ -53,21 +53,41 @@ static std::vector<hs::Preset> cargaPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Caracter: 0 Clasico, 1 Valvula, 2 Cinta, 3 Bruto. "Carga" es la cantidad de saturacion;
+    // "Color" inclina hacia graves (bajo) o agudos (alto). Referencias de uso: saturacion de bus y
+    // de pistas en las guias de Soundtoys (Decapitator), FabFilter (Saturn) y Sound On Sound:
+    // poca carga en voces y buses (calor), mas en bombo, bajo y sintes, y en paralelo para densidad.
     return {
-        P ("Instrumento/Bombo", "Pegada gorda",              { { fat, 45 }, { color, 55 }, { character, 0 } }),
-        P ("Instrumento/Bombo", "808 que se oye",            { { fat, 60 }, { color, 62 }, { character, 3 }, { protect, 1 } }),
-        P ("Instrumento/Caja", "Caja con cuerpo",            { { fat, 40 }, { color, 45 }, { character, 1 } }),
-        P ("Instrumento/Bajo", "Bajo redondo",               { { fat, 35 }, { color, 40 }, { character, 2 }, { protect, 1 } }),
-        P ("Instrumento/Bajo", "Bajo que ruge",              { { fat, 65 }, { color, 60 }, { character, 3 }, { protect, 1 } }),
-        P ("Instrumento/Voz", "Voz de rap al frente",        { { fat, 30 }, { color, 58 }, { character, 1 }, { mix, 60 } }),
-        P ("Instrumento/Sintes", "Lead que corta",           { { fat, 55 }, { color, 65 }, { character, 0 } }),
+        P ("Instrumento/Voz", "Calor discreto",             { { fat, 20 }, { color, 50 }, { character, 1 } }),
+        P ("Instrumento/Voz", "Rap al frente",              { { fat, 30 }, { color, 58 }, { character, 1 }, { mix, 60 } }),
+        P ("Instrumento/Voz", "Cinta (más densa)",          { { fat, 35 }, { color, 45 }, { character, 2 }, { mix, 70 } }),
+        P ("Instrumento/Voz", "Megáfono sucio",             { { fat, 70 }, { color, 70 }, { character, 3 }, { mix, 80 } }),
+        P ("Instrumento/Bombo", "Pegada gorda",             { { fat, 45 }, { color, 55 }, { character, 0 } }),
+        P ("Instrumento/Bombo", "808 que se oye",           { { fat, 60 }, { color, 62 }, { character, 3 }, { protect, 1 } }),
+        P ("Instrumento/Bombo", "Redondo de cinta",         { { fat, 40 }, { color, 40 }, { character, 2 }, { protect, 1 } }),
+        P ("Instrumento/Caja", "Caja con cuerpo",           { { fat, 40 }, { color, 45 }, { character, 1 } }),
+        P ("Instrumento/Caja", "Caja rota",                 { { fat, 70 }, { color, 60 }, { character, 3 }, { mix, 60 } }),
+        P ("Instrumento/Caja", "Cinta empujada",            { { fat, 50 }, { color, 50 }, { character, 2 } }),
+        P ("Instrumento/Bus de batería", "Aplastado",       { { fat, 55 }, { color, 52 }, { character, 0 }, { mix, 50 } }),
+        P ("Instrumento/Bus de batería", "Cinta de bus",    { { fat, 30 }, { color, 48 }, { character, 2 } }),
+        P ("Instrumento/Bus de batería", "Polvo de vinilo", { { fat, 40 }, { color, 35 }, { character, 2 } }),
+        P ("Instrumento/Bajo", "Bajo redondo",              { { fat, 35 }, { color, 40 }, { character, 2 }, { protect, 1 } }),
+        P ("Instrumento/Bajo", "Bajo que ruge",             { { fat, 65 }, { color, 60 }, { character, 3 }, { protect, 1 } }),
+        P ("Instrumento/Bajo", "Se oye en el móvil",        { { fat, 50 }, { color, 65 }, { character, 1 }, { protect, 1 } }),
         P ("Instrumento/Guitarra eléctrica", "Muro de guitarras", { { fat, 45 }, { color, 48 }, { character, 2 } }),
-        P ("Instrumento/Batería", "Bus de batería aplastado", { { fat, 55 }, { color, 52 }, { character, 0 }, { mix, 50 } }),
-        P ("Estilo/EDM", "Salchicha clásica",                { { fat, 70 }, { color, 55 }, { character, 0 } }),
-        P ("Estilo/Hip hop", "Polvo de vinilo",              { { fat, 40 }, { color, 35 }, { character, 2 } }),
-        P ("Estilo/Rock", "Cinta empujada",                  { { fat, 50 }, { color, 50 }, { character, 2 } }),
-        P ("Tarea/Paralelo", "Densidad en paralelo",         { { fat, 75 }, { color, 50 }, { character, 3 }, { mix, 30 } }),
-        P ("Tarea/Mezcla y máster", "Un punto de calor",     { { fat, 15 }, { color, 48 }, { character, 1 } }),
+        P ("Instrumento/Guitarra eléctrica", "Limpia con válvula", { { fat, 30 }, { color, 52 }, { character, 1 } }),
+        P ("Instrumento/Guitarra eléctrica", "Fuzz",          { { fat, 80 }, { color, 55 }, { character, 3 }, { mix, 70 } }),
+        P ("Instrumento/Piano", "Piano de cinta",           { { fat, 30 }, { color, 45 }, { character, 2 } }),
+        P ("Instrumento/Piano", "Piano roto (lo-fi)",       { { fat, 60 }, { color, 35 }, { character, 3 }, { mix, 50 } }),
+        P ("Instrumento/Piano", "Válvula suave",            { { fat, 20 }, { color, 50 }, { character, 1 } }),
+        P ("Instrumento/Teclados y sintes", "Lead que corta", { { fat, 55 }, { color, 65 }, { character, 0 } }),
+        P ("Instrumento/Teclados y sintes", "Bajo sinte gordo", { { fat, 60 }, { color, 45 }, { character, 3 }, { protect, 1 } }),
+        P ("Instrumento/Teclados y sintes", "Pad cálido",   { { fat, 30 }, { color, 40 }, { character, 2 } }),
+        P ("Tarea/Paralelo", "Densidad en paralelo",        { { fat, 75 }, { color, 50 }, { character, 3 }, { mix, 30 } }),
+        P ("Tarea/Paralelo", "Cinta en paralelo",           { { fat, 60 }, { color, 45 }, { character, 2 }, { mix, 35 } }),
+        P ("Tarea/Mezcla y máster", "Un punto de calor",    { { fat, 15 }, { color, 48 }, { character, 1 } }),
+        P ("Tarea/Mezcla y máster", "Cinta en el máster",   { { fat, 20 }, { color, 50 }, { character, 2 } }),
+        P ("Tarea/Mezcla y máster", "Salchicha clásica",    { { fat, 70 }, { color, 55 }, { character, 0 } }),
     };
 }
 

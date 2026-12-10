@@ -10,6 +10,7 @@
 #include <juce_dsp/juce_dsp.h>
 #include "FilterDesign.h"
 #include "BrandUI.h"
+#include "SpectrumPair.h"
 
 namespace vintage
 {
@@ -209,6 +210,13 @@ public:
 
     ~CurveView() override { stopTimer(); }
 
+    // Espectro de entrada/salida bajo la curva, con lo que se suma y se resta
+    void setAnalyzers (AnalyzerFifo* preFifo, AnalyzerFifo* postFifo, std::function<double()> sampleRate)
+    {
+        pre = preFifo; post = postFifo; fsFn = std::move (sampleRate);
+        if (pre != nullptr && spectrum == nullptr) spectrum = std::make_unique<hs::SpectrumPair>();
+    }
+
     void paint (juce::Graphics& g) override
     {
         auto r = getLocalBounds().toFloat();
@@ -245,6 +253,14 @@ public:
             g.drawHorizontalLine ((int) y, plot.getX(), plot.getRight());
             g.setColour (theme::paper.withAlpha (0.5f));
             g.drawText ((db > 0 ? "+" : "") + juce::String (db), juce::Rectangle<float> (plot.getRight() + 2, y - 7, 28, 14), juce::Justification::centredLeft);
+        }
+
+        if (spectrum != nullptr)
+        {
+            spectrum->paint (g, plot, fsFn ? fsFn() : 48000.0, [this] (float x) { return fOf (x); },
+                             theme::paper, theme::paper, 0.0, -96.0, true);
+            hs::paintDiffLegend (g, juce::Rectangle<float> (plot.getX() + 8.0f, plot.getBottom() - 18.0f, 160.0f, 14.0f),
+                                 theme::paper.withAlpha (0.7f));
         }
 
         const double fs = 48000.0;
@@ -304,9 +320,19 @@ public:
 private:
     void timerCallback() override
     {
+        if (spectrum != nullptr && pre != nullptr && post != nullptr)
+        {
+            spectrum->update (*pre, *post);
+            repaint();
+            return;
+        }
         const auto c = get();
         if (std::memcmp (&c, &last, sizeof (Sections)) != 0) { last = c; repaint(); }
     }
+
+    AnalyzerFifo* pre = nullptr, * post = nullptr;
+    std::function<double()> fsFn;
+    std::unique_ptr<hs::SpectrumPair> spectrum;
 
     float xOf (double f) const { return plot.getX() + plot.getWidth() * (float) (std::log (f / 20.0) / std::log (1000.0)); }
     double fOf (float x) const { return 20.0 * std::pow (1000.0, (double) ((x - plot.getX()) / plot.getWidth())); }

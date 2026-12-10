@@ -75,6 +75,8 @@ void TheEQAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     saturator4.prepare (sampleRate * 4.0);
 
     monoScratch.assign ((size_t) maxBlock, 0.0f);
+    auditionDry.setSize (2, juce::jmax (1, samplesPerBlock), false, false, true);
+    auditionMix = 0.0f; auditionLast = -1;
     output.prepare (sampleRate, maxBlock, nCh);
     outGainSmoothed = juce::Decibels::decibelsToGain (outputGainParam->load());
     lastPhaseMode = -1;
@@ -370,8 +372,57 @@ void TheEQAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     // modo de EQ, tipo de fase y caracter cambian el camino: con fundido, sin clic
     output.requestStructure ({ getEqMode(), apvts.getRawParameterValue (hs::cid::live)->load() > 0.5f ? (int) PhaseMode::ZeroLatency : (int) phaseModeParam->load(), (int) characterParam->load(), juce::roundToInt (apvts.getRawParameterValue (hs::cid::quality)->load()) });
     output.setLatency (computeLatency());
+    const bool auditionActive = auditionMix > 0.0f || (auditionedBand() >= 0 && getEqMode() == 0);
+    if (auditionActive)
+    {
+        auditionDry.setSize (2, buffer.getNumSamples(), false, false, true);
+        for (int c = 0; c < nCh; ++c) auditionDry.copyFrom (c, 0, buffer, c, 0, buffer.getNumSamples());
+    }
     output.process (buffer, nCh, bypassParam->load() > 0.5f, autoGainParam->load() > 0.5f, deltaParam->load() > 0.5f,
                     [this] (juce::AudioBuffer<float>& b) { processInner (b); }, apvts.getRawParameterValue (hs::cid::phase)->load() > 0.5f, juce::roundToInt (apvts.getRawParameterValue (hs::cid::channel)->load()));
+    if (auditionActive)
+        applyAudition (buffer, nCh);
+}
+
+// Escucha de banda: paso banda de 4.o orden (dos secciones) sobre la entrada, en la
+// frecuencia y con la anchura de la banda, fundido en ~20 ms para que no haya clics.
+// No se aplica latencia: es una herramienta para localizar, no para imprimir.
+void TheEQAudioProcessor::applyAudition (juce::AudioBuffer<float>& buffer, int nCh)
+{
+    const int n = buffer.getNumSamples();
+    const double fs = currentSampleRate.load();
+    int b = getEqMode() == 0 ? auditionedBand() : -1;
+    if (b >= kNumBands) b = -1;
+    const float target = b >= 0 ? 1.0f : 0.0f;
+    if (b >= 0)
+    {
+        const auto s = readBandSettings (b);
+        double q = 1.2;
+        if (s.type == BandType::Bell || s.type == BandType::Notch || s.type == BandType::BandPass || s.type == BandType::BandShelf)
+            q = juce::jlimit (0.5, 12.0, s.q);
+        const double w0 = 2.0 * kPi * juce::jlimit (20.0, 0.45 * fs, s.freqHz) / fs;
+        const auto c = designBandPass (w0, q * 1.3);
+        if (b != auditionLast)
+            for (auto& ch : auditionBp) for (auto& f : ch) f.reset();
+        for (auto& ch : auditionBp) for (auto& f : ch) f.c = c;
+        auditionLast = b;
+    }
+    const float step = 1.0f / (float) juce::jmax (1.0, 0.02 * fs);
+    float m = 0.0f;
+    for (int c = 0; c < nCh; ++c)
+    {
+        auto* out = buffer.getWritePointer (c);
+        const auto* dry = auditionDry.getReadPointer (c);
+        m = auditionMix;
+        for (int i = 0; i < n; ++i)
+        {
+            m = target > m ? juce::jmin (target, m + step) : juce::jmax (target, m - step);
+            const double bp = auditionBp[(size_t) c][1].process (auditionBp[(size_t) c][0].process (dry[i]));
+            out[i] = (1.0f - m) * out[i] + m * (float) bp;
+        }
+    }
+    auditionMix = m;
+    if (auditionMix <= 0.0f) auditionLast = -1;
 }
 
 void TheEQAudioProcessor::processInner (juce::AudioBuffer<float>& buffer)

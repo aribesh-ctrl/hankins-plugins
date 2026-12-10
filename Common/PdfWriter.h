@@ -131,6 +131,8 @@ private:
         {
             juce::juce_wchar c = ch;
             int code = (int) c;
+            if (c == 0x2264) { o << "<="; continue; }   // ≤ no existe en WinAnsi
+            if (c == 0x2265) { o << ">="; continue; }
             if (c == 0x2026) code = 0x85; else if (c == 0x2013) code = 0x96; else if (c == 0x2014) code = 0x97;
             else if (c == 0x2018 || c == 0x2019) code = '\''; else if (c == 0x201C || c == 0x201D) code = '"';
             else if (c == 0x2212) code = '-'; else if (c == 0x2022) code = 0x95;

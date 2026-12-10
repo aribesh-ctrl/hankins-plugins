@@ -24,7 +24,7 @@ namespace ids
 {
     static const juce::String mode { "dl_mode" }, sync { "dl_sync" }, timeMs { "dl_time" }, note { "dl_note" }, feedback { "dl_feedback" },
         routing { "dl_routing" }, offset { "dl_offset" }, lowcut { "dl_lowcut" }, highcut { "dl_highcut" }, drive { "dl_drive" },
-        wow { "dl_wow" }, duck { "dl_duck" }, mix { "dl_mix" }, wetOnly { "dl_wetonly" };
+        wow { "dl_wow" }, duck { "dl_duck" }, mix { "dl_mix" }, wetOnly { "dl_wetonly" }, age { "dl_age" };
 }
 static const juce::Colour kAccent = theme::bandColour (2);
 
@@ -58,6 +58,7 @@ static juce::AudioProcessorValueTreeState::ParameterLayout ecoLayout()
     l.add (std::make_unique<::hs::SmartFloat> (ParameterID { ids::highcut, 1 }, T ("Corte de agudos"), hc, 8000.0f, hz));
     l.add (std::make_unique<::hs::SmartFloat> (ParameterID { ids::drive, 1 }, T ("Saturación"), NormalisableRange<float> (0, 100, 0.1f), 20.0f, pct));
     l.add (std::make_unique<::hs::SmartFloat> (ParameterID { ids::wow, 1 }, T ("Wow y flutter"), NormalisableRange<float> (0, 100, 0.1f), 25.0f, pct));
+    l.add (std::make_unique<::hs::SmartFloat> (ParameterID { ids::age, 1 }, T ("Edad de la cinta"), NormalisableRange<float> (0, 100, 0.1f), 25.0f, pct));
     l.add (std::make_unique<::hs::SmartFloat> (ParameterID { ids::duck, 1 }, T ("Ducking"), NormalisableRange<float> (0, 24, 0.01f), 0.0f,
              AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return heq::theme::num (v, 1) + " dB"; })));
     l.add (std::make_unique<::hs::SmartFloat> (ParameterID { ids::mix, 1 }, T ("Mezcla"), NormalisableRange<float> (0, 100, 0.1f), 0.0f, pct));
@@ -72,23 +73,52 @@ static std::vector<hs::Preset> ecoPresets()
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
     // figuras: 2 = 1/16, 5 = 1/8, 6 = 1/8 con puntillo, 7 = 1/4 tresillo, 8 = 1/4, 9 = 1/4 con puntillo
+    // Figuras: 2 = 1/16, 4 = 1/8 tresillo, 5 = 1/8, 6 = 1/8 con puntillo, 7 = 1/4 tresillo,
+    // 8 = 1/4, 9 = 1/4 con puntillo, 11 = 1/2. Referencias: slapback de 80-120 ms en voz y guitarra
+    // (rockabilly, Sun Records), corchea con puntillo en guitarra y voz pop, negra con ducking en
+    // baladas, doblaje de 10-30 ms, repeticiones filtradas (corte de graves 150-300 Hz y agudos
+    // 3-6 kHz) para que el eco no tape la fuente.
     return {
-        P ("Instrumento/Voz", "Slap de rockabilly",          { { mode, 1 }, { ids::sync, 0 }, { timeMs, 110 }, { feedback, 8 }, { routing, 2 }, { lowcut, 200 }, { highcut, 5000 }, { drive, 30 }, { wow, 20 }, { mix, 25 } }),
+        P ("Instrumento/Voz", "Slap de rockabilly",          { { mode, 1 }, { ids::sync, 0 }, { timeMs, 110 }, { feedback, 8 }, { routing, 2 }, { lowcut, 200 }, { highcut, 5000 }, { drive, 30 }, { wow, 20 }, { age, 30 }, { mix, 25 } }),
         P ("Instrumento/Voz", "Corchea con puntillo",        { { mode, 0 }, { ids::sync, 1 }, { note, 6 }, { feedback, 30 }, { routing, 0 }, { lowcut, 250 }, { highcut, 6000 }, { duck, 9 }, { mix, 22 } }),
-        P ("Instrumento/Voz", "Balada: negra con ducking",   { { mode, 1 }, { ids::sync, 1 }, { note, 8 }, { feedback, 35 }, { offset, 8 }, { lowcut, 200 }, { highcut, 5500 }, { drive, 15 }, { wow, 15 }, { duck, 12 }, { mix, 25 } }),
+        P ("Instrumento/Voz", "Balada: negra con ducking",   { { mode, 1 }, { ids::sync, 1 }, { note, 8 }, { feedback, 35 }, { offset, 8 }, { lowcut, 200 }, { highcut, 5500 }, { drive, 15 }, { wow, 15 }, { age, 20 }, { duck, 12 }, { mix, 25 } }),
         P ("Instrumento/Voz", "Doblaje corto (ancho)",       { { mode, 0 }, { ids::sync, 0 }, { timeMs, 18 }, { feedback, 0 }, { routing, 0 }, { offset, 40 }, { lowcut, 150 }, { highcut, 12000 }, { mix, 30 } }),
-        P ("Instrumento/Guitarra eléctrica", "Eco de cinta clásico", { { mode, 1 }, { ids::sync, 1 }, { note, 6 }, { feedback, 45 }, { lowcut, 150 }, { highcut, 4500 }, { drive, 40 }, { wow, 35 }, { mix, 30 } }),
+        P ("Instrumento/Coros", "Ensanchar",                 { { mode, 0 }, { ids::sync, 0 }, { timeMs, 25 }, { feedback, 0 }, { offset, 45 }, { lowcut, 250 }, { highcut, 10000 }, { mix, 30 } }),
+        P ("Instrumento/Coros", "Ping-pong de corchea",      { { mode, 0 }, { ids::sync, 1 }, { note, 5 }, { feedback, 25 }, { routing, 1 }, { lowcut, 300 }, { highcut, 6000 }, { duck, 6 }, { mix, 20 } }),
+        P ("Instrumento/Coros", "Cinta suave",               { { mode, 1 }, { ids::sync, 1 }, { note, 8 }, { feedback, 30 }, { lowcut, 250 }, { highcut, 4500 }, { wow, 20 }, { age, 40 }, { mix, 22 } }),
+        P ("Instrumento/Caja", "Eco de dub",                 { { mode, 1 }, { ids::sync, 1 }, { note, 9 }, { feedback, 70 }, { lowcut, 300 }, { highcut, 3000 }, { drive, 55 }, { wow, 30 }, { age, 50 }, { mix, 35 } }),
+        P ("Instrumento/Caja", "Slap corto",                 { { mode, 0 }, { ids::sync, 0 }, { timeMs, 90 }, { feedback, 10 }, { lowcut, 250 }, { highcut, 7000 }, { mix, 18 } }),
+        P ("Instrumento/Caja", "Corchea en ping-pong",       { { mode, 0 }, { ids::sync, 1 }, { note, 5 }, { feedback, 30 }, { routing, 1 }, { lowcut, 300 }, { highcut, 6000 }, { mix, 20 } }),
+        P ("Instrumento/Bus de batería", "Slap de sala",     { { mode, 2 }, { ids::sync, 0 }, { timeMs, 70 }, { feedback, 10 }, { lowcut, 200 }, { highcut, 5000 }, { drive, 20 }, { mix, 12 } }),
+        P ("Instrumento/Bus de batería", "Semicorcheas (groove)", { { mode, 0 }, { ids::sync, 1 }, { note, 2 }, { feedback, 20 }, { routing, 1 }, { lowcut, 400 }, { highcut, 8000 }, { mix, 12 } }),
+        P ("Instrumento/Bus de batería", "Cinta sucia",      { { mode, 1 }, { ids::sync, 1 }, { note, 6 }, { feedback, 40 }, { lowcut, 300 }, { highcut, 3500 }, { drive, 60 }, { wow, 30 }, { age, 60 }, { mix, 18 } }),
+        P ("Instrumento/Bajo", "Slap corto (rockabilly)",    { { mode, 1 }, { ids::sync, 0 }, { timeMs, 100 }, { feedback, 5 }, { routing, 2 }, { lowcut, 150 }, { highcut, 3000 }, { drive, 30 }, { mix, 15 } }),
+        P ("Instrumento/Bajo", "Dub (corchea)",              { { mode, 2 }, { ids::sync, 1 }, { note, 5 }, { feedback, 30 }, { routing, 2 }, { lowcut, 300 }, { highcut, 2500 }, { drive, 30 }, { mix, 18 } }),
+        P ("Instrumento/Bajo", "Sintético rítmico",          { { mode, 0 }, { ids::sync, 1 }, { note, 2 }, { feedback, 20 }, { routing, 1 }, { lowcut, 400 }, { highcut, 5000 }, { mix, 12 } }),
+        P ("Instrumento/Guitarra eléctrica", "Eco de cinta clásico", { { mode, 1 }, { ids::sync, 1 }, { note, 6 }, { feedback, 45 }, { lowcut, 150 }, { highcut, 4500 }, { drive, 40 }, { wow, 35 }, { age, 40 }, { mix, 30 } }),
         P ("Instrumento/Guitarra eléctrica", "Analógico oscuro",      { { mode, 2 }, { ids::sync, 1 }, { note, 8 }, { feedback, 50 }, { lowcut, 120 }, { highcut, 3500 }, { drive, 30 }, { wow, 20 }, { mix, 28 } }),
         P ("Instrumento/Guitarra eléctrica", "Ping-pong de corcheas", { { mode, 0 }, { ids::sync, 1 }, { note, 5 }, { feedback, 40 }, { routing, 1 }, { lowcut, 200 }, { highcut, 7000 }, { mix, 25 } }),
-        P ("Instrumento/Batería", "Caja con eco de dub",     { { mode, 1 }, { ids::sync, 1 }, { note, 9 }, { feedback, 70 }, { lowcut, 300 }, { highcut, 3000 }, { drive, 55 }, { wow, 30 }, { mix, 35 } }),
-        P ("Instrumento/Sintes", "Semicorcheas rítmicas",    { { mode, 0 }, { ids::sync, 1 }, { note, 2 }, { feedback, 45 }, { routing, 1 }, { lowcut, 300 }, { highcut, 9000 }, { mix, 22 } }),
-        P ("Instrumento/Teclados", "Tresillo de negra",      { { mode, 2 }, { ids::sync, 1 }, { note, 7 }, { feedback, 35 }, { lowcut, 150 }, { highcut, 5000 }, { drive, 20 }, { wow, 25 }, { mix, 22 } }),
-        P ("Estilo/Dub y reggae", "Espiral de dub",          { { mode, 1 }, { ids::sync, 1 }, { note, 9 }, { feedback, 85 }, { lowcut, 250 }, { highcut, 2800 }, { drive, 60 }, { wow, 40 }, { mix, 40 } }),
-        P ("Estilo/Ambient", "Nube larga",                   { { mode, 2 }, { ids::sync, 1 }, { note, 11 }, { feedback, 75 }, { routing, 1 }, { lowcut, 200 }, { highcut, 4000 }, { drive, 25 }, { wow, 50 }, { mix, 35 } }),
-        P ("Estilo/Rock", "Eco de estadio",                  { { mode, 0 }, { ids::sync, 0 }, { timeMs, 420 }, { feedback, 30 }, { offset, 12 }, { lowcut, 250 }, { highcut, 5000 }, { duck, 8 }, { mix, 20 } }),
+        P ("Instrumento/Guitarra eléctrica", "Slap de rockabilly",    { { mode, 1 }, { ids::sync, 0 }, { timeMs, 120 }, { feedback, 10 }, { routing, 2 }, { lowcut, 150 }, { highcut, 4500 }, { drive, 35 }, { wow, 20 }, { age, 35 }, { mix, 30 } }),
+        P ("Instrumento/Guitarra acústica", "Doblaje",       { { mode, 0 }, { ids::sync, 0 }, { timeMs, 22 }, { feedback, 0 }, { offset, 40 }, { lowcut, 200 }, { highcut, 12000 }, { mix, 25 } }),
+        P ("Instrumento/Guitarra acústica", "Negra suave",   { { mode, 1 }, { ids::sync, 1 }, { note, 8 }, { feedback, 25 }, { lowcut, 250 }, { highcut, 5000 }, { wow, 15 }, { age, 20 }, { duck, 8 }, { mix, 18 } }),
+        P ("Instrumento/Guitarra acústica", "Puntillo abierto", { { mode, 0 }, { ids::sync, 1 }, { note, 6 }, { feedback, 30 }, { routing, 1 }, { lowcut, 250 }, { highcut, 7000 }, { mix, 18 } }),
+        P ("Instrumento/Piano", "Negra discreta",            { { mode, 0 }, { ids::sync, 1 }, { note, 8 }, { feedback, 20 }, { lowcut, 250 }, { highcut, 6000 }, { duck, 8 }, { mix, 15 } }),
+        P ("Instrumento/Piano", "Tresillo de negra",         { { mode, 2 }, { ids::sync, 1 }, { note, 7 }, { feedback, 35 }, { lowcut, 150 }, { highcut, 5000 }, { drive, 20 }, { wow, 25 }, { mix, 22 } }),
+        P ("Instrumento/Piano", "Cinta vieja",               { { mode, 1 }, { ids::sync, 1 }, { note, 9 }, { feedback, 40 }, { lowcut, 200 }, { highcut, 4000 }, { wow, 30 }, { age, 70 }, { mix, 22 } }),
+        P ("Instrumento/Teclados y sintes", "Semicorcheas rítmicas", { { mode, 0 }, { ids::sync, 1 }, { note, 2 }, { feedback, 45 }, { routing, 1 }, { lowcut, 300 }, { highcut, 9000 }, { mix, 22 } }),
+        P ("Instrumento/Teclados y sintes", "Lead con puntillo", { { mode, 0 }, { ids::sync, 1 }, { note, 6 }, { feedback, 40 }, { routing, 1 }, { lowcut, 300 }, { highcut, 7000 }, { duck, 10 }, { mix, 25 } }),
+        P ("Instrumento/Teclados y sintes", "Pad: nube larga", { { mode, 2 }, { ids::sync, 1 }, { note, 11 }, { feedback, 75 }, { routing, 1 }, { lowcut, 200 }, { highcut, 4000 }, { drive, 25 }, { wow, 50 }, { mix, 35 } }),
+        P ("Instrumento/Metales", "Slap de club",            { { mode, 2 }, { ids::sync, 0 }, { timeMs, 95 }, { feedback, 8 }, { lowcut, 200 }, { highcut, 5000 }, { mix, 15 } }),
+        P ("Instrumento/Metales", "Negra con ducking",       { { mode, 0 }, { ids::sync, 1 }, { note, 8 }, { feedback, 25 }, { lowcut, 250 }, { highcut, 6000 }, { duck, 10 }, { mix, 18 } }),
+        P ("Instrumento/Metales", "Trompeta de dub",         { { mode, 1 }, { ids::sync, 1 }, { note, 9 }, { feedback, 60 }, { lowcut, 300 }, { highcut, 3000 }, { drive, 40 }, { wow, 30 }, { age, 50 }, { mix, 30 } }),
         P ("Tarea/Envío de mezcla", "Negra en envío",        { { mode, 0 }, { ids::sync, 1 }, { note, 8 }, { feedback, 30 }, { lowcut, 200 }, { highcut, 6000 }, { mix, 100 }, { wetOnly, 1 } }),
-        P ("Tarea/Envío de mezcla", "Cinta en envío",        { { mode, 1 }, { ids::sync, 1 }, { note, 6 }, { feedback, 35 }, { lowcut, 180 }, { highcut, 5000 }, { drive, 30 }, { wow, 25 }, { mix, 100 }, { wetOnly, 1 } }),
+        P ("Tarea/Envío de mezcla", "Cinta en envío",        { { mode, 1 }, { ids::sync, 1 }, { note, 6 }, { feedback, 35 }, { lowcut, 180 }, { highcut, 5000 }, { drive, 30 }, { wow, 25 }, { age, 30 }, { mix, 100 }, { wetOnly, 1 } }),
+        P ("Tarea/Envío de mezcla", "Slap en envío",         { { mode, 1 }, { ids::sync, 0 }, { timeMs, 110 }, { feedback, 8 }, { lowcut, 200 }, { highcut, 5000 }, { drive, 25 }, { mix, 100 }, { wetOnly, 1 } }),
+        P ("Tarea/Efecto", "Espiral de dub",                 { { mode, 1 }, { ids::sync, 1 }, { note, 9 }, { feedback, 85 }, { lowcut, 250 }, { highcut, 2800 }, { drive, 60 }, { wow, 40 }, { age, 60 }, { mix, 40 } }),
+        P ("Tarea/Efecto", "Eco de estadio",                 { { mode, 0 }, { ids::sync, 0 }, { timeMs, 420 }, { feedback, 30 }, { offset, 12 }, { lowcut, 250 }, { highcut, 5000 }, { duck, 8 }, { mix, 20 } }),
+        P ("Tarea/Efecto", "Cinta muy gastada",              { { mode, 1 }, { ids::sync, 1 }, { note, 8 }, { feedback, 55 }, { lowcut, 200 }, { highcut, 4000 }, { drive, 45 }, { wow, 60 }, { age, 100 }, { mix, 30 } }),
         P ("Tarea/Postproducción", "Megafonía de estadio",   { { mode, 0 }, { ids::sync, 0 }, { timeMs, 260 }, { feedback, 40 }, { routing, 2 }, { lowcut, 500 }, { highcut, 3500 }, { mix, 30 } }),
+        P ("Tarea/Postproducción", "Valle (montañas)",       { { mode, 0 }, { ids::sync, 0 }, { timeMs, 650 }, { feedback, 45 }, { offset, 20 }, { lowcut, 300 }, { highcut, 3000 }, { mix, 25 } }),
     };
 }
 
@@ -126,6 +156,7 @@ public:
         for (auto& b : buf) std::fill (b.begin(), b.end(), 0.0f);
         w = 0; curD[0] = curD[1] = -1; lastLow = lastHigh = -1; lastMode = -1; duckEnv = 0; wowPh = flPh = 0;
         for (auto& c : filt) for (auto& f : c) f.reset();
+        lpZ.fill (0.0); hpZ.fill (0.0); dropG = dropTarget = 1.0; dropCount = 0; lastAge = -1;
         fbL = fbR = 0; wetS = 0.0f; dryS = 1.0f;
     }
 
@@ -162,20 +193,35 @@ public:
         // Cambio de tiempo: deslizamiento (en cinta, mas lento y con cambio de tono)
         const double glide = 1.0 - std::exp (-1.0 / ((m == 1 ? 0.25 : m == 2 ? 0.12 : 0.05) * fs));
 
-        const float fb = juce::jmin (1.0f, v (ids::feedback) / 100.0f);
+        // Repeticiones: curva como en las unidades de cinta (a medio recorrido cada eco baja ~4-5 dB),
+        // no lineal: con el mando lineal los ecos se apagaban de golpe
+        const float fb = juce::jmin (1.0f, std::sqrt (v (ids::feedback) / 100.0f));
+        const double ageA = m == 0 ? 0.0 : v (ids::age) / 100.0;
         const int routing = iv (ids::routing);
         // filtros: en analogico, el corte de agudos se oscurece mas
         const double lc = v (ids::lowcut);
         const double hc = std::min ((double) v (ids::highcut) * (m == 2 ? 0.55 : m == 1 ? 0.8 : 1.0), 0.45 * fs);
         if (std::abs (lc - lastLow) > 0.5 || std::abs (hc - lastHigh) > 0.5 || m != lastMode)
         {
+            // los cortes dan forma al eco a la salida (12 dB/oct)...
             for (auto& c : filt) { c[0].highPass (lc, fs); c[1].lowPass (hc, fs); c[2].lowPass (m == 0 ? std::min (19000.0, 0.45 * fs) : hc * 1.4, fs); }
             lastLow = lc; lastHigh = hc; lastMode = m;
         }
-        const float drive = m == 0 ? 0.0f : v (ids::drive) / 100.0f;
+        if (std::abs (ageA - lastAge) > 1e-4 || m != lastMode2 || std::abs (hc - lastHc2) > 0.5 || std::abs (lc - lastLc2) > 0.5)
+        {
+            // ...y dentro del bucle cada pasada pierde poco (6 dB/oct): el eco se oscurece de forma progresiva.
+            // La edad de la cinta baja ese techo: cinta nueva ~14 kHz, muy gastada ~4 kHz
+            const double loopTop = m == 0 ? hc : m == 1 ? std::min (hc * 1.3, 14000.0 - 10000.0 * ageA) : std::min (hc * 1.1, 8000.0 - 5000.0 * ageA);
+            const double loopLow = std::max (lc * 0.5, m == 0 ? 20.0 : 40.0 + 90.0 * ageA);
+            loopLpC = std::exp (-juce::MathConstants<double>::twoPi * std::min (loopTop, 0.45 * fs) / fs);
+            loopHpC = std::exp (-juce::MathConstants<double>::twoPi * loopLow / fs);
+            lastAge = ageA; lastMode2 = m; lastHc2 = hc; lastLc2 = lc;
+        }
+        const float drive = m == 0 ? 0.0f : juce::jmin (1.0f, v (ids::drive) / 100.0f + 0.25f * (float) ageA);
         const float driveK = 1.0f + 6.0f * drive;
-        const double wowAmt = m == 0 ? 0.0 : v (ids::wow) / 100.0;
-        const double wowDepth = wowAmt * (m == 1 ? 0.0022 : 0.0012) * fs, flDepth = wowAmt * (m == 1 ? 0.00025 : 0.0) * fs;
+        const double wowAmt = m == 0 ? 0.0 : v (ids::wow) / 100.0 * (1.0 + 1.2 * ageA);
+        const double wowDepth = wowAmt * (m == 1 ? 0.0022 : 0.0012) * fs, flDepth = wowAmt * (m == 1 ? 0.00025 * (1.0 + 1.5 * ageA) : 0.0) * fs;
+        const double dropK = 1.0 - std::exp (-1.0 / (0.08 * fs));   // pequenas perdidas de nivel de la cinta gastada (sin soplido)
         const double wowInc = juce::MathConstants<double>::twoPi * (m == 1 ? 0.55 : 0.9) / fs, flInc = juce::MathConstants<double>::twoPi * 6.3 / fs;
         const double duckDb = v (ids::duck);
         const double dA = 1.0 - std::exp (-1.0 / (0.01 * fs)), dR = 1.0 - std::exp (-1.0 / (0.20 * fs));
@@ -194,7 +240,20 @@ public:
             float yL = read (0, curD[0] + modS), yR = read (1, curD[1] + modS * (routing == 2 ? 1.0 : 1.03));
 
             // Realimentacion filtrada (y saturada en cinta y analogico)
-            auto loop = [&] (int c, float x) { x = (float) filt[(size_t) c][1].process (filt[(size_t) c][0].process (x)); return sat (x); };
+            // cinta gastada: el nivel baila un poco (hasta ~1,5 dB) de forma lenta y aleatoria
+            if (ageA > 0.0)
+            {
+                if (--dropCount <= 0) { dropTarget = 1.0 - ageA * 0.16 * rng.nextDouble(); dropCount = (int) (fs * (0.05 + 0.2 * rng.nextDouble())); }
+                dropG += dropK * (dropTarget - dropG);
+            }
+            else dropG = 1.0;
+            auto loop = [&] (int c, float x)
+            {
+                double y = x;
+                lpZ[(size_t) c] = y + loopLpC * (lpZ[(size_t) c] - y); y = lpZ[(size_t) c];
+                hpZ[(size_t) c] = y + loopHpC * (hpZ[(size_t) c] - y); y -= hpZ[(size_t) c];
+                return sat ((float) (y * dropG));
+            };
             float wL, wR;
             if (routing == 1)        // ping-pong: entra por la izquierda y rebota
             {
@@ -213,7 +272,7 @@ public:
             w = (w + 1) & mask;
 
             // Salida de los ecos: la primera repeticion ya pasa por los filtros
-            float oL = (float) filt[0][2].process (yL), oR = (float) filt[1][2].process (yR);
+            float oL = (float) filt[0][2].process (filt[0][1].process (filt[0][0].process (yL))), oR = (float) filt[1][2].process (filt[1][1].process (filt[1][0].process (yR)));
 
             float dg = 1.0f;
             if (duckDb > 0.01)
@@ -262,6 +321,10 @@ private:
     double curD[2] { -1, -1 }, lastLow = -1, lastHigh = -1, duckEnv = 0, wowPh = 0, flPh = 0;
     float fbL = 0, fbR = 0, wetS = 0.0f, dryS = 1.0f;
     std::array<std::array<dyn::Biquad, 3>, 2> filt;
+    std::array<double, 2> lpZ {}, hpZ {};
+    double loopLpC = 0, loopHpC = 0, lastAge = -1, lastHc2 = -1, lastLc2 = -1, dropG = 1.0, dropTarget = 1.0;
+    int lastMode2 = -1, dropCount = 0;
+    juce::Random rng { 1234 };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (EcoProcessor)
 };
@@ -634,6 +697,7 @@ public:
         hcu = knob (ids::highcut, T ("CORTE AGUDOS"), theme::bandColour (0), T ("Los ecos se oscurecen en cada vuelta y se separan de la voz"));
         drv = knob (ids::drive, T ("SATURACIÓN"), theme::bandColour (0), T ("Solo en Cinta y Analógico: los ecos se ensucian un poco en cada vuelta"));
         wow = knob (ids::wow, T ("WOW Y FLUTTER"), theme::bandColour (0), T ("Solo en Cinta y Analógico: vaivén de la velocidad, el tono se mueve un poco"));
+        age = knob (ids::age, T ("EDAD CINTA"), theme::bandColour (0), T ("Cinta nueva (0) o muy gastada (100): cada repetición se oscurece más, el vaivén crece y el nivel baila un poco. Sin soplido. Solo en Cinta y Analógico"));
         dck = knob (ids::duck, T ("DUCKING"), theme::bandColour (5), T ("Los ecos bajan mientras canta y salen en los huecos"));
         mix = knob (ids::mix, T ("MEZCLA"), theme::bandColour (5), T ("Cantidad de eco. A 0 no cambia nada"));
         wet = toggle (ids::wetOnly, T ("SOLO EFECTO"), theme::bandColour (5), T ("Para usarlo en un envío (aux): sale solo el eco"));
@@ -660,7 +724,7 @@ public:
           const int w = r.getWidth() / 2; place (r.removeFromLeft (w), tim); place (r, fbk); }
         { auto r = g2.reduced (8, 12).withTrimmedTop (8); auto a = r.removeFromTop (r.getHeight() / 2);
           int w = a.getWidth() / 2; place (a.removeFromLeft (w), lcu); place (a, hcu);
-          w = r.getWidth() / 2; place (r.removeFromLeft (w), drv); place (r, wow); }
+          w = r.getWidth() / 3; place (r.removeFromLeft (w), drv); place (r.removeFromLeft (w), wow); place (r, age); }
         { auto r = g3.reduced (8, 12).withTrimmedTop (4); place (r.removeFromTop (48), rte); r.removeFromTop (4);
           auto bt = r.removeFromBottom (30); wet->button.setBounds (bt.reduced (10, 0)); r.removeFromBottom (6);
           auto a = r.removeFromTop (r.getHeight() / 2);
@@ -674,11 +738,11 @@ private:
         const bool s = state.getRawParameterValue (ids::sync)->load() > 0.5f;
         const bool analogue = state.getRawParameterValue (ids::mode)->load() > 0.5f;
         auto dim = [] (Knob* k, bool on) { k->slider.setAlpha (on ? 1.0f : 0.35f); k->label.setAlpha (on ? 1.0f : 0.35f); };
-        dim (tim, ! s); dim (drv, analogue); dim (wow, analogue);
+        dim (tim, ! s); dim (drv, analogue); dim (wow, analogue); dim (age, analogue);
         not_->box->setAlpha (s ? 1.0f : 0.35f); not_->label.setAlpha (s ? 1.0f : 0.35f);
     }
     juce::AudioProcessorValueTreeState& state;
-    Combo* mode {}, * not_ {}, * rte {}; Knob* tim {}, * fbk {}, * ofs {}, * lcu {}, * hcu {}, * drv {}, * wow {}, * dck {}, * mix {};
+    Combo* mode {}, * not_ {}, * rte {}; Knob* tim {}, * fbk {}, * ofs {}, * lcu {}, * hcu {}, * drv {}, * wow {}, * age {}, * dck {}, * mix {};
     Toggle* syn {}, * wet {};
     juce::Rectangle<int> g1, g2, g3;
 };

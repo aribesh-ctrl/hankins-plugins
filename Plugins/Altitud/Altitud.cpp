@@ -16,6 +16,7 @@
 #include "LoudnessMeter.h"
 #include "LoudnessProfiles.h"
 #include "VintageEQ.h"
+#include "ScopeWindow.h"
 #include "BrandUI.h"
 #include "HSCommon.h"
 #include "PresetBar.h"
@@ -88,25 +89,46 @@ static std::vector<hs::Preset> altitudPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Estilos: 0 Moderno, 1 Transparente, 2 Punch, 3 Dinamico, 4 Equilibrado, 5 Agresivo, 6 Bus, 7 Seguro.
+    // Referencias: normas de entrega (Spotify -14 LUFS y -1 dBTP, -2 dBTP si se pasa de -14; Apple
+    // -16 LUFS; EBU R128 -23 LUFS y -1 dBTP), y el uso del limitador en pistas como control de picos
+    // de 2-6 dB (FabFilter Pro-L 2, manual).
     return {
-        P ("Estilo/Pop", "Máster pop",                { { gain, 6 }, { ceiling, -1 }, { style, 0 } }),
-        P ("Estilo/Rock", "Máster rock",              { { gain, 6 }, { ceiling, -1 }, { style, 1 } }),
-        P ("Estilo/Urbano", "Fuerte y con pegada",    { { gain, 8 }, { ceiling, -1 }, { style, 2 }, { clip, 20 } }),
-        P ("Estilo/Electrónica", "Club",              { { gain, 10 }, { ceiling, -0.5f }, { style, 5 }, { clip, 40 } }),
-        P ("Estilo/Acústico y jazz", "Respetar la dinámica", { { gain, 3 }, { ceiling, -1 }, { style, 3 } }),
-        P ("Estilo/Clásica y cine", "Solo proteger",  { { gain, 0 }, { ceiling, -1 }, { style, 7 } }),
+        P ("Instrumento/Voz", "Picos de la voz",       { { gain, 3 }, { ceiling, -6 }, { style, 1 } }),
+        P ("Instrumento/Voz", "Voz al frente",         { { gain, 5 }, { ceiling, -6 }, { style, 4 }, { release, 80 } }),
+        P ("Instrumento/Voz", "Rap sin picos",         { { gain, 6 }, { ceiling, -4 }, { style, 2 }, { look, 1 } }),
+        P ("Instrumento/Bombo", "Pegada sin picos",    { { gain, 4 }, { ceiling, -3 }, { style, 3 } }),
+        P ("Instrumento/Bombo", "808 sin picos",       { { gain, 5 }, { ceiling, -3 }, { style, 2 } }),
+        P ("Instrumento/Bombo", "Más fuerte (clipper)", { { gain, 5 }, { ceiling, -3 }, { style, 0 }, { clip, 50 } }),
+        P ("Instrumento/Caja", "Picos fuera",          { { gain, 4 }, { ceiling, -4 }, { style, 3 } }),
+        P ("Instrumento/Caja", "Caja aplastada",       { { gain, 8 }, { ceiling, -4 }, { style, 5 }, { clip, 30 } }),
+        P ("Instrumento/Caja", "Recorte suave",        { { gain, 3 }, { ceiling, -4 }, { style, 0 }, { clip, 70 } }),
+        P ("Instrumento/Bus de batería", "Pegamento",  { { gain, 5 }, { ceiling, -3 }, { style, 6 } }),
+        P ("Instrumento/Bus de batería", "Pegada",     { { gain, 4 }, { ceiling, -3 }, { style, 3 } }),
+        P ("Instrumento/Bus de batería", "Aplastada",  { { gain, 9 }, { ceiling, -3 }, { style, 5 }, { clip, 30 } }),
+        P ("Instrumento/Bajo", "Nivel constante",      { { gain, 4 }, { ceiling, -6 }, { style, 4 } }),
+        P ("Instrumento/Bajo", "Sub controlado",       { { gain, 3 }, { ceiling, -6 }, { style, 1 }, { release, 200 } }),
+        P ("Instrumento/Bajo", "Slap sin picos",       { { gain, 5 }, { ceiling, -6 }, { style, 3 }, { look, 1 } }),
+        P ("Instrumento/Guitarra acústica", "Rasgueo sin picos", { { gain, 3 }, { ceiling, -6 }, { style, 1 } }),
+        P ("Instrumento/Guitarra acústica", "Punteo uniforme",  { { gain, 4 }, { ceiling, -6 }, { style, 4 } }),
+        P ("Instrumento/Guitarra acústica", "Para el directo",  { { gain, 2 }, { ceiling, -3 }, { style, 7 } }),
+        P ("Instrumento/Piano", "Picos del piano",     { { gain, 3 }, { ceiling, -6 }, { style, 1 } }),
+        P ("Instrumento/Piano", "Piano pop",           { { gain, 5 }, { ceiling, -6 }, { style, 4 } }),
+        P ("Instrumento/Piano", "Solo proteger",       { { gain, 0 }, { ceiling, -3 }, { style, 7 } }),
+        P ("Tarea/Máster", "Máster moderno",          { { gain, 6 }, { ceiling, -1 }, { style, 0 } }),
+        P ("Tarea/Máster", "Máster transparente",     { { gain, 6 }, { ceiling, -1 }, { style, 1 } }),
+        P ("Tarea/Máster", "Fuerte y con pegada",     { { gain, 8 }, { ceiling, -1 }, { style, 2 }, { clip, 20 } }),
+        P ("Tarea/Máster", "Club",                    { { gain, 10 }, { ceiling, -0.5f }, { style, 5 }, { clip, 40 } }),
+        P ("Tarea/Máster", "Respetar la dinámica",    { { gain, 3 }, { ceiling, -1 }, { style, 3 } }),
         P ("Tarea/Streaming", "Listo para -14 LUFS",  { { gain, 5 }, { ceiling, -1 }, { style, 0 }, { sim, 1 }, { platform, 0 } }),
         P ("Tarea/Streaming", "Spotify fuerte (-2 dBTP)", { { gain, 8 }, { ceiling, -2 }, { style, 0 }, { sim, 1 }, { platform, 0 } }),
         P ("Tarea/Streaming", "Apple Music (-16 LUFS)", { { gain, 3 }, { ceiling, -1 }, { style, 1 }, { sim, 1 }, { platform, 1 } }),
         P ("Tarea/TV y radio", "Broadcast (-1 dBTP)",  { { gain, 0 }, { ceiling, -1 }, { style, 7 } }),
+        P ("Tarea/TV y radio", "Cine y clásica: solo proteger", { { gain, 0 }, { ceiling, -1 }, { style, 7 } }),
         P ("Tarea/CD", "CD de 16 bits",                { { gain, 6 }, { ceiling, -0.3f }, { style, 0 }, { dither, 2 } }),
         P ("Tarea/Seguridad", "Proteger el bus",       { { gain, 0 }, { ceiling, -0.5f }, { style, 7 } }),
         P ("Tarea/Directo", "Picos en directo",        { { gain, 2 }, { ceiling, -1 }, { style, 4 }, { look, 1 } }),
         P ("Tarea/Color", "Pre-clipper y limitador",   { { gain, 7 }, { ceiling, -1 }, { style, 0 }, { clip, 60 } }),
-        P ("Instrumento/Bus de batería", "Pegamento",  { { gain, 5 }, { ceiling, -3 }, { style, 6 } }),
-        P ("Instrumento/Voz", "Picos de la voz",       { { gain, 3 }, { ceiling, -6 }, { style, 1 } }),
-        P ("Instrumento/Bajo", "Nivel constante",      { { gain, 4 }, { ceiling, -6 }, { style, 4 } }),
-        P ("Instrumento/808", "808 sin picos",         { { gain, 5 }, { ceiling, -3 }, { style, 2 } }),
     };
 }
 
@@ -243,7 +265,7 @@ struct Frame { float in = 0, out = 0, gr = 0; };
 class AltitudProcessor : public juce::AudioProcessor, private juce::AsyncUpdater
 {
 public:
-    static constexpr int frames = 1024, frameLen = 128;
+    static constexpr int frames = 32768, frameLen = 128;   // ~87 s a 48 kHz: cabe la vista de 30 s
 
     AltitudProcessor()
         : AudioProcessor (BusesProperties().withInput ("Input", juce::AudioChannelSet::stereo(), true)
@@ -468,7 +490,17 @@ private:
 class AltitudDisplay : public juce::Component, private juce::Timer
 {
 public:
-    explicit AltitudDisplay (AltitudProcessor& p) : proc (p) { setOpaque (true); planeImage = theme::plane(); startTimerHz (30); }
+    explicit AltitudDisplay (AltitudProcessor& p) : proc (p), window (p.apvts.state)
+    {
+        setOpaque (true); planeImage = theme::plane(); startTimerHz (30);
+        addAndMakeVisible (window);
+    }
+    void resized() override
+    {
+        auto a = getLocalBounds().toFloat().reduced (12, 10);
+        a.removeFromRight (264);
+        window.setBounds (juce::Rectangle<float> (a.getX() + 262.0f, a.getY() - 1.0f, 168.0f, 18.0f).toNearestInt());
+    }
     ~AltitudDisplay() override { stopTimer(); }
 
     void paint (juce::Graphics& g) override
@@ -517,20 +549,20 @@ private:
             g.setColour (theme::paper.withAlpha (0.45f));
             g.drawText (juce::String (db), juce::Rectangle<float> (plot.getRight() + 3, y (plot, db) - 7, 28, 14), juce::Justification::centredLeft);
         }
-        const int N = AltitudProcessor::frames, w = proc.frameWrite.load (std::memory_order_acquire);
-        const int count = juce::jmin (N, (int) plot.getWidth());
+        const int w = proc.frameWrite.load (std::memory_order_acquire);
+        const int count = juce::jmax (2, (int) plot.getWidth() / 2);
         juce::Path pin, pout, pgr;
         pin.startNewSubPath (plot.getRight(), plot.getBottom());
         pout.startNewSubPath (plot.getRight(), plot.getBottom());
-        for (int i = 0; i < count; ++i)
-        {
-            const auto& f = proc.scope[(size_t) ((w - 1 - i + N) % N)];
-            const float x = plot.getRight() - (float) i * plot.getWidth() / count;
-            pin.lineTo (x, y (plot, juce::Decibels::gainToDecibels (f.in, -100.0f)));
-            pout.lineTo (x, y (plot, juce::Decibels::gainToDecibels (f.out, -100.0f)));
-            const float gy = plot.getY() + juce::jlimit (0.0f, 1.0f, f.gr / 12.0f) * plot.getHeight() * 0.5f;
-            if (i == 0) pgr.startNewSubPath (x, gy); else pgr.lineTo (x, gy);
-        }
+        hs::forEachScopeColumn (proc.scope, w, window.seconds(), proc.fs.load(), AltitudProcessor::frameLen, count,
+            [&] (int i, float fin, float fout, float fgr)
+            {
+                const float x = plot.getRight() - (float) i * plot.getWidth() / (float) (count - 1);
+                pin.lineTo (x, y (plot, juce::Decibels::gainToDecibels (fin, -100.0f)));
+                pout.lineTo (x, y (plot, juce::Decibels::gainToDecibels (fout, -100.0f)));
+                const float gy = plot.getY() + juce::jlimit (0.0f, 1.0f, fgr / 12.0f) * plot.getHeight() * 0.5f;
+                if (i == 0) pgr.startNewSubPath (x, gy); else pgr.lineTo (x, gy);
+            });
         pin.lineTo (plot.getX(), plot.getBottom()); pin.closeSubPath();
         pout.lineTo (plot.getX(), plot.getBottom()); pout.closeSubPath();
         g.setColour (kAccent.withAlpha (0.45f)); g.fillPath (pout);
@@ -694,6 +726,7 @@ private:
     void timerCallback() override { repaint(); }
 
     AltitudProcessor& proc;
+    hs::ScopeWindowSelector window;
     juce::Image planeImage;
     float held = 0;
 };

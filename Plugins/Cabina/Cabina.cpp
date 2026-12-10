@@ -13,6 +13,7 @@
 #include <juce_dsp/juce_dsp.h>
 #include "Dynamics.h"
 #include "VintageEQ.h"     // ModePanel, Saturation
+#include "ScopeWindow.h"
 #include "BrandUI.h"
 #include "HSCommon.h"
 #include "PresetBar.h"
@@ -145,74 +146,144 @@ static hs::Preset P (const char* section, int mode, const char* cat, const char*
 static std::vector<hs::Preset> cabinaPresets()
 {
     using namespace ids;
+    // Puntos de partida de las guias de compresion (Music Guy Mixing, Sound On Sound, MusicRadar,
+    // manuales de UA para 1176 / LA-2A / Fairchild y del bus SSL): bombo 5:1, 15 ms / 40 ms;
+    // caja 6:1, 5 ms / 80 ms; toms 5:1, 5 ms / 45 ms; bajo 8:1, 20 ms / 50 ms (8-10 dB de reduccion);
+    // guitarra 3:1 rasgueo y 6:1 punteo, 3-5 ms / 50 ms; acustica 4-5:1, 10-15 ms / 50 ms;
+    // piano 3:1, 5 ms / 50 ms; voz FET 4:1-8:1; opto 1-3 dB; bus 2:1, 30 ms y release auto.
     return {
-        // --- Cabina ---
+        // --- Cabina (moderno) ---
         P ("Cabina", mCabina, "Instrumento/Voz", "Control suave",      { { cbStyle, 3 }, { cbThr, -24 }, { cbRatio, 3 }, { cbKnee, 12 }, { cbAtt, 10 }, { cbRel, 120 }, { cbAuto, 1 }, { cbGain, 6 } }),
         P ("Cabina", mCabina, "Instrumento/Voz", "Al frente",           { { cbStyle, 1 }, { cbThr, -22 }, { cbRatio, 4 }, { cbAtt, 5 }, { cbRel, 80 }, { cbGain, 7 }, { cbHpf, 100 } }),
-        P ("Cabina", mCabina, "Instrumento/Bombo", "Pegada",            { { cbStyle, 5 }, { cbThr, -20 }, { cbRatio, 4 }, { cbAtt, 20 }, { cbRel, 60 }, { cbGain, 6 } }),
-        P ("Cabina", mCabina, "Instrumento/Caja", "Cuerpo",             { { cbStyle, 1 }, { cbThr, -22 }, { cbRatio, 4 }, { cbAtt, 10 }, { cbRel, 80 }, { cbGain, 7 } }),
-        P ("Cabina", mCabina, "Instrumento/Bajo", "Nivelado",           { { cbStyle, 2 }, { cbThr, -24 }, { cbRatio, 4 }, { cbAtt, 15 }, { cbRel, 200 }, { cbAuto, 1 }, { cbGain, 8 } }),
-        P ("Cabina", mCabina, "Instrumento/Guitarra acústica", "Natural", { { cbStyle, 0 }, { cbThr, -20 }, { cbRatio, 2.5f }, { cbKnee, 12 }, { cbAtt, 15 }, { cbRel, 150 }, { cbGain, 5 } }),
+        P ("Cabina", mCabina, "Instrumento/Voz", "Pop moderno",         { { cbStyle, 3 }, { cbThr, -24 }, { cbRatio, 4 }, { cbKnee, 10 }, { cbAtt, 3 }, { cbRel, 90 }, { cbGain, 8 }, { cbHpf, 120 } }),
+        P ("Cabina", mCabina, "Instrumento/Voz", "Rap (picos fuera)",   { { cbStyle, 0 }, { cbThr, -20 }, { cbRatio, 6 }, { cbAtt, 1 }, { cbRel, 60 }, { cbLook, 1 }, { cbGain, 7 }, { cbHpf, 120 } }),
+        P ("Cabina", mCabina, "Instrumento/Coros", "Juntos y atrás",    { { cbStyle, 2 }, { cbThr, -26 }, { cbRatio, 4 }, { cbKnee, 12 }, { cbAtt, 15 }, { cbRel, 150 }, { cbAuto, 1 }, { cbGain, 7 }, { cbHpf, 150 } }),
+        P ("Cabina", mCabina, "Instrumento/Coros", "Pared constante",   { { cbStyle, 1 }, { cbThr, -30 }, { cbRatio, 8 }, { cbAtt, 5 }, { cbRel, 80 }, { cbGain, 10 }, { cbHpf, 150 } }),
+        P ("Cabina", mCabina, "Instrumento/Coros", "Natural",           { { cbStyle, 0 }, { cbThr, -18 }, { cbRatio, 2.5f }, { cbKnee, 12 }, { cbAtt, 20 }, { cbRel, 150 }, { cbGain, 4 } }),
+        P ("Cabina", mCabina, "Instrumento/Bombo", "Pegada",            { { cbStyle, 5 }, { cbThr, -20 }, { cbRatio, 5 }, { cbAtt, 15 }, { cbRel, 40 }, { cbHold, 20 }, { cbGain, 6 } }),
+        P ("Cabina", mCabina, "Instrumento/Bombo", "Controlado",        { { cbStyle, 0 }, { cbThr, -18 }, { cbRatio, 4 }, { cbAtt, 5 }, { cbRel, 60 }, { cbGain, 4 } }),
+        P ("Cabina", mCabina, "Instrumento/Bombo", "Más cola",          { { cbStyle, 1 }, { cbThr, -26 }, { cbRatio, 6 }, { cbAtt, 25 }, { cbRel, 150 }, { cbGain, 8 } }),
+        P ("Cabina", mCabina, "Instrumento/Caja", "Cuerpo",             { { cbStyle, 1 }, { cbThr, -22 }, { cbRatio, 6 }, { cbAtt, 5 }, { cbRel, 80 }, { cbHold, 20 }, { cbGain, 7 } }),
+        P ("Cabina", mCabina, "Instrumento/Caja", "Chasquido",          { { cbStyle, 5 }, { cbThr, -20 }, { cbRatio, 4 }, { cbAtt, 20 }, { cbRel, 60 }, { cbGain, 5 } }),
+        P ("Cabina", mCabina, "Instrumento/Caja", "Aplastada",          { { cbStyle, 1 }, { cbThr, -30 }, { cbRatio, 10 }, { cbAtt, 1 }, { cbRel, 60 }, { cbGain, 10 }, { mix, 60 } }),
+        P ("Cabina", mCabina, "Instrumento/Toms", "Toms",               { { cbStyle, 0 }, { cbThr, -20 }, { cbRatio, 5 }, { cbKnee, 6 }, { cbAtt, 5 }, { cbRel, 45 }, { cbHold, 40 }, { cbGain, 5 } }),
+        P ("Cabina", mCabina, "Instrumento/Toms", "Más cuerpo",         { { cbStyle, 5 }, { cbThr, -24 }, { cbRatio, 4 }, { cbAtt, 25 }, { cbRel, 120 }, { cbGain, 6 } }),
+        P ("Cabina", mCabina, "Instrumento/Toms", "Redobles rápidos",   { { cbStyle, 0 }, { cbThr, -20 }, { cbRatio, 5 }, { cbAtt, 5 }, { cbRel, 45 }, { cbAuto, 1 }, { cbGain, 5 } }),
         P ("Cabina", mCabina, "Instrumento/Bus de batería", "Pegamento", { { cbStyle, 4 }, { cbThr, -18 }, { cbRatio, 2 }, { cbAtt, 30 }, { cbRel, 200 }, { cbAuto, 1 }, { cbGain, 4 } }),
-        P ("Cabina", mCabina, "Instrumento/Máster", "Glue suave",       { { cbStyle, 4 }, { cbThr, -12 }, { cbRatio, 1.5f }, { cbKnee, 12 }, { cbAtt, 30 }, { cbRel, 300 }, { cbAuto, 1 }, { cbGain, 1 } }),
-        P ("Cabina", mCabina, "Estilo/Electrónica", "Bombeo",           { { cbStyle, 6 }, { cbThr, -18 }, { cbRatio, 8 }, { cbKnee, 0 }, { cbAtt, 1 }, { cbRel, 150 }, { cbHold, 20 }, { cbGain, 8 } }),
-        P ("Cabina", mCabina, "Estilo/Pop", "Voz pop",                  { { cbStyle, 3 }, { cbThr, -24 }, { cbRatio, 4 }, { cbKnee, 10 }, { cbAtt, 3 }, { cbRel, 90 }, { cbGain, 8 }, { cbHpf, 120 } }),
-        P ("Cabina", mCabina, "Estilo/Rock", "Batería aplastada en paralelo", { { cbStyle, 5 }, { cbThr, -35 }, { cbRatio, 10 }, { cbAtt, 1 }, { cbRel, 50 }, { cbGain, 10 }, { mix, 40 } }),
-        P ("Cabina", mCabina, "Estilo/Urbano", "808 controlado",        { { cbStyle, 2 }, { cbThr, -18 }, { cbRatio, 3 }, { cbAtt, 25 }, { cbRel, 250 }, { cbGain, 5 } }),
+        P ("Cabina", mCabina, "Instrumento/Bus de batería", "Aplastada en paralelo", { { cbStyle, 5 }, { cbThr, -35 }, { cbRatio, 10 }, { cbAtt, 1 }, { cbRel, 50 }, { cbGain, 10 }, { mix, 40 } }),
+        P ("Cabina", mCabina, "Instrumento/Bus de batería", "Bombeo con sala", { { cbStyle, 6 }, { cbThr, -24 }, { cbRatio, 6 }, { cbAtt, 10 }, { cbRel, 120 }, { cbGain, 7 }, { mix, 70 } }),
+        P ("Cabina", mCabina, "Instrumento/Bajo", "Nivelado",           { { cbStyle, 2 }, { cbThr, -24 }, { cbRatio, 4 }, { cbAtt, 15 }, { cbRel, 200 }, { cbAuto, 1 }, { cbGain, 8 } }),
+        P ("Cabina", mCabina, "Instrumento/Bajo", "Firme (8:1)",        { { cbStyle, 0 }, { cbThr, -28 }, { cbRatio, 8 }, { cbKnee, 6 }, { cbAtt, 20 }, { cbRel, 50 }, { cbHold, 15 }, { cbGain, 9 } }),
+        P ("Cabina", mCabina, "Instrumento/Bajo", "Slap",               { { cbStyle, 1 }, { cbThr, -24 }, { cbRatio, 8 }, { cbAtt, 2 }, { cbRel, 60 }, { cbGain, 8 } }),
+        P ("Cabina", mCabina, "Instrumento/Bajo", "808 controlado",     { { cbStyle, 2 }, { cbThr, -18 }, { cbRatio, 3 }, { cbAtt, 25 }, { cbRel, 250 }, { cbGain, 5 } }),
+        P ("Cabina", mCabina, "Instrumento/Guitarra eléctrica", "Rasgueo", { { cbStyle, 0 }, { cbThr, -16 }, { cbRatio, 3 }, { cbAtt, 4 }, { cbRel, 50 }, { cbGain, 3 } }),
+        P ("Cabina", mCabina, "Instrumento/Guitarra eléctrica", "Punteo", { { cbStyle, 1 }, { cbThr, -22 }, { cbRatio, 6 }, { cbAtt, 10 }, { cbRel, 50 }, { cbGain, 6 } }),
+        P ("Cabina", mCabina, "Instrumento/Guitarra eléctrica", "Limpia con sustain", { { cbStyle, 2 }, { cbThr, -28 }, { cbRatio, 4 }, { cbAtt, 15 }, { cbRel, 300 }, { cbGain, 8 } }),
+        P ("Cabina", mCabina, "Instrumento/Guitarra acústica", "Natural", { { cbStyle, 0 }, { cbThr, -20 }, { cbRatio, 2.5f }, { cbKnee, 12 }, { cbAtt, 15 }, { cbRel, 150 }, { cbGain, 5 } }),
+        P ("Cabina", mCabina, "Instrumento/Guitarra acústica", "Rasgueo uniforme", { { cbStyle, 0 }, { cbThr, -24 }, { cbRatio, 4.5f }, { cbKnee, 12 }, { cbAtt, 12 }, { cbRel, 50 }, { cbGain, 7 } }),
+        P ("Cabina", mCabina, "Instrumento/Guitarra acústica", "Punteo", { { cbStyle, 2 }, { cbThr, -20 }, { cbRatio, 3 }, { cbAtt, 20 }, { cbRel, 120 }, { cbGain, 4 } }),
+        P ("Cabina", mCabina, "Instrumento/Piano", "Piano en la mezcla", { { cbStyle, 0 }, { cbThr, -20 }, { cbRatio, 3 }, { cbAtt, 5 }, { cbRel, 50 }, { cbHold, 50 }, { cbGain, 5 } }),
+        P ("Cabina", mCabina, "Instrumento/Piano", "Piano solo",        { { cbStyle, 2 }, { cbThr, -16 }, { cbRatio, 2 }, { cbKnee, 12 }, { cbAtt, 20 }, { cbRel, 200 }, { cbAuto, 1 }, { cbGain, 3 } }),
+        P ("Cabina", mCabina, "Instrumento/Piano", "Piano pop",         { { cbStyle, 1 }, { cbThr, -24 }, { cbRatio, 4 }, { cbAtt, 3 }, { cbRel, 40 }, { cbGain, 7 } }),
+        P ("Cabina", mCabina, "Instrumento/Teclados y sintes", "Bajo sinte", { { cbStyle, 0 }, { cbThr, -18 }, { cbRatio, 4 }, { cbAtt, 10 }, { cbRel, 80 }, { cbGain, 4 } }),
+        P ("Cabina", mCabina, "Instrumento/Teclados y sintes", "Pad que respira", { { cbStyle, 6 }, { cbThr, -22 }, { cbRatio, 6 }, { cbAtt, 1 }, { cbRel, 200 }, { cbGain, 6 } }),
+        P ("Cabina", mCabina, "Instrumento/Teclados y sintes", "Lead firme", { { cbStyle, 1 }, { cbThr, -20 }, { cbRatio, 4 }, { cbAtt, 5 }, { cbRel, 80 }, { cbGain, 5 } }),
         P ("Cabina", mCabina, "Tarea/Paralelo", "Compresión New York",  { { cbStyle, 1 }, { cbThr, -40 }, { cbRatio, 10 }, { cbAtt, 1 }, { cbRel, 80 }, { cbGain, 12 }, { mix, 35 } }),
+        P ("Cabina", mCabina, "Tarea/Paralelo", "Voz en paralelo",      { { cbStyle, 0 }, { cbThr, -40 }, { cbRatio, 20 }, { cbAtt, 1 }, { cbRel, 100 }, { cbGain, 14 }, { mix, 25 } }),
         P ("Cabina", mCabina, "Tarea/Picos", "Cazar picos",             { { cbStyle, 0 }, { cbThr, -6 }, { cbRatio, 20 }, { cbKnee, 0 }, { cbAtt, 0.05f }, { cbRel, 50 }, { cbLook, 2 } }),
+        P ("Cabina", mCabina, "Tarea/Picos", "Recortar transitorios",   { { cbStyle, 0 }, { cbThr, -12 }, { cbRatio, 10 }, { cbAtt, 0.1f }, { cbRel, 30 }, { cbLook, 1 }, { cbGain, 2 } }),
         P ("Cabina", mCabina, "Tarea/Sidechain", "Sin graves en el detector", { { cbStyle, 0 }, { cbThr, -20 }, { cbRatio, 3 }, { cbAtt, 10 }, { cbRel, 120 }, { cbHpf, 150 }, { cbGain, 5 } }),
+        P ("Cabina", mCabina, "Tarea/Sidechain", "Bombeo (con clave)",  { { cbStyle, 6 }, { cbThr, -18 }, { cbRatio, 8 }, { cbKnee, 0 }, { cbAtt, 1 }, { cbRel, 150 }, { cbHold, 20 }, { cbGain, 8 } }),
+        P ("Cabina", mCabina, "Tarea/Máster", "Glue suave",             { { cbStyle, 4 }, { cbThr, -12 }, { cbRatio, 1.5f }, { cbKnee, 12 }, { cbAtt, 30 }, { cbRel, 300 }, { cbAuto, 1 }, { cbGain, 2 } }),
 
-        // --- Nivelador ---
+        // --- Nivelador (opto, LA-2A) ---
         P ("Nivelador", mNivelador, "Instrumento/Voz", "Nivelado clásico (Gray)", { { nvModel, 1 }, { nvPeak, 45 }, { nvGain, 6 } }),
         P ("Nivelador", mNivelador, "Instrumento/Voz", "Directo (Silver)",        { { nvModel, 2 }, { nvPeak, 40 }, { nvGain, 5 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Voz", "Voz delante",             { { nvModel, 2 }, { nvPeak, 55 }, { nvGain, 8 }, { nvEmph, 3 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Voz", "Con cuerpo (LA-2)",       { { nvModel, 0 }, { nvPeak, 50 }, { nvGain, 7 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Coros", "Suaves",                { { nvModel, 1 }, { nvPeak, 50 }, { nvGain, 6 }, { nvEmph, 4 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Coros", "Muy juntos",            { { nvModel, 2 }, { nvPeak, 65 }, { nvGain, 9 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Coros", "Cálidos (LA-2)",        { { nvModel, 0 }, { nvPeak, 45 }, { nvGain, 6 } }),
         P ("Nivelador", mNivelador, "Instrumento/Bajo", "Cálido (LA-2)",          { { nvModel, 0 }, { nvPeak, 50 }, { nvGain, 7 } }),
-        P ("Nivelador", mNivelador, "Instrumento/Cuerdas y metales", "Suave (LA-2)", { { nvModel, 0 }, { nvPeak, 35 }, { nvGain, 4 } }),
-        P ("Nivelador", mNivelador, "Instrumento/Batería", "Rápido (Silver)",    { { nvModel, 2 }, { nvPeak, 55 }, { nvGain, 6 }, { nvLimit, 1 } }),
-        P ("Nivelador", mNivelador, "Instrumento/Guitarra acústica", "Rasgueo", { { nvModel, 1 }, { nvPeak, 38 }, { nvGain, 4 } }),
-        P ("Nivelador", mNivelador, "Estilo/Pop", "Voz delante",                 { { nvModel, 2 }, { nvPeak, 55 }, { nvGain, 8 }, { nvEmph, 3 } }),
-        P ("Nivelador", mNivelador, "Estilo/Soul", "Voz con cuerpo",              { { nvModel, 1 }, { nvPeak, 50 }, { nvGain, 7 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Bajo", "Uniforme (Gray)",        { { nvModel, 1 }, { nvPeak, 60 }, { nvGain, 9 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Bajo", "Limitado (Silver)",      { { nvModel, 2 }, { nvPeak, 55 }, { nvGain, 7 }, { nvLimit, 1 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Guitarra acústica", "Rasgueo",   { { nvModel, 1 }, { nvPeak, 38 }, { nvGain, 4 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Guitarra acústica", "Punteo",    { { nvModel, 2 }, { nvPeak, 30 }, { nvGain, 3 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Guitarra acústica", "Brillo controlado", { { nvModel, 1 }, { nvPeak, 40 }, { nvGain, 5 }, { nvEmph, 6 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Cuerdas", "Suave (LA-2)",        { { nvModel, 0 }, { nvPeak, 35 }, { nvGain, 4 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Cuerdas", "Frase uniforme",      { { nvModel, 1 }, { nvPeak, 45 }, { nvGain, 5 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Cuerdas", "Solista",             { { nvModel, 2 }, { nvPeak, 35 }, { nvGain, 4 }, { nvEmph, 3 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Metales", "Sección",             { { nvModel, 1 }, { nvPeak, 40 }, { nvGain, 4 }, { nvEmph, 5 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Metales", "Saxo",                { { nvModel, 0 }, { nvPeak, 45 }, { nvGain, 6 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Metales", "Trompeta (picos)",    { { nvModel, 2 }, { nvPeak, 50 }, { nvGain, 5 }, { nvLimit, 1 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Bus de batería", "Rápido (Silver)", { { nvModel, 2 }, { nvPeak, 55 }, { nvGain, 6 }, { nvLimit, 1 } }),
+        P ("Nivelador", mNivelador, "Instrumento/Piano", "Piano suave",           { { nvModel, 1 }, { nvPeak, 35 }, { nvGain, 3 } }),
         P ("Nivelador", mNivelador, "Tarea/Limitar", "Picos de la voz",           { { nvModel, 1 }, { nvPeak, 40 }, { nvGain, 4 }, { nvLimit, 1 } }),
-        P ("Nivelador", mNivelador, "Tarea/Paralelo", "Densidad",                { { nvModel, 0 }, { nvPeak, 70 }, { nvGain, 12 }, { mix, 50 } }),
+        P ("Nivelador", mNivelador, "Tarea/Paralelo", "Densidad",                 { { nvModel, 0 }, { nvPeak, 70 }, { nvGain, 12 }, { mix, 50 } }),
         P ("Nivelador", mNivelador, "Tarea/Sibilancia", "Menos sensible al brillo", { { nvModel, 1 }, { nvPeak, 45 }, { nvGain, 6 }, { nvEmph, 8 } }),
+        P ("Nivelador", mNivelador, "Tarea/Nivelar", "1-2 dB, solo asentar",      { { nvModel, 1 }, { nvPeak, 25 }, { nvGain, 2 } }),
 
-        // --- Sesenta y Siete ---
+        // --- Sesenta y Siete (FET, 1176) ---  ataque y release: 1 = lento, 7 = rapido
         P ("Sesenta y Siete", mFet, "Instrumento/Voz", "Clásico 4:1",           { { ffRev, 1 }, { ffIn, 8 }, { ffOut, 1 }, { ffAtt, 3 }, { ffRel, 5 }, { ffRatio, 0 } }),
-        P ("Sesenta y Siete", mFet, "Instrumento/Voz", "Agresivo 8:1",          { { ffRev, 1 }, { ffIn, 12 }, { ffOut, 2 }, { ffAtt, 5 }, { ffRel, 6 }, { ffRatio, 1 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Voz", "Agresivo 8:1",          { { ffRev, 1 }, { ffIn, 12 }, { ffOut, 2 }, { ffAtt, 5 }, { ffRel, 5 }, { ffRatio, 1 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Voz", "Rock (Rev F)",          { { ffRev, 2 }, { ffIn, 12 }, { ffOut, 2 }, { ffAtt, 4 }, { ffRel, 6 }, { ffRatio, 1 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Voz", "Rap al frente",         { { ffRev, 1 }, { ffIn, 12 }, { ffOut, 3 }, { ffAtt, 6 }, { ffRel, 7 }, { ffRatio, 2 } }),
         P ("Sesenta y Siete", mFet, "Instrumento/Bombo", "Ataque",              { { ffRev, 1 }, { ffIn, 6 }, { ffOut, 1.5f }, { ffAtt, 1 }, { ffRel, 6 }, { ffRatio, 0 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Bombo", "Gordo",               { { ffRev, 0 }, { ffIn, 10 }, { ffOut, 2 }, { ffAtt, 2 }, { ffRel, 4 }, { ffRatio, 1 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Bombo", "Seco y corto",        { { ffRev, 1 }, { ffIn, 8 }, { ffOut, 1 }, { ffAtt, 3 }, { ffRel, 7 }, { ffRatio, 0 } }),
         P ("Sesenta y Siete", mFet, "Instrumento/Caja", "Chasquido",            { { ffRev, 3 }, { ffIn, 8 }, { ffOut, 1 }, { ffAtt, 2 }, { ffRel, 7 }, { ffRatio, 0 } }),
-        P ("Sesenta y Siete", mFet, "Instrumento/Sala de batería", "Todos los botones", { { ffRev, 0 }, { ffIn, 14 }, { ffOut, 2 }, { ffAtt, 5 }, { ffRel, 7 }, { ffRatio, 4 }, { mix, 60 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Caja", "Gorda (8:1)",          { { ffRev, 1 }, { ffIn, 12 }, { ffOut, 2 }, { ffAtt, 3 }, { ffRel, 6 }, { ffRatio, 1 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Caja", "Explosiva (todos)",    { { ffRev, 0 }, { ffIn, 14 }, { ffOut, 2 }, { ffAtt, 5 }, { ffRel, 7 }, { ffRatio, 4 }, { mix, 50 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Bus de batería", "Todos los botones (sala)", { { ffRev, 0 }, { ffIn, 14 }, { ffOut, 2 }, { ffAtt, 5 }, { ffRel, 7 }, { ffRatio, 4 }, { mix, 60 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Bus de batería", "Paralelo 4:1", { { ffRev, 1 }, { ffIn, 16 }, { ffOut, 3 }, { ffAtt, 4 }, { ffRel, 6 }, { ffRatio, 0 }, { mix, 35 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Bus de batería", "Pegada",     { { ffRev, 1 }, { ffIn, 6 }, { ffOut, 1 }, { ffAtt, 2 }, { ffRel, 6 }, { ffRatio, 0 } }),
         P ("Sesenta y Siete", mFet, "Instrumento/Bajo", "Gruñido (Rev A)",      { { ffRev, 0 }, { ffIn, 8 }, { ffOut, 1 }, { ffAtt, 3 }, { ffRel, 5 }, { ffRatio, 0 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Bajo", "Uniforme 8:1",         { { ffRev, 1 }, { ffIn, 12 }, { ffOut, 2 }, { ffAtt, 3 }, { ffRel, 4 }, { ffRatio, 1 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Bajo", "Slap 12:1",            { { ffRev, 1 }, { ffIn, 10 }, { ffOut, 2 }, { ffAtt, 6 }, { ffRel, 5 }, { ffRatio, 2 } }),
         P ("Sesenta y Siete", mFet, "Instrumento/Guitarra eléctrica", "Más sustain", { { ffRev, 1 }, { ffIn, 10 }, { ffOut, 2 }, { ffAtt, 4 }, { ffRel, 4 }, { ffRatio, 1 } }),
-        P ("Sesenta y Siete", mFet, "Estilo/Rock", "Voz rock",                  { { ffRev, 3 }, { ffIn, 12 }, { ffOut, 2 }, { ffAtt, 4 }, { ffRel, 6 }, { ffRatio, 1 } }),
-        P ("Sesenta y Siete", mFet, "Estilo/Urbano", "Voz rap al frente",       { { ffRev, 1 }, { ffIn, 12 }, { ffOut, 3 }, { ffAtt, 6 }, { ffRel, 7 }, { ffRatio, 2 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Guitarra eléctrica", "Limpia con chispa", { { ffRev, 0 }, { ffIn, 8 }, { ffOut, 1 }, { ffAtt, 2 }, { ffRel, 5 }, { ffRatio, 0 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Guitarra eléctrica", "Funk",    { { ffRev, 1 }, { ffIn, 12 }, { ffOut, 2 }, { ffAtt, 5 }, { ffRel, 6 }, { ffRatio, 1 } }),
+        P ("Sesenta y Siete", mFet, "Instrumento/Piano", "Piano rockero",       { { ffRev, 3 }, { ffIn, 8 }, { ffOut, 1 }, { ffAtt, 3 }, { ffRel, 5 }, { ffRatio, 0 } }),
         P ("Sesenta y Siete", mFet, "Tarea/Limitar", "Limitador rápido 20:1",   { { ffRev, 2 }, { ffIn, 6 }, { ffOut, -4 }, { ffAtt, 7 }, { ffRel, 7 }, { ffRatio, 3 } }),
         P ("Sesenta y Siete", mFet, "Tarea/Color", "Solo color (Rev A)",        { { ffRev, 0 }, { ffIn, 2 }, { ffOut, -2 }, { ffAtt, 3 }, { ffRel, 7 }, { ffRatio, 0 } }),
+        P ("Sesenta y Siete", mFet, "Tarea/Color", "Distorsión de FET",         { { ffRev, 0 }, { ffIn, 20 }, { ffOut, -2 }, { ffAtt, 7 }, { ffRel, 7 }, { ffRatio, 4 }, { mix, 40 } }),
 
-        // --- Mustang ---
+        // --- Mustang (variable-mu, Fairchild 670) ---
         P ("Mustang", mMu, "Instrumento/Bus de batería", "1 · Punch",          { { muTc, 1 }, { muThr, 5 }, { muIn, 3 }, { muOut, 5 } }),
+        P ("Mustang", mMu, "Instrumento/Bus de batería", "2 · Denso",          { { muTc, 2 }, { muThr, 7 }, { muIn, 4 }, { muOut, 7 } }),
+        P ("Mustang", mMu, "Instrumento/Bus de batería", "Sala respirando",    { { muTc, 3 }, { muThr, 6 }, { muIn, 3 }, { muOut, 6 }, { mix, 60 } }),
         P ("Mustang", mMu, "Instrumento/Bajo", "2 · Pulso",                     { { muTc, 2 }, { muThr, 6 }, { muIn, 2 }, { muOut, 6 } }),
+        P ("Mustang", mMu, "Instrumento/Bajo", "1 · Rápido",                    { { muTc, 1 }, { muThr, 5 }, { muIn, 2 }, { muOut, 5 } }),
+        P ("Mustang", mMu, "Instrumento/Bajo", "4 · Cálido",                    { { muTc, 4 }, { muThr, 5 }, { muIn, 4 }, { muOut, 4 } }),
         P ("Mustang", mMu, "Instrumento/Voz", "3 · Voz",                        { { muTc, 3 }, { muThr, 6 }, { muIn, 2 }, { muOut, 6 } }),
+        P ("Mustang", mMu, "Instrumento/Voz", "2 · Voz con golpe",              { { muTc, 2 }, { muThr, 5 }, { muTrans, 10 }, { muOut, 4 } }),
+        P ("Mustang", mMu, "Instrumento/Voz", "5 · Balada",                     { { muTc, 5 }, { muThr, 5 }, { muIn, 2 }, { muOut, 4 } }),
         P ("Mustang", mMu, "Instrumento/Cuerdas", "3 · Frase con golpe",       { { muTc, 3 }, { muThr, 5 }, { muTrans, 12 }, { muOut, 2 } }),
-        P ("Mustang", mMu, "Instrumento/Máster", "4 · Pegamento",              { { muTc, 4 }, { muThr, 4 }, { muOut, 1.5f } }),
-        P ("Mustang", mMu, "Instrumento/Máster", "5 · Auto lento",             { { muTc, 5 }, { muThr, 4 }, { muOut, 1.5f } }),
-        P ("Mustang", mMu, "Instrumento/Máster", "6 · Auto profundo",          { { muTc, 6 }, { muThr, 5 }, { muOut, 2 } }),
-        P ("Mustang", mMu, "Instrumento/Máster", "7 · Constante Hankins",      { { muTc, 7 }, { muThr, 4 }, { muTrans, 8 }, { muOut, 1.5f } }),
-        P ("Mustang", mMu, "Estilo/Jazz", "Trío natural",                      { { muTc, 4 }, { muThr, 3 }, { muTrans, 10 }, { muOut, 1 } }),
-        P ("Mustang", mMu, "Estilo/Rock", "Bus denso",                         { { muTc, 2 }, { muThr, 7 }, { muIn, 4 }, { muOut, 7 } }),
+        P ("Mustang", mMu, "Instrumento/Cuerdas", "5 · Lento",                 { { muTc, 5 }, { muThr, 4 }, { muOut, 2 } }),
+        P ("Mustang", mMu, "Instrumento/Cuerdas", "4 · Sección",               { { muTc, 4 }, { muThr, 4 }, { muTrans, 8 }, { muOut, 2 } }),
+        P ("Mustang", mMu, "Instrumento/Piano", "4 · Piano",                   { { muTc, 4 }, { muThr, 4 }, { muTrans, 10 }, { muOut, 2 } }),
+        P ("Mustang", mMu, "Tarea/Máster", "4 · Pegamento",                    { { muTc, 4 }, { muThr, 4 }, { muOut, 1.5f } }),
+        P ("Mustang", mMu, "Tarea/Máster", "5 · Auto lento",                   { { muTc, 5 }, { muThr, 4 }, { muOut, 1.5f } }),
+        P ("Mustang", mMu, "Tarea/Máster", "6 · Auto profundo",                { { muTc, 6 }, { muThr, 5 }, { muOut, 2 } }),
+        P ("Mustang", mMu, "Tarea/Máster", "7 · Constante Hankins",            { { muTc, 7 }, { muThr, 4 }, { muTrans, 8 }, { muOut, 1.5f } }),
         P ("Mustang", mMu, "Tarea/M-S", "Centro firme, lados libres",          { { muTc, 3 }, { muThr, 5 }, { muMs, 1 }, { muOut, 1 } }),
         P ("Mustang", mMu, "Tarea/Color", "Solo válvulas",                     { { muTc, 4 }, { muThr, 1 }, { muIn, 6 }, { muOut, -6 } }),
 
-        // --- Formacion ---
-        P ("Formación", mBus, "Instrumento/Máster", "Clásico 2:1",             { { buThr, -10 }, { buRatio, 0 }, { buAtt, 5 }, { buRel, 4 }, { buGain, 2 } }),
+        // --- Formación (bus VCA, SSL) ---
         P ("Formación", mBus, "Instrumento/Bus de batería", "Golpe",            { { buThr, -18 }, { buRatio, 1 }, { buAtt, 4 }, { buRel, 0 }, { buGain, 4 } }),
         P ("Formación", mBus, "Instrumento/Bus de batería", "Aplastado en paralelo", { { buThr, -25 }, { buRatio, 2 }, { buAtt, 1 }, { buRel, 0 }, { buGain, 10 }, { mix, 40 } }),
-        P ("Formación", mBus, "Instrumento/Mezcla", "Pegamento suave",          { { buThr, -6 }, { buRatio, 0 }, { buAtt, 5 }, { buRel, 4 }, { buGain, 1 } }),
-        P ("Formación", mBus, "Instrumento/Bus de guitarras", "Unidas",        { { buThr, -14 }, { buRatio, 0 }, { buAtt, 3 }, { buRel, 2 }, { buGain, 3 } }),
-        P ("Formación", mBus, "Estilo/Pop", "Mezcla pulida",                    { { buThr, -10 }, { buRatio, 0 }, { buAtt, 5 }, { buRel, 4 }, { buGain, 2 }, { buHpf, 2 } }),
-        P ("Formación", mBus, "Estilo/Rock", "Bus con energía",                 { { buThr, -14 }, { buRatio, 1 }, { buAtt, 4 }, { buRel, 4 }, { buGain, 3 }, { buSat, 25 } }),
-        P ("Formación", mBus, "Estilo/Urbano", "El bombo manda",                { { buThr, -12 }, { buRatio, 1 }, { buAtt, 5 }, { buRel, 1 }, { buGain, 3 }, { buHpf, 2 } }),
-        P ("Formación", mBus, "Estilo/Electrónica", "Bombeo de bus",            { { buThr, -20 }, { buRatio, 1 }, { buAtt, 4 }, { buRel, 1 }, { buGain, 5 } }),
+        P ("Formación", mBus, "Instrumento/Bus de batería", "Pegamento 2:1",    { { buThr, -14 }, { buRatio, 0 }, { buAtt, 5 }, { buRel, 4 }, { buGain, 3 }, { buHpf, 1 } }),
+        P ("Formación", mBus, "Instrumento/Bus de batería", "Bombeo",           { { buThr, -20 }, { buRatio, 1 }, { buAtt, 4 }, { buRel, 1 }, { buGain, 5 } }),
+        P ("Formación", mBus, "Instrumento/Bus de guitarras", "Unidas",         { { buThr, -14 }, { buRatio, 0 }, { buAtt, 3 }, { buRel, 2 }, { buGain, 3 } }),
+        P ("Formación", mBus, "Instrumento/Bus de guitarras", "Muro (4:1)",     { { buThr, -16 }, { buRatio, 1 }, { buAtt, 4 }, { buRel, 4 }, { buGain, 4 }, { buSat, 20 } }),
+        P ("Formación", mBus, "Instrumento/Bus de guitarras", "Acústicas",      { { buThr, -10 }, { buRatio, 0 }, { buAtt, 5 }, { buRel, 3 }, { buGain, 2 } }),
+        P ("Formación", mBus, "Instrumento/Bus de voces", "Coros juntos",       { { buThr, -14 }, { buRatio, 1 }, { buAtt, 3 }, { buRel, 4 }, { buGain, 3 }, { buHpf, 3 } }),
+        P ("Formación", mBus, "Instrumento/Bus de voces", "Voces suaves",       { { buThr, -10 }, { buRatio, 0 }, { buAtt, 4 }, { buRel, 4 }, { buGain, 2 }, { buHpf, 3 } }),
+        P ("Formación", mBus, "Instrumento/Bus de voces", "Voces delante",      { { buThr, -16 }, { buRatio, 1 }, { buAtt, 2 }, { buRel, 2 }, { buGain, 4 } }),
+        P ("Formación", mBus, "Tarea/Máster", "Clásico 2:1",                    { { buThr, -10 }, { buRatio, 0 }, { buAtt, 5 }, { buRel, 4 }, { buGain, 2 } }),
+        P ("Formación", mBus, "Tarea/Máster", "Pegamento suave",                { { buThr, -6 }, { buRatio, 0 }, { buAtt, 5 }, { buRel, 4 }, { buGain, 1 } }),
+        P ("Formación", mBus, "Tarea/Máster", "El bombo manda",                 { { buThr, -12 }, { buRatio, 1 }, { buAtt, 5 }, { buRel, 1 }, { buGain, 3 }, { buHpf, 2 } }),
+        P ("Formación", mBus, "Tarea/Máster", "Con energía",                    { { buThr, -14 }, { buRatio, 1 }, { buAtt, 4 }, { buRel, 4 }, { buGain, 3 }, { buSat, 25 } }),
         P ("Formación", mBus, "Tarea/Color", "Saturación VCA",                  { { buThr, -4 }, { buRatio, 0 }, { buAtt, 5 }, { buRel, 4 }, { buSat, 60 } }),
     };
 }
@@ -225,7 +296,7 @@ struct ScopeFrame { float in = 0, out = 0, gr = 0; };
 class CabinaProcessor : public juce::AudioProcessor, private juce::AsyncUpdater
 {
 public:
-    static constexpr int scopeFrames = 1024, frameLen = 128;
+    static constexpr int scopeFrames = 32768, frameLen = 128;   // cabe la vista de 30 s
 
     CabinaProcessor()
         : AudioProcessor (BusesProperties().withInput ("Input", juce::AudioChannelSet::stereo(), true)
@@ -574,7 +645,18 @@ private:
 class DynamicsDisplay : public juce::Component, private juce::Timer
 {
 public:
-    explicit DynamicsDisplay (CabinaProcessor& p) : proc (p) { setOpaque (true); planeImage = theme::plane(); startTimerHz (30); }
+    explicit DynamicsDisplay (CabinaProcessor& p) : proc (p), window (p.apvts.state)
+    {
+        setOpaque (true); planeImage = theme::plane(); startTimerHz (30);
+        addAndMakeVisible (window);
+    }
+    void resized() override
+    {
+        auto area = getLocalBounds().toFloat().reduced (12, 10);
+        area.removeFromLeft (juce::jmin (area.getHeight() * 0.92f, area.getWidth() * 0.27f) + 16.0f);
+        area.removeFromRight (juce::jmin (area.getHeight(), area.getWidth() * 0.34f) + 16.0f);
+        window.setBounds (juce::Rectangle<float> (area.getRight() - 30.0f - 168.0f, area.getY() - 1.0f, 168.0f, 18.0f).toNearestInt());
+    }
     ~DynamicsDisplay() override { stopTimer(); }
 
     void paint (juce::Graphics& g) override
@@ -626,22 +708,23 @@ private:
             g.drawText (juce::String (db), juce::Rectangle<float> (plot.getRight() + 3, levelY (plot, db) - 7, 28, 14), juce::Justification::centredLeft);
         }
 
-        const int N = CabinaProcessor::scopeFrames, w = proc.scopeWrite.load (std::memory_order_acquire);
-        const int count = juce::jmin (N, (int) plot.getWidth());
+        const int w = proc.scopeWrite.load (std::memory_order_acquire);
+        const int count = juce::jmax (2, (int) plot.getWidth() / 2);
         juce::Path pin, pout, pgr;
         pin.startNewSubPath (plot.getRight(), plot.getBottom());
         pout.startNewSubPath (plot.getRight(), plot.getBottom());
-        for (int i = 0; i < count; ++i)
-        {
-            const auto& f = proc.scope[(size_t) ((w - 1 - i + N) % N)];
-            const float x = plot.getRight() - (float) i * plot.getWidth() / count;
-            pin.lineTo (x, levelY (plot, dyn::gainToDb (f.in)));
-            pout.lineTo (x, levelY (plot, dyn::gainToDb (f.out)));
-            const float gy = plot.getY() + (float) juce::jlimit (0.0, 1.0, f.gr / 24.0) * plot.getHeight() * 0.5f;
-            if (i == 0) pgr.startNewSubPath (x, gy); else pgr.lineTo (x, gy);
-        }
-        pin.lineTo (plot.getRight() - (float) count * plot.getWidth() / count, plot.getBottom()); pin.closeSubPath();
-        pout.lineTo (plot.getRight() - (float) count * plot.getWidth() / count, plot.getBottom()); pout.closeSubPath();
+        hs::forEachScopeColumn (proc.scope, w, window.seconds(), proc.fs.load(),
+                                CabinaProcessor::frameLen, count,
+            [&] (int i, float fin, float fout, float fgr)
+            {
+                const float x = plot.getRight() - (float) i * plot.getWidth() / (float) (count - 1);
+                pin.lineTo (x, levelY (plot, dyn::gainToDb (fin)));
+                pout.lineTo (x, levelY (plot, dyn::gainToDb (fout)));
+                const float gy = plot.getY() + (float) juce::jlimit (0.0, 1.0, fgr / 24.0) * plot.getHeight() * 0.5f;
+                if (i == 0) pgr.startNewSubPath (x, gy); else pgr.lineTo (x, gy);
+            });
+        pin.lineTo (plot.getX(), plot.getBottom()); pin.closeSubPath();
+        pout.lineTo (plot.getX(), plot.getBottom()); pout.closeSubPath();
         g.setColour (accent.withAlpha (0.45f));
         g.fillPath (pout);
         g.setColour (theme::paper.withAlpha (0.10f));
@@ -807,6 +890,7 @@ private:
 
     float spin = 0.0f;
     CabinaProcessor& proc;
+    hs::ScopeWindowSelector window;
     juce::Image planeImage;
     float held = 0.0f;
 };
@@ -1109,6 +1193,12 @@ public:
                              "Variable-mu · 7 constantes", "Bus VCA · saturación" };
         g.setFont (theme::font (10.5f, 600, 0.12f));
         g.drawText (T (desc[juce::jlimit (0, 4, shownMode)]), header.reduced (20, 0).withTrimmedRight (250).withTrimmedBottom (8), juce::Justification::centredRight);
+        {
+            // Panel con el tono de la maquina de cada modo: LA-2A (opto), 1176 (FET), Fairchild (mu), bus SSL
+            using M = theme::Machine;
+            const M m[] { M::None, M::Opto, M::Fet, M::Vari, M::SslBus };
+            theme::paintMachinePanel (g, panelArea.withTrimmedTop (5), m[juce::jlimit (0, 4, shownMode)]);
+        }
         g.setColour (theme::fg());
         g.fillRect (0, panelArea.getY(), getWidth(), 2);
         g.setColour (theme::fg().withAlpha (0.5f));

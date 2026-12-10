@@ -13,6 +13,7 @@
 //    - Rueda del raton sobre un nodo: Q
 //    - Doble clic en vacio: crea una banda; doble clic en un nodo: la apaga
 //    - Clic derecho en un nodo: menu de tipo, dinamica y canal
+//    - Clic derecho mantenido en un nodo: se escucha solo esa banda (como Pro-Q)
 // ============================================================================
 class EqDisplay : public juce::Component, private juce::Timer
 {
@@ -105,6 +106,9 @@ private:
     double dragStartFreq = 0.0, dragStartGain = 0.0;
 
     juce::Image planeImage;
+    void showBandMenu (int band);
+    int rightHeld = -1;
+    juce::uint32 rightDownMs = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (EqDisplay)
 };

@@ -49,20 +49,31 @@ static std::vector<hs::Preset> cleanerPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Reducciones moderadas por defecto: las respiraciones se bajan 6-15 dB en lugar de quitarse
+    // (suena natural); clicks y pops mas fuertes en locucion que en canto.
     return {
-        P ("Tarea/Completo", "Limpieza ligera",               { { breath, 6 }, { breathSens, 45 }, { clicks, 35 }, { pops, 35 } }),
-        P ("Tarea/Completo", "Limpieza a fondo",              { { breath, 15 }, { breathSens, 60 }, { clicks, 60 }, { pops, 60 } }),
+        P ("Instrumento/Voz cantada", "Voz principal",         { { breath, 6 }, { breathSens, 45 }, { clicks, 40 }, { pops, 45 } }),
+        P ("Instrumento/Voz cantada", "Balada íntima",         { { breath, 4 }, { breathSens, 40 }, { clicks, 55 }, { pops, 40 } }),
+        P ("Instrumento/Voz cantada", "Rap (sin respiraciones)", { { breath, 18 }, { breathSens, 55 }, { clicks, 45 }, { pops, 50 } }),
+        P ("Instrumento/Voz cantada", "Rock (solo pops)",      { { breath, 3 }, { breathSens, 40 }, { clicks, 20 }, { pops, 55 } }),
+        P ("Instrumento/Coros", "Coros limpios",               { { breath, 12 }, { breathSens, 55 }, { clicks, 45 }, { pops, 45 } }),
+        P ("Instrumento/Coros", "Dobles apilados",             { { breath, 20 }, { breathSens, 60 }, { clicks, 50 }, { pops, 50 } }),
+        P ("Instrumento/Coros", "Natural",                     { { breath, 5 }, { breathSens, 45 }, { clicks, 30 }, { pops, 35 } }),
+        P ("Instrumento/Locución", "Locución",                 { { breath, 10 }, { breathSens, 55 }, { clicks, 50 }, { pops, 55 } }),
+        P ("Instrumento/Locución", "Audiolibro",               { { breath, 12 }, { breathSens, 55 }, { clicks, 65 }, { pops, 55 } }),
+        P ("Instrumento/Locución", "Anuncio (muy limpio)",     { { breath, 20 }, { breathSens, 60 }, { clicks, 70 }, { pops, 60 } }),
+        P ("Instrumento/Locución", "Diálogo de rodaje",        { { breath, 6 }, { breathSens, 45 }, { clicks, 35 }, { pops, 60 } }),
+        P ("Tarea/Completo", "Limpieza ligera",                { { breath, 6 }, { breathSens, 45 }, { clicks, 35 }, { pops, 35 } }),
+        P ("Tarea/Completo", "Limpieza a fondo",               { { breath, 15 }, { breathSens, 60 }, { clicks, 60 }, { pops, 60 } }),
         P ("Tarea/Respiraciones", "Bajar un poco (natural)",   { { breath, 6 }, { breathSens, 50 } }),
         P ("Tarea/Respiraciones", "Bajar mucho",               { { breath, 15 }, { breathSens, 55 } }),
         P ("Tarea/Respiraciones", "Quitar del todo",           { { breath, 40 }, { breathSens, 60 } }),
         P ("Tarea/Clicks de boca", "Suave",                    { { clicks, 35 } }),
+        P ("Tarea/Clicks de boca", "Medio",                    { { clicks, 55 } }),
         P ("Tarea/Clicks de boca", "Fuerte (boca seca)",       { { clicks, 75 } }),
         P ("Tarea/Pops", "Golpes de p y b",                    { { pops, 55 } }),
-        P ("Instrumento/Voz cantada", "Voz principal",         { { breath, 6 }, { breathSens, 45 }, { clicks, 40 }, { pops, 45 } }),
-        P ("Instrumento/Voz cantada", "Balada íntima",         { { breath, 4 }, { breathSens, 40 }, { clicks, 55 }, { pops, 40 } }),
-        P ("Tarea/Podcast y locución", "Locución",            { { breath, 10 }, { breathSens, 55 }, { clicks, 50 }, { pops, 55 } }),
-        P ("Tarea/Podcast y locución", "Audiolibro",          { { breath, 12 }, { breathSens, 55 }, { clicks, 65 }, { pops, 55 } }),
-        P ("Tarea/Diálogo de cine", "Diálogo de rodaje",      { { breath, 6 }, { breathSens, 45 }, { clicks, 35 }, { pops, 60 } }),
+        P ("Tarea/Pops", "Micro sin antipop",                  { { pops, 80 } }),
+        P ("Tarea/Pops", "Solo los más fuertes",               { { pops, 30 } }),
     };
 }
 

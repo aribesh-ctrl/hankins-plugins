@@ -62,7 +62,7 @@ private:
     // Banda seleccionada
     juce::OwnedArray<BandTab> tabs;
     int currentBand = 0;
-    juce::ToggleButton onButton { heq::T ("ACTIVA") }, dynButton { heq::T ("DINÁMICA") };
+    juce::ToggleButton onButton { heq::T ("ACTIVA") }, dynButton { heq::T ("DINÁMICA") }, soloButton { heq::T ("SOLO") };
     juce::ComboBox typeBox, slopeBox, placeBox;
     juce::Slider freqKnob, gainKnob, qKnob, thrKnob, rangeKnob, ratioKnob, attKnob, relKnob;
     juce::Label typeLabel, slopeLabel, placeLabel, freqLabel, gainLabel, qLabel,

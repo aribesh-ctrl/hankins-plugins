@@ -98,6 +98,9 @@ TheEQAudioProcessorEditor::TheEQAudioProcessorEditor (TheEQAudioProcessor& p)
     for (auto* c : { &typeBox, &slopeBox, &placeBox }) addAndMakeVisible (*c);
     addAndMakeVisible (onButton);
     addAndMakeVisible (dynButton);
+    addAndMakeVisible (soloButton);
+    soloButton.setTooltip (T ("Escucha solo la zona de esta banda (paso banda en su frecuencia y anchura). También: clic derecho mantenido sobre el nodo"));
+    soloButton.onClick = [this] { proc.soloBand.store (soloButton.getToggleState() ? currentBand : -1); };
 
     for (auto* k : { &freqKnob, &gainKnob, &qKnob, &thrKnob, &rangeKnob, &ratioKnob, &attKnob, &relKnob })
     {
@@ -159,6 +162,8 @@ TheEQAudioProcessorEditor::TheEQAudioProcessorEditor (TheEQAudioProcessor& p)
 TheEQAudioProcessorEditor::~TheEQAudioProcessorEditor()
 {
     stopTimer();
+    proc.soloBand.store (-1);   // al cerrar la ventana no queda ningun solo escondido
+    proc.listenBand.store (-1);
     setLookAndFeel (nullptr);
 }
 
@@ -221,6 +226,8 @@ void TheEQAudioProcessorEditor::selectBand (int b)
         k->repaint();
     }
     onButton.setColour (juce::ToggleButton::tickColourId, col);
+    soloButton.setColour (juce::ToggleButton::tickColourId, col);
+    if (soloButton.getToggleState()) proc.soloBand.store (currentBand);   // el solo sigue a la banda elegida
     dynButton.setColour (juce::ToggleButton::tickColourId, col);
 
     updateEnablement();
@@ -249,7 +256,7 @@ std::vector<juce::Component*> TheEQAudioProcessorEditor::flightComponents()
 {
     std::vector<juce::Component*> v { &display, &phaseBox, &resBox, &charBox, &xoverKnob, &outKnob, &analogQButton,
                                       &phaseLabel, &resLabel, &charLabel, &xoverLabel, &outLabel, &latencyLabel,
-                                      &onButton, &dynButton, &typeBox, &slopeBox, &placeBox,
+                                      &onButton, &soloButton, &dynButton, &typeBox, &slopeBox, &placeBox,
                                       &freqKnob, &gainKnob, &qKnob, &thrKnob, &rangeKnob, &ratioKnob, &attKnob, &relKnob,
                                       &typeLabel, &slopeLabel, &placeLabel, &freqLabel, &gainLabel, &qLabel,
                                       &thrLabel, &rangeLabel, &ratioLabel, &attLabel, &relLabel };
@@ -283,6 +290,7 @@ void TheEQAudioProcessorEditor::showMode (int mode)
     }
     if (vintagePanel != nullptr)
     {
+        vintageDisplay->setAnalyzers (&proc.analyzerPre, &proc.analyzerPost, [this] { return proc.getSampleRateSafe(); });
         addAndMakeVisible (*vintageDisplay);
         addAndMakeVisible (*vintagePanel);
         vintagePanel->sendLookAndFeelChange();
@@ -351,6 +359,8 @@ void TheEQAudioProcessorEditor::paint (juce::Graphics& g)
 
     // --- Panel inferior ----------------------------------------------------------
     {
+        if (shownMode == 1) theme::paintMachinePanel (g, panelArea.withTrimmedTop (5), theme::Machine::Pultec);
+        if (shownMode == 2) theme::paintMachinePanel (g, panelArea.withTrimmedTop (5), theme::Machine::Neve);
         g.setColour (theme::fg());
         g.fillRect (0, panelArea.getY(), getWidth(), 2);
         g.setColour (theme::fg().withAlpha (0.5f));
@@ -451,6 +461,8 @@ void TheEQAudioProcessorEditor::resized()
         }
         tabsRow.removeFromLeft (18);
         onButton.setBounds (tabsRow.removeFromLeft (100).withSizeKeepingCentre (100, 26));
+        tabsRow.removeFromLeft (6);
+        soloButton.setBounds (tabsRow.removeFromLeft (80).withSizeKeepingCentre (80, 26));
         p.removeFromTop (14);
 
         const int knobW = 76;

@@ -6,6 +6,8 @@
 #include "VintageEQ.h"
 #include "DrumSignal.h"
 #include "LinkHub.h"
+#include "SpectrumPair.h"   // cabeceras comunes fuera de los espacios de nombres de cada plugin
+#include "ScopeWindow.h"
 #include <cstdio>
 
 namespace gt {

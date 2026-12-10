@@ -67,24 +67,64 @@ static std::vector<hs::Preset> hangarPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Puntos de partida de Sound On Sound, iZotope y Music Guy Mixing: caidas de 0,5-2 s para la
+    // mayoria de pistas (mas cortas cuanto mas rapido y denso el tema); predelay de 20-40 ms en voz
+    // para que la palabra quede delante; 40-100 ms en guitarra; poco o ningun predelay en bateria rock;
+    // placa para voz y caja; cortes de graves en la cola para que no embarre.
+    // Espacios: 0 Sala, 1 Habitacion, 2 Placa, 3 Hangar.
     return {
         P ("Instrumento/Voz", "Placa vocal clásica",        { { mode, 2 }, { decay, 1.8f }, { predelay, 25 }, { damp, 60 }, { lowcut, 180 }, { highcut, 8000 }, { mix, 22 }, { er, 0 } }),
         P ("Instrumento/Voz", "Balada: sala larga",         { { mode, 0 }, { decay, 3.2f }, { predelay, 45 }, { damp, 45 }, { lowcut, 200 }, { highcut, 7000 }, { mix, 20 }, { duck, 6 } }),
         P ("Instrumento/Voz", "Rap: habitación corta",      { { mode, 1 }, { decay, 0.6f }, { predelay, 8 }, { size, 70 }, { damp, 55 }, { lowcut, 250 }, { highcut, 9000 }, { mix, 14 } }),
-        P ("Instrumento/Batería", "Caja: placa brillante",  { { mode, 2 }, { decay, 1.4f }, { predelay, 10 }, { damp, 75 }, { lowcut, 250 }, { highcut, 12000 }, { mix, 25 } }),
-        P ("Instrumento/Batería", "Sala de batería",        { { mode, 1 }, { decay, 0.9f }, { predelay, 2 }, { size, 85 }, { er, 80 }, { damp, 50 }, { lowcut, 80 }, { highcut, 10000 }, { mix, 30 } }),
-        P ("Instrumento/Batería", "Caja ochentera (gigante)", { { mode, 3 }, { decay, 2.4f }, { predelay, 5 }, { damp, 70 }, { lowcut, 300 }, { highcut, 9000 }, { mix, 35 }, { diff, 90 } }),
+        P ("Instrumento/Voz", "Pop: placa brillante con ducking", { { mode, 2 }, { decay, 1.5f }, { predelay, 35 }, { damp, 80 }, { lowcut, 250 }, { highcut, 12000 }, { mix, 20 }, { duck, 8 } }),
+        P ("Instrumento/Coros", "Detrás de la voz",         { { mode, 0 }, { decay, 2.4f }, { predelay, 15 }, { damp, 40 }, { lowcut, 250 }, { highcut, 6000 }, { mix, 30 } }),
+        P ("Instrumento/Coros", "Placa ancha",              { { mode, 2 }, { decay, 2.0f }, { predelay, 20 }, { damp, 60 }, { width, 140 }, { lowcut, 300 }, { highcut, 9000 }, { mix, 28 } }),
+        P ("Instrumento/Coros", "Iglesia (gospel)",         { { mode, 0 }, { decay, 3.5f }, { predelay, 30 }, { size, 130 }, { damp, 40 }, { lowcut, 200 }, { highcut, 7000 }, { mix, 30 } }),
+        P ("Instrumento/Caja", "Placa brillante",           { { mode, 2 }, { decay, 1.4f }, { predelay, 10 }, { damp, 75 }, { lowcut, 250 }, { highcut, 12000 }, { mix, 25 } }),
+        P ("Instrumento/Caja", "Ochentera (gigante)",       { { mode, 3 }, { decay, 2.4f }, { predelay, 5 }, { damp, 70 }, { lowcut, 300 }, { highcut, 9000 }, { mix, 35 }, { diff, 90 } }),
+        P ("Instrumento/Caja", "Sala corta",                { { mode, 1 }, { decay, 0.8f }, { predelay, 0 }, { size, 80 }, { er, 70 }, { damp, 55 }, { lowcut, 200 }, { highcut, 10000 }, { mix, 22 } }),
+        P ("Instrumento/Caja", "Balada (cola larga)",       { { mode, 2 }, { decay, 3.0f }, { predelay, 20 }, { damp, 55 }, { lowcut, 250 }, { highcut, 8000 }, { mix, 25 } }),
+        P ("Instrumento/Bombo", "Un poco de aire",          { { mode, 1 }, { decay, 0.5f }, { predelay, 0 }, { size, 70 }, { er, 60 }, { damp, 40 }, { lowcut, 120 }, { highcut, 5000 }, { mix, 10 } }),
+        P ("Instrumento/Bombo", "Sala de bombo",            { { mode, 0 }, { decay, 0.9f }, { predelay, 0 }, { size, 90 }, { damp, 35 }, { lowcut, 80 }, { highcut, 4000 }, { mix, 15 } }),
+        P ("Instrumento/Bombo", "Hangar (cine)",            { { mode, 3 }, { decay, 2.5f }, { predelay, 0 }, { damp, 30 }, { lowcut, 60 }, { highcut, 3500 }, { mix, 20 } }),
+        P ("Instrumento/Toms", "Sala grande",                { { mode, 0 }, { decay, 1.6f }, { predelay, 5 }, { size, 110 }, { damp, 45 }, { lowcut, 120 }, { highcut, 7000 }, { mix, 22 } }),
+        P ("Instrumento/Toms", "Placa",                     { { mode, 2 }, { decay, 1.4f }, { predelay, 5 }, { damp, 60 }, { lowcut, 150 }, { highcut, 9000 }, { mix, 18 } }),
+        P ("Instrumento/Toms", "Habitación",                { { mode, 1 }, { decay, 0.7f }, { predelay, 0 }, { er, 70 }, { damp, 50 }, { lowcut, 100 }, { highcut, 8000 }, { mix, 16 } }),
+        P ("Instrumento/Bus de batería", "Sala de batería", { { mode, 1 }, { decay, 0.9f }, { predelay, 2 }, { size, 85 }, { er, 80 }, { damp, 50 }, { lowcut, 80 }, { highcut, 10000 }, { mix, 30 } }),
+        P ("Instrumento/Bus de batería", "Ambiente sutil",  { { mode, 0 }, { decay, 1.2f }, { predelay, 0 }, { er, 60 }, { damp, 50 }, { lowcut, 150 }, { highcut, 8000 }, { mix, 12 } }),
+        P ("Instrumento/Bus de batería", "Nave industrial", { { mode, 3 }, { decay, 2.0f }, { predelay, 10 }, { er, 60 }, { damp, 35 }, { lowcut, 100 }, { highcut, 6000 }, { mix, 20 } }),
+        P ("Instrumento/Bajo", "Solo un poco de sala",      { { mode, 1 }, { decay, 0.4f }, { predelay, 0 }, { size, 60 }, { er, 60 }, { damp, 40 }, { lowcut, 300 }, { highcut, 4000 }, { mix, 8 } }),
+        P ("Instrumento/Bajo", "Contrabajo en club",        { { mode, 1 }, { decay, 0.9f }, { predelay, 8 }, { size, 80 }, { damp, 40 }, { lowcut, 200 }, { highcut, 5000 }, { mix, 14 } }),
+        P ("Instrumento/Bajo", "Ambient (sin graves)",      { { mode, 0 }, { decay, 2.5f }, { predelay, 30 }, { damp, 45 }, { lowcut, 500 }, { highcut, 6000 }, { mix, 15 } }),
+        P ("Instrumento/Guitarra eléctrica", "Sala de rock", { { mode, 0 }, { decay, 1.8f }, { predelay, 40 }, { damp, 40 }, { lowcut, 200 }, { highcut, 6000 }, { mix, 18 } }),
+        P ("Instrumento/Guitarra eléctrica", "Solo en directo", { { mode, 0 }, { decay, 2.2f }, { predelay, 80 }, { size, 120 }, { damp, 45 }, { lowcut, 250 }, { highcut, 6500 }, { mix, 22 } }),
+        P ("Instrumento/Guitarra eléctrica", "Placa limpia", { { mode, 2 }, { decay, 1.6f }, { predelay, 40 }, { damp, 65 }, { lowcut, 200 }, { highcut, 9000 }, { mix, 20 } }),
+        P ("Instrumento/Guitarra eléctrica", "Ambiente infinito", { { mode, 3 }, { decay, 8.0f }, { predelay, 60 }, { mod, 60 }, { damp, 40 }, { lowcut, 200 }, { highcut, 6000 }, { mix, 35 } }),
         P ("Instrumento/Guitarra acústica", "Habitación de madera", { { mode, 1 }, { decay, 1.0f }, { predelay, 12 }, { er, 65 }, { damp, 45 }, { lowcut, 150 }, { highcut, 8000 }, { mix, 20 } }),
-        P ("Instrumento/Guitarra eléctrica", "Sala de rock",  { { mode, 0 }, { decay, 1.8f }, { predelay, 30 }, { damp, 40 }, { lowcut, 200 }, { highcut, 6000 }, { mix, 18 } }),
-        P ("Instrumento/Piano", "Sala de conciertos",        { { mode, 0 }, { decay, 2.6f }, { predelay, 30 }, { size, 115 }, { damp, 50 }, { lowcut, 60 }, { highcut, 9000 }, { mix, 22 } }),
+        P ("Instrumento/Guitarra acústica", "Sala",         { { mode, 0 }, { decay, 1.8f }, { predelay, 40 }, { damp, 50 }, { lowcut, 180 }, { highcut, 8000 }, { mix, 18 } }),
+        P ("Instrumento/Guitarra acústica", "Placa abierta", { { mode, 2 }, { decay, 1.5f }, { predelay, 50 }, { damp, 70 }, { lowcut, 200 }, { highcut, 10000 }, { mix, 16 } }),
+        P ("Instrumento/Piano", "Sala de conciertos",       { { mode, 0 }, { decay, 2.6f }, { predelay, 30 }, { size, 115 }, { damp, 50 }, { lowcut, 60 }, { highcut, 9000 }, { mix, 22 } }),
+        P ("Instrumento/Piano", "Club pequeño",             { { mode, 1 }, { decay, 0.8f }, { predelay, 6 }, { size, 80 }, { er, 70 }, { damp, 40 }, { lowcut, 90 }, { highcut, 7000 }, { mix, 16 } }),
+        P ("Instrumento/Piano", "Placa pop",                { { mode, 2 }, { decay, 1.6f }, { predelay, 25 }, { damp, 65 }, { lowcut, 200 }, { highcut, 10000 }, { mix, 18 } }),
+        P ("Instrumento/Teclados y sintes", "Pad enorme",   { { mode, 3 }, { decay, 6.0f }, { predelay, 40 }, { mod, 60 }, { damp, 40 }, { lowcut, 200 }, { highcut, 7000 }, { mix, 35 } }),
+        P ("Instrumento/Teclados y sintes", "Lead con espacio", { { mode, 2 }, { decay, 1.8f }, { predelay, 60 }, { damp, 60 }, { lowcut, 250 }, { highcut, 9000 }, { mix, 20 }, { duck, 6 } }),
+        P ("Instrumento/Teclados y sintes", "Órgano en sala", { { mode, 0 }, { decay, 2.4f }, { predelay, 20 }, { damp, 45 }, { lowcut, 150 }, { highcut, 7000 }, { mix, 22 } }),
         P ("Instrumento/Cuerdas", "Iglesia",                { { mode, 0 }, { decay, 5.5f }, { predelay, 55 }, { size, 140 }, { damp, 35 }, { lowcut, 80 }, { highcut, 7000 }, { mix, 30 } }),
-        P ("Estilo/Ambient", "Hangar infinito",             { { mode, 3 }, { decay, 14.0f }, { predelay, 80 }, { mod, 70 }, { damp, 40 }, { lowcut, 120 }, { highcut, 6000 }, { mix, 45 } }),
-        P ("Estilo/Pop", "Brillo moderno (envío)",          { { mode, 2 }, { decay, 2.0f }, { predelay, 35 }, { damp, 80 }, { lowcut, 300 }, { highcut, 14000 }, { mix, 100 }, { wetOnly, 1 } }),
-        P ("Estilo/Jazz", "Club pequeño",                   { { mode, 1 }, { decay, 0.8f }, { predelay, 6 }, { size, 80 }, { er, 70 }, { damp, 40 }, { lowcut, 90 }, { highcut, 7000 }, { mix, 16 } }),
+        P ("Instrumento/Cuerdas", "Sala de cámara",         { { mode, 0 }, { decay, 2.2f }, { predelay, 25 }, { size, 100 }, { damp, 45 }, { lowcut, 80 }, { highcut, 8000 }, { mix, 24 } }),
+        P ("Instrumento/Cuerdas", "Escenario de cine",      { { mode, 3 }, { decay, 3.5f }, { predelay, 30 }, { size, 130 }, { damp, 40 }, { lowcut, 100 }, { highcut, 7500 }, { mix, 28 } }),
+        P ("Instrumento/Metales", "Sala de big band",       { { mode, 0 }, { decay, 1.8f }, { predelay, 20 }, { damp, 45 }, { lowcut, 150 }, { highcut, 7000 }, { mix, 18 } }),
+        P ("Instrumento/Metales", "Placa de estudio",       { { mode, 2 }, { decay, 1.4f }, { predelay, 15 }, { damp, 55 }, { lowcut, 200 }, { highcut, 8000 }, { mix, 16 } }),
+        P ("Instrumento/Metales", "Saxo de club",           { { mode, 1 }, { decay, 0.9f }, { predelay, 10 }, { er, 65 }, { damp, 40 }, { lowcut, 150 }, { highcut, 7000 }, { mix, 18 } }),
         P ("Tarea/Envío de mezcla", "Sala general",         { { mode, 0 }, { decay, 2.0f }, { predelay, 20 }, { damp, 50 }, { lowcut, 150 }, { highcut, 8000 }, { mix, 100 }, { wetOnly, 1 } }),
         P ("Tarea/Envío de mezcla", "Placa general",        { { mode, 2 }, { decay, 1.6f }, { predelay, 15 }, { damp, 60 }, { lowcut, 200 }, { highcut, 10000 }, { mix, 100 }, { wetOnly, 1 } }),
+        P ("Tarea/Envío de mezcla", "Habitación general",   { { mode, 1 }, { decay, 0.7f }, { predelay, 5 }, { er, 70 }, { damp, 50 }, { lowcut, 150 }, { highcut, 9000 }, { mix, 100 }, { wetOnly, 1 } }),
+        P ("Tarea/Envío de mezcla", "Hangar largo",         { { mode, 3 }, { decay, 4.0f }, { predelay, 40 }, { mod, 50 }, { damp, 40 }, { lowcut, 200 }, { highcut, 6000 }, { mix, 100 }, { wetOnly, 1 } }),
         P ("Tarea/Postproducción", "Pasillo",               { { mode, 1 }, { decay, 1.1f }, { predelay, 4 }, { size, 60 }, { er, 85 }, { damp, 45 }, { lowcut, 120 }, { highcut, 7000 }, { mix, 25 } }),
         P ("Tarea/Postproducción", "Nave industrial",       { { mode, 3 }, { decay, 4.5f }, { predelay, 40 }, { er, 60 }, { damp, 30 }, { lowcut, 60 }, { highcut, 5000 }, { mix, 30 } }),
+        P ("Tarea/Postproducción", "Baño",                  { { mode, 1 }, { decay, 0.6f }, { predelay, 0 }, { size, 50 }, { er, 90 }, { damp, 85 }, { lowcut, 200 }, { highcut, 11000 }, { mix, 30 } }),
+        P ("Tarea/Postproducción", "Catedral",              { { mode, 0 }, { decay, 7.0f }, { predelay, 70 }, { size, 150 }, { damp, 35 }, { lowcut, 100 }, { highcut, 6000 }, { mix, 35 } }),
+        P ("Tarea/Efecto", "Infinito (congelar)",           { { mode, 3 }, { decay, 14.0f }, { predelay, 80 }, { mod, 70 }, { damp, 40 }, { lowcut, 120 }, { highcut, 6000 }, { mix, 45 } }),
+        P ("Tarea/Efecto", "Cola muy oscura",               { { mode, 0 }, { decay, 4.0f }, { predelay, 30 }, { damp, 15 }, { lowcut, 150 }, { highcut, 2500 }, { mix, 30 } }),
     };
 }
 
@@ -320,7 +360,7 @@ private:
 class HangarDisplay : public juce::Component, private juce::Timer
 {
 public:
-    explicit HangarDisplay (HangarProcessor& p) : proc (p) { setOpaque (true); plane = theme::plane(); startTimerHz (30); }
+    explicit HangarDisplay (HangarProcessor& p) : proc (p) { setOpaque (true); plane = theme::plane(); startTimerHz (60); lastMs = juce::Time::getMillisecondCounterHiRes(); }
     ~HangarDisplay() override { stopTimer(); }
 
     void paint (juce::Graphics& g) override
@@ -347,24 +387,30 @@ private:
     //  por la nave, rebotan en la boveda y se apagan al ritmo del RT60.
     // ------------------------------------------------------------------
     struct Wave { double born = -1; float strength = 0; };
-    static constexpr int kWaves = 24;
+    static constexpr int kWaves = 12;
     std::array<Wave, kWaves> waves {};
-    double now = 0, lastSpawn = -10;
+    double now = 0, lastSpawn = -10, lastMs = 0;
     float envDb = -100, hazeLevel = 0;
 
     void timerCallback() override
     {
         const bool frozen = proc.bv (ids::freeze);
-        if (! frozen) now += 1.0 / 30.0;
+        // tiempo real transcurrido (no "un fotograma"): el movimiento es suave aunque el temporizador se retrase
+        const double ms = juce::Time::getMillisecondCounterHiRes();
+        const double dt = juce::jlimit (0.0, 0.1, (ms - lastMs) / 1000.0);
+        lastMs = ms;
+        if (! frozen) now += dt;
         float inDb = -100;
         for (int i = 0; i < 4; ++i) inDb = std::max (inDb, proc.src.ago (i));
         const float wet = proc.bv (ids::wetOnly) ? 1.0f : proc.v (ids::mix) / 100.0f;
         // golpe: lo de ahora supera en 5 dB al minimo de los ultimos ~200 ms
         float floorDb = 0;
         for (int i = 4; i < 24; ++i) floorDb = std::min (floorDb, proc.src.ago (i));
-        if (! frozen && wet > 0.0f && inDb > -45.0f && (inDb > floorDb + 5.0f || inDb > envDb + 6.0f) && now - lastSpawn > 0.15)
+        if (! frozen && wet > 0.0f && inDb > -45.0f && (inDb > floorDb + 5.0f || inDb > envDb + 6.0f) && now - lastSpawn > 0.2)
         {
-            auto& w = *std::min_element (waves.begin(), waves.end(), [] (const Wave& x, const Wave& y) { return x.strength < y.strength || (x.strength == y.strength && x.born < y.born); });
+            // hueco libre o, si no lo hay, la onda mas antigua
+            auto& w = *std::min_element (waves.begin(), waves.end(), [] (const Wave& x, const Wave& y)
+                                         { return (x.strength <= 0) != (y.strength <= 0) ? x.strength <= 0 : x.born < y.born; });
             w.born = now + proc.v (ids::predelay) / 1000.0;
             w.strength = juce::jlimit (0.35f, 1.0f, (inDb + 50.0f) / 35.0f) * juce::jmin (1.0f, 0.65f + wet);
             lastSpawn = now;
@@ -373,10 +419,12 @@ private:
         // bruma: la cola que suena ahora mismo
         const float tailDb = proc.tail.ago (0);
         const float hz = juce::jlimit (0.0f, 1.0f, (tailDb + 60.0f) / 54.0f);
-        hazeLevel += (hz > hazeLevel ? 0.5f : 0.12f) * (hz - hazeLevel);
         const double rt = juce::jmax (0.1, (double) proc.v (ids::decay));
+        // la bruma sube rapido y baja exactamente al ritmo del RT60 (60 dB en RT segundos)
+        const float up = 1.0f - (float) std::exp (-dt / 0.05), down = 1.0f - (float) std::exp (-dt * 6.9 / rt);
+        hazeLevel += (hz > hazeLevel ? up : down) * (hz - hazeLevel);
         for (auto& w : waves)
-            if (w.strength > 0 && ! frozen && now - w.born > 0 && w.strength * std::pow (10.0, -3.0 * (now - w.born) / rt) < 0.015) w.strength = 0;
+            if (w.strength > 0 && ! frozen && now - w.born > rt) w.strength = 0;   // -60 dB: se apaga
         repaint();
     }
 
@@ -534,7 +582,8 @@ private:
                 g.setGradientFill (hg); g.fillPath (facade);
             }
             const float Rw = juce::jmax (W * 0.5f, Ha + wall);
-            const float speed = Rw * 1.6f;     // px por segundo: cruza la nave en ~0,6 s
+            // velocidad del sonido a escala: una nave mas grande tarda mas en cruzarse
+            const float speed = Rw * 1.6f * (100.0f / juce::jmax (40.0f, sizeP));
             const float diff = proc.v (ids::diff) / 100.0f, modA = proc.v (ids::mod) / 100.0f;
             const float er = m == 2 ? 0.0f : proc.v (ids::er) / 100.0f;
             for (auto& w : waves)
@@ -542,7 +591,12 @@ private:
                 if (w.strength <= 0) continue;
                 const double age = now - w.born;
                 if (age < 0) continue;   // aun en el predelay
-                const float amp = w.strength * (float) std::pow (10.0, -3.0 * age / juce::jmax (0.1, rt));
+                // la intensidad baja en dB, en linea recta: llega a -60 dB justo al cumplirse el RT60,
+                // asi lo que se ve dura lo mismo que la cola que se oye
+                const float levelDb = (float) (-60.0 * age / juce::jmax (0.1, rt));
+                const float lin = juce::jlimit (0.0f, 1.0f, 1.0f + levelDb / 60.0f);
+                const float amp = w.strength * lin * lin;   // llega a cero al cumplirse el RT60, sin saturar la nave
+                const float soften = juce::jlimit (0.0f, 1.0f, (float) (age / juce::jmax (0.1, rt)));   // se ensancha al difundirse
                 const float r = (float) age * speed;
                 const float rEff = Rw - std::abs (std::fmod (r, 2.0f * Rw) - Rw);   // rebote en la boveda
                 const int lines = diff < 0.35f ? 1 : (diff < 0.7f ? 2 : 3);
@@ -566,7 +620,7 @@ private:
                     }
                     else
                     {
-                        g.setColour (Colour (0xfff2b544).withAlpha (al * 0.22f)); g.strokePath (arc, juce::PathStrokeType (7.0f + 6.0f * diff));
+                        g.setColour (Colour (0xfff2b544).withAlpha (al * 0.22f)); g.strokePath (arc, juce::PathStrokeType (7.0f + 6.0f * diff + 10.0f * soften));
                         g.setColour (Colour (0xffffd27a).withAlpha (al)); g.strokePath (arc, juce::PathStrokeType (1.6f + 1.4f * diff));
                     }
                 }
@@ -589,6 +643,25 @@ private:
         g.setColour (theme::paper.withAlpha (0.85f)); g.setFont (theme::font (10.0f, 700, 0.12f));
         juce::String st = T ("RT60 ") + heq::theme::num (rt, 1) + " s" + T ("  ·  PREDELAY ") + heq::theme::num (proc.v (ids::predelay), 0) + " ms";
         g.drawText (st, S.reduced (10, 8).removeFromTop (14), juce::Justification::centredLeft);
+        // reloj de la caida: de 0 a RT60; el punto marca la ultima onda y cuanto ha bajado ya
+        {
+            auto row = S.reduced (10, 8).removeFromTop (14);
+            auto bar = row.removeFromRight (juce::jmin (220.0f, row.getWidth() * 0.4f)).withSizeKeepingCentre (juce::jmin (220.0f, row.getWidth() * 0.4f), 4.0f);
+            const auto end = bar.getRight();
+            bar.removeFromRight (62.0f);
+            g.setColour (theme::paper.withAlpha (0.15f)); g.fillRoundedRectangle (bar, 2.0f);
+            double youngest = -1;
+            for (auto& w : waves) if (w.strength > 0 && now >= w.born) youngest = youngest < 0 ? now - w.born : std::min (youngest, now - w.born);
+            if (youngest >= 0)
+            {
+                const float t = juce::jlimit (0.0f, 1.0f, (float) (youngest / juce::jmax (0.1, rt)));
+                juce::ColourGradient cg (Colour (0xffffd27a), bar.getX(), 0, Colour (0xffffd27a).withAlpha (0.15f), bar.getRight(), 0, false);
+                g.setGradientFill (cg); g.fillRoundedRectangle (bar.withWidth (bar.getWidth() * t), 2.0f);
+                g.setColour (Colour (0xffffd27a)); g.fillEllipse (bar.getX() + bar.getWidth() * t - 4.0f, bar.getCentreY() - 4.0f, 8.0f, 8.0f);
+                g.setFont (theme::font (9.5f, 700, 0.05f));
+                g.drawText (heq::theme::num (-60.0 * t, 0) + " dB", juce::Rectangle<float> (bar.getRight() + 6.0f, row.getY(), end - bar.getRight() - 6.0f, row.getHeight()), juce::Justification::centredLeft);
+            }
+        }
         g.setColour (theme::paper.withAlpha (0.5f)); g.setFont (theme::font (9.0f, 600, 0.1f));
         g.drawText (T ("PUERTA = ANCHURA  ·  LUZ = BRILLO  ·  PROFUNDIDAD = CAÍDA"), S.reduced (10, 6).removeFromBottom (12), juce::Justification::centredLeft);
     }

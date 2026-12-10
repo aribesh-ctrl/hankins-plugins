@@ -224,6 +224,8 @@ void EqDisplay::timerCallback()
 {
     pullAnalyzer (proc.analyzerPre, histPre, posPre, specPre);
     pullAnalyzer (proc.analyzerPost, histPost, posPost, specPost);
+    if (rightHeld >= 0 && proc.listenBand.load() != rightHeld && juce::Time::getMillisecondCounter() - rightDownMs > 180)
+        proc.listenBand.store (rightHeld);
     repaint();
 }
 
@@ -454,6 +456,32 @@ void EqDisplay::paint (juce::Graphics& g)
 
         g.setColour (C.contour.withAlpha (0.6f));
         g.strokePath (spectrumPath (specPre, false), juce::PathStrokeType (0.9f));
+
+        // Lo que la EQ suma (calido) y resta (frio) a la senal real, entre entrada y salida
+        auto dbAtX = [&] (const std::vector<float>& spec, float x)
+        {
+            const double binHz = fs / fftSize;
+            const double f0 = xToFreq (x), b0 = f0 / binHz, b1 = xToFreq (x + 2.0f) / binHz;
+            double db = -200.0;
+            if ((int) b1 > (int) b0 + 1)
+                for (int k = (int) b0; k <= (int) b1 && k < (int) spec.size(); ++k) db = std::max (db, (double) spec[(size_t) k]);
+            else
+            {
+                const int k = juce::jlimit (0, (int) spec.size() - 2, (int) b0);
+                const double t = juce::jlimit (0.0, 1.0, b0 - k);
+                db = spec[(size_t) k] * (1.0 - t) + spec[(size_t) k + 1] * t;
+            }
+            return db + kSpecTilt * std::log2 (f0 / 1000.0);
+        };
+        if (! grabbing)
+        {
+            g.saveState();
+            g.reduceClipRegion (r.toNearestInt());
+            hs::paintSpectrumDiff (g, r, [&] (float x) { return dbAtX (specPre, x); }, [&] (float x) { return dbAtX (specPost, x); },
+                                   [&] (double db) { return specDbToY (db); }, -96.0, 0.5f);
+            g.restoreState();
+            hs::paintDiffLegend (g, juce::Rectangle<float> (r.getX() + 12.0f, r.getY() + 10.0f, 160.0f, 14.0f), C.ink.withAlpha (0.75f));
+        }
     }
 
     // Curvas de EQ
@@ -621,6 +649,19 @@ void EqDisplay::paint (juce::Graphics& g)
         g.setColour (C.land); g.drawText (juce::String (b + 1), tag, juce::Justification::centred);
     }
 
+    // Escucha de banda: zona resaltada y aviso
+    if (const int lb = proc.auditionedBand(); lb >= 0 && lb < kNumBands && on[(size_t) lb] && proc.getEqMode() == 0)
+    {
+        const auto s = proc.readBandSettings (lb);
+        const double q = juce::jlimit (0.5, 12.0, s.q) * 1.3;
+        const double bw = 2.0 * std::asinh (1.0 / (2.0 * q)) / std::log (2.0);
+        const float x0 = freqToX (s.freqHz / std::pow (2.0, 0.5 * bw)), x1 = freqToX (s.freqHz * std::pow (2.0, 0.5 * bw));
+        g.setColour (theme::bandColour (lb).withAlpha (0.16f));
+        g.fillRect (juce::Rectangle<float> (x0, r.getY(), x1 - x0, r.getHeight()).getIntersection (r));
+        g.setColour (C.ink); g.setFont (theme::font (10.0f, 700, 0.12f));
+        g.drawText (heq::T ("ESCUCHANDO BANDA ") + juce::String (lb + 1), r.reduced (12.0f, 8.0f).removeFromTop (14.0f), juce::Justification::centredRight);
+    }
+
     // Lectura del nodo activo
     const int info = dragging >= 0 ? dragging : hovered;
     if (info >= 0 && on[(size_t) info])
@@ -673,6 +714,35 @@ void EqDisplay::mouseMove (const juce::MouseEvent& e)
 
 void EqDisplay::mouseExit (const juce::MouseEvent&) { hovered = -1; mousePos = { -1.0f, -1.0f }; repaint(); }
 
+void EqDisplay::showBandMenu (int h)
+{
+    juce::PopupMenu m, types, places;
+    const auto s = proc.readBandSettings (h);
+    const auto typeNames = bandTypeNames();
+    for (int i = 0; i < typeNames.size(); ++i)
+        types.addItem (100 + i, typeNames[i], true, (int) s.type == i);
+    const auto placeNames = placementNames();
+    const int curPlace = (int) proc.apvts.getRawParameterValue (ids::band (h, ids::placement))->load();
+    for (int i = 0; i < placeNames.size(); ++i)
+        places.addItem (200 + i, placeNames[i], true, curPlace == i);
+
+    const bool dyn = proc.apvts.getRawParameterValue (ids::band (h, ids::dynOn))->load() > 0.5f;
+    m.addSubMenu (T ("Tipo"), types);
+    m.addSubMenu (T ("Canal"), places);
+    m.addItem (1, T ("Dinámica"), typeSupportsDynamics (s.type), dyn);
+    m.addSeparator();
+    m.addItem (2, T ("Apagar banda"));
+
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withMousePosition(),
+                     [this, h, dyn] (int r)
+                     {
+                         if (r >= 200)      setParam (h, ids::placement, (float) (r - 200));
+                         else if (r >= 100) setParam (h, ids::type, (float) (r - 100));
+                         else if (r == 1)   setParam (h, ids::dynOn, dyn ? 0.0f : 1.0f);
+                         else if (r == 2)   setParam (h, ids::on, 0.0f);
+                     });
+}
+
 void EqDisplay::mouseDown (const juce::MouseEvent& e)
 {
     const int h = hitTestNode (e.position);
@@ -695,31 +765,17 @@ void EqDisplay::mouseDown (const juce::MouseEvent& e)
 
     if (e.mods.isPopupMenu())
     {
-        juce::PopupMenu m, types, places;
-        const auto s = proc.readBandSettings (h);
-        const auto typeNames = bandTypeNames();
-        for (int i = 0; i < typeNames.size(); ++i)
-            types.addItem (100 + i, typeNames[i], true, (int) s.type == i);
-        const auto placeNames = placementNames();
-        const int curPlace = (int) proc.apvts.getRawParameterValue (ids::band (h, ids::placement))->load();
-        for (int i = 0; i < placeNames.size(); ++i)
-            places.addItem (200 + i, placeNames[i], true, curPlace == i);
-
-        const bool dyn = proc.apvts.getRawParameterValue (ids::band (h, ids::dynOn))->load() > 0.5f;
-        m.addSubMenu (T ("Tipo"), types);
-        m.addSubMenu (T ("Canal"), places);
-        m.addItem (1, T ("Dinámica"), typeSupportsDynamics (s.type), dyn);
-        m.addSeparator();
-        m.addItem (2, T ("Apagar banda"));
-
-        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withMousePosition(),
-                         [this, h, dyn] (int r)
-                         {
-                             if (r >= 200)      setParam (h, ids::placement, (float) (r - 200));
-                             else if (r >= 100) setParam (h, ids::type, (float) (r - 100));
-                             else if (r == 1)   setParam (h, ids::dynOn, dyn ? 0.0f : 1.0f);
-                             else if (r == 2)   setParam (h, ids::on, 0.0f);
-                         });
+        // Mantener el boton derecho = escuchar la banda; un clic corto abre el menu al soltar
+        rightHeld = h;
+        rightDownMs = juce::Time::getMillisecondCounter();   // la escucha empieza a los 180 ms (ver timerCallback)
+        dragging = h;
+        dragStartPos = e.position;
+        const auto s0 = proc.readBandSettings (h);
+        dragStartFreq = s0.freqHz;
+        dragStartGain = s0.gainDb;
+        if (auto* p = param (h, ids::freq)) p->beginChangeGesture();
+        if (auto* p = param (h, ids::gain)) p->beginChangeGesture();
+        repaint();
         return;
     }
 
@@ -781,8 +837,21 @@ void EqDisplay::mouseDrag (const juce::MouseEvent& e)
     }
 }
 
-void EqDisplay::mouseUp (const juce::MouseEvent&)
+void EqDisplay::mouseUp (const juce::MouseEvent& e)
 {
+    if (rightHeld >= 0)
+    {
+        const int h = rightHeld;
+        rightHeld = -1;
+        proc.listenBand.store (-1);
+        const bool shortClick = juce::Time::getMillisecondCounter() - rightDownMs < 350 && e.getDistanceFromDragStart() < 4;
+        if (auto* p = param (h, ids::freq)) p->endChangeGesture();
+        if (auto* p = param (h, ids::gain)) p->endChangeGesture();
+        dragging = -1;
+        repaint();
+        if (shortClick) showBandMenu (h);
+        return;
+    }
     if (grabbing) { grabbing = false; grabPeaks.clear(); repaint(); }
     if (dragging >= 0)
     {

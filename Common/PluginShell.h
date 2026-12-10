@@ -48,6 +48,8 @@ public:
         const int nCh = juce::jmax (1, juce::jmin (2, getTotalNumOutputChannels()));
         prepare (sr, juce::jmax (bs, 512), nCh);
         output.prepare (sr, juce::jmax (bs, 512), nCh);
+        requestStructure();
+        output.snapStructure();
         reported = currentLatency();
         setLatencySamples (reported.load());
     }

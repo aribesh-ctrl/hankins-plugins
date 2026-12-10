@@ -62,25 +62,84 @@ static std::vector<hs::Preset> canalPresets()
 {
     using namespace ids;
     auto P = [] (const char* cat, const char* name, PV v) { return hs::Preset { T (cat), T (name), v }; };
+    // Indices del 1073: filtro 1=50 2=80 3=160 4=300 Hz; graves 0=35 1=60 2=110 3=220 Hz;
+    // medios 0=360 1=700 2=1,6k 3=3,2k 4=4,8k 5=7,2k; agudos 0=8k 1=10k 2=12k 3=16k.
+    // Estilos: 0 Limpio, 1 Clasico, 2 Opto, 3 Vocal, 4 Bus, 5 Punch, 6 Bombeo.
+    // Dinamica de partida de las guias de compresion (Music Guy Mixing, Sound On Sound):
+    // bombo 5:1, 15 ms / 40 ms; caja 6:1, 5 ms / 80 ms; toms 5:1, 5 ms / 45 ms; bajo 8:1, 20 ms / 50 ms;
+    // guitarra electrica 3:1, 4 ms / 50 ms; acustica 4:1, 12 ms / 50 ms; piano 3:1, 5 ms / 50 ms;
+    // voz tipo 1176 8:1, 10 ms / 50 ms u opto suave. Sibilancia: 3-6 kHz hombre, 5-8 kHz mujer.
+    const auto hi = la::ids::hi73;
     return {
-        P ("Instrumento/Voz", "Voz principal",          { { la::ids::hpf, 2 }, { la::ids::midF, 3 }, { la::ids::midG, 2 }, { la::ids::hiG, 3 },
+        P ("Instrumento/Voz", "Voz principal",           { { la::ids::hpf, 2 }, { la::ids::midF, 3 }, { la::ids::midG, 2 }, { la::ids::hiG, 3 }, { hi, 2 },
                                                            { compThr, -20 }, { compRatio, 3 }, { compStyle, 3 }, { compMakeup, 4 }, { dsAmount, 5 }, { la::ids::drive, 15 } }),
+        P ("Instrumento/Voz", "Voz al frente (tipo 1176)", { { la::ids::hpf, 3 }, { la::ids::midF, 4 }, { la::ids::midG, 3 }, { la::ids::hiG, 2 }, { hi, 3 },
+                                                           { compThr, -26 }, { compRatio, 8 }, { compAtt, 10 }, { compRel, 50 }, { compStyle, 1 }, { compMakeup, 7 }, { dsAmount, 6 }, { dsFreq, 6500 } }),
+        P ("Instrumento/Voz", "Voz suave (opto)",       { { la::ids::hpf, 2 }, { la::ids::loF, 3 }, { la::ids::loG, 1.5f }, { la::ids::hiG, 2 }, { hi, 2 },
+                                                           { compThr, -16 }, { compRatio, 3 }, { compStyle, 2 }, { compMakeup, 2 }, { dsAmount, 3 } }),
         P ("Instrumento/Voz", "Voz hablada (podcast)",  { { gateThr, -48 }, { gateRange, 12 }, { la::ids::hpf, 2 }, { la::ids::midF, 2 }, { la::ids::midG, 2 },
-                                                           { compThr, -24 }, { compRatio, 4 }, { compStyle, 3 }, { compMakeup, 6 }, { dsAmount, 4 } }),
-        P ("Instrumento/Bombo", "Bombo de consola",       { { gateThr, -35 }, { gateRange, 30 }, { gateRel, 150 }, { la::ids::loG, 4 }, { la::ids::midF, 1 }, { la::ids::midG, -4 }, { la::ids::hiG, 3 },
-                                                           { compThr, -18 }, { compRatio, 4 }, { compAtt, 20 }, { compStyle, 5 }, { compMakeup, 3 } }),
-        P ("Instrumento/Caja", "Caja con cuerpo",        { { gateThr, -32 }, { gateRange, 20 }, { la::ids::loF, 2 }, { la::ids::loG, 2 }, { la::ids::midG, 3 },
-                                                           { compThr, -16 }, { compRatio, 4 }, { compAtt, 15 }, { compStyle, 1 }, { compMakeup, 3 } }),
-        P ("Instrumento/Bajo", "Bajo firme",             { { la::ids::hpf, 1 }, { la::ids::loG, 3 }, { la::ids::midF, 2 }, { la::ids::midG, -2 },
-                                                           { compThr, -20 }, { compRatio, 4 }, { compStyle, 2 }, { compMakeup, 4 }, { la::ids::drive, 25 } }),
-        P ("Instrumento/Guitarra acústica", "Acústica brillante", { { la::ids::hpf, 2 }, { la::ids::lmG, 0 }, { la::ids::midF, 1 }, { la::ids::midG, -2 }, { la::ids::hiG, 4 },
-                                                           { compThr, -18 }, { compRatio, 3 }, { compStyle, 2 }, { compMakeup, 3 } }),
+                                                           { compThr, -24 }, { compRatio, 4 }, { compStyle, 3 }, { compMakeup, 6 }, { dsAmount, 4 }, { dsFreq, 5000 } }),
+        P ("Instrumento/Coros", "Coros pegados",        { { la::ids::hpf, 3 }, { la::ids::midF, 0 }, { la::ids::midG, -3 }, { la::ids::hiG, 3 }, { hi, 3 },
+                                                           { compThr, -24 }, { compRatio, 4 }, { compAtt, 15 }, { compStyle, 2 }, { compMakeup, 4 }, { dsAmount, 6 } }),
+        P ("Instrumento/Coros", "Coros detrás",          { { la::ids::hpf, 3 }, { la::ids::midF, 3 }, { la::ids::midG, -2 }, { hi, 1 },
+                                                           { compThr, -20 }, { compRatio, 3 }, { compStyle, 2 }, { compMakeup, 2 }, { dsAmount, 7 } }),
+        P ("Instrumento/Coros", "Dobles de estribillo",  { { la::ids::hpf, 3 }, { la::ids::midF, 1 }, { la::ids::midG, -2 }, { la::ids::hiG, 4 }, { hi, 3 },
+                                                           { compThr, -28 }, { compRatio, 6 }, { compAtt, 5 }, { compStyle, 1 }, { compMakeup, 6 }, { dsAmount, 8 } }),
+        P ("Instrumento/Bombo", "Bombo de consola",       { { gateThr, -35 }, { gateRange, 30 }, { gateRel, 150 }, { la::ids::loG, 4 }, { la::ids::midF, 0 }, { la::ids::midG, -4 }, { la::ids::hiG, 3 },
+                                                           { compThr, -18 }, { compRatio, 5 }, { compAtt, 15 }, { compRel, 40 }, { compStyle, 5 }, { compMakeup, 3 } }),
+        P ("Instrumento/Bombo", "Corto y seco",          { { gateThr, -30 }, { gateRange, 40 }, { gateRel, 80 }, { la::ids::loF, 1 }, { la::ids::loG, 3 }, { la::ids::midF, 0 }, { la::ids::midG, -5 },
+                                                           { compThr, -16 }, { compRatio, 6 }, { compAtt, 20 }, { compRel, 40 }, { compStyle, 0 }, { compMakeup, 3 } }),
+        P ("Instrumento/Bombo", "Gordo y largo",          { { la::ids::loF, 1 }, { la::ids::loG, 5 }, { la::ids::midF, 0 }, { la::ids::midG, -3 }, { la::ids::drive, 30 },
+                                                           { compThr, -20 }, { compRatio, 4 }, { compAtt, 25 }, { compRel, 120 }, { compStyle, 1 }, { compMakeup, 3 } }),
+        P ("Instrumento/Caja", "Caja con cuerpo",        { { gateThr, -32 }, { gateRange, 20 }, { la::ids::loF, 3 }, { la::ids::loG, 2 }, { la::ids::midF, 4 }, { la::ids::midG, 3 },
+                                                           { compThr, -16 }, { compRatio, 6 }, { compAtt, 5 }, { compRel, 80 }, { compStyle, 1 }, { compMakeup, 3 } }),
+        P ("Instrumento/Caja", "Chasquido",              { { gateThr, -30 }, { gateRange, 25 }, { gateRel, 100 }, { la::ids::hpf, 2 }, { la::ids::midF, 4 }, { la::ids::midG, 4 },
+                                                           { compThr, -14 }, { compRatio, 4 }, { compAtt, 15 }, { compRel, 60 }, { compStyle, 5 }, { compMakeup, 2 } }),
+        P ("Instrumento/Caja", "Aplastada (bordonero)",  { { la::ids::loF, 3 }, { la::ids::loG, 3 }, { la::ids::drive, 35 },
+                                                           { compThr, -26 }, { compRatio, 10 }, { compAtt, 1 }, { compRel, 60 }, { compStyle, 1 }, { compMakeup, 8 } }),
+        P ("Instrumento/Toms", "Toms limpios",           { { gateThr, -34 }, { gateRange, 25 }, { gateRel, 250 }, { la::ids::loF, 2 }, { la::ids::loG, 3 }, { la::ids::midF, 0 }, { la::ids::midG, -3 },
+                                                           { compThr, -18 }, { compRatio, 5 }, { compAtt, 5 }, { compRel, 45 }, { compStyle, 0 }, { compMakeup, 3 } }),
+        P ("Instrumento/Toms", "Toms con ataque",        { { gateThr, -32 }, { gateRange, 20 }, { gateRel, 300 }, { la::ids::midF, 4 }, { la::ids::midG, 3 },
+                                                           { compThr, -16 }, { compRatio, 4 }, { compAtt, 20 }, { compRel, 80 }, { compStyle, 5 }, { compMakeup, 3 } }),
+        P ("Instrumento/Toms", "Tom base enorme",        { { gateThr, -36 }, { gateRange, 20 }, { gateRel, 400 }, { la::ids::loF, 1 }, { la::ids::loG, 4 }, { la::ids::midF, 0 }, { la::ids::midG, -4 },
+                                                           { compThr, -18 }, { compRatio, 4 }, { compAtt, 10 }, { compRel, 120 }, { compStyle, 1 }, { compMakeup, 3 } }),
+        P ("Instrumento/Bajo", "Bajo firme",             { { la::ids::hpf, 1 }, { la::ids::loG, 3 }, { la::ids::midF, 1 }, { la::ids::midG, 2 },
+                                                           { compThr, -24 }, { compRatio, 8 }, { compAtt, 20 }, { compRel, 50 }, { compStyle, 2 }, { compMakeup, 6 }, { la::ids::drive, 25 } }),
+        P ("Instrumento/Bajo", "Bajo con púa",           { { la::ids::hpf, 1 }, { la::ids::loF, 2 }, { la::ids::loG, 2 }, { la::ids::midF, 2 }, { la::ids::midG, 3 },
+                                                           { compThr, -20 }, { compRatio, 6 }, { compAtt, 8 }, { compRel, 60 }, { compStyle, 1 }, { compMakeup, 4 } }),
+        P ("Instrumento/Bajo", "Slap",                   { { la::ids::hpf, 1 }, { la::ids::loG, 2 }, { la::ids::midF, 0 }, { la::ids::midG, -3 }, { la::ids::hiG, 2 }, { hi, 0 },
+                                                           { compThr, -22 }, { compRatio, 10 }, { compAtt, 2 }, { compRel, 60 }, { compStyle, 5 }, { compMakeup, 6 } }),
+        P ("Instrumento/Bajo", "Redondo (dub)",          { { la::ids::loF, 1 }, { la::ids::loG, 4 }, { la::ids::hiG, -4 }, { hi, 0 },
+                                                           { compThr, -18 }, { compRatio, 4 }, { compAtt, 30 }, { compRel, 200 }, { compStyle, 2 }, { compMakeup, 3 }, { la::ids::drive, 20 } }),
         P ("Instrumento/Guitarra eléctrica", "Eléctrica al frente", { { la::ids::hpf, 2 }, { la::ids::midF, 4 }, { la::ids::midG, 3 }, { compThr, -14 }, { compRatio, 3 }, { compStyle, 1 }, { compMakeup, 2 } }),
-        P ("Estilo/Pop", "Pop pulido",                   { { la::ids::hiG, 3 }, { compThr, -18 }, { compRatio, 3 }, { compStyle, 0 }, { compMakeup, 3 }, { dsAmount, 3 } }),
-        P ("Estilo/Rock", "Rock con carácter",           { { la::ids::drive, 40 }, { la::ids::midG, 3 }, { compThr, -16 }, { compRatio, 6 }, { compStyle, 5 }, { compMakeup, 4 } }),
+        P ("Instrumento/Guitarra eléctrica", "Rítmica distorsionada", { { la::ids::hpf, 3 }, { la::ids::midF, 0 }, { la::ids::midG, -3 }, { la::ids::hiG, -2 }, { hi, 0 },
+                                                           { compThr, -10 }, { compRatio, 2 }, { compAtt, 10 }, { compStyle, 0 }, { compMakeup, 1 } }),
+        P ("Instrumento/Guitarra eléctrica", "Limpia con pegada", { { la::ids::hpf, 2 }, { la::ids::hiG, 3 }, { hi, 1 },
+                                                           { compThr, -20 }, { compRatio, 6 }, { compAtt, 4 }, { compRel, 50 }, { compStyle, 1 }, { compMakeup, 4 } }),
+        P ("Instrumento/Guitarra acústica", "Acústica brillante", { { la::ids::hpf, 2 }, { la::ids::midF, 1 }, { la::ids::midG, -2 }, { la::ids::hiG, 4 },
+                                                           { compThr, -18 }, { compRatio, 4 }, { compAtt, 12 }, { compRel, 50 }, { compStyle, 2 }, { compMakeup, 3 } }),
+        P ("Instrumento/Guitarra acústica", "Rasgueo en la mezcla", { { la::ids::hpf, 3 }, { la::ids::midF, 0 }, { la::ids::midG, -3 }, { la::ids::hiG, 3 }, { hi, 3 },
+                                                           { compThr, -22 }, { compRatio, 5 }, { compAtt, 10 }, { compRel, 50 }, { compStyle, 0 }, { compMakeup, 4 } }),
+        P ("Instrumento/Guitarra acústica", "Punteo con cuerpo", { { la::ids::hpf, 1 }, { la::ids::loF, 2 }, { la::ids::loG, 1.5f }, { la::ids::hiG, 2 },
+                                                           { compThr, -16 }, { compRatio, 3 }, { compAtt, 15 }, { compRel, 80 }, { compStyle, 2 }, { compMakeup, 2 } }),
+        P ("Instrumento/Piano", "Piano claro",            { { la::ids::hpf, 1 }, { la::ids::midF, 0 }, { la::ids::midG, -2 }, { la::ids::hiG, 2 },
+                                                           { compThr, -18 }, { compRatio, 3 }, { compAtt, 5 }, { compRel, 50 }, { compStyle, 2 }, { compMakeup, 3 } }),
+        P ("Instrumento/Piano", "Piano pop",              { { la::ids::hpf, 2 }, { la::ids::midF, 1 }, { la::ids::midG, -2 }, { la::ids::hiG, 4 }, { hi, 3 },
+                                                           { compThr, -22 }, { compRatio, 4 }, { compAtt, 5 }, { compRel, 40 }, { compStyle, 1 }, { compMakeup, 4 } }),
+        P ("Instrumento/Piano", "Piano de balada",        { { la::ids::loF, 2 }, { la::ids::loG, 1.5f }, { la::ids::hiG, 1 }, { la::ids::drive, 15 },
+                                                           { compThr, -14 }, { compRatio, 2 }, { compAtt, 20 }, { compRel, 150 }, { compStyle, 2 }, { compMakeup, 1.5f } }),
+        P ("Instrumento/Metales", "Sección",              { { la::ids::hpf, 2 }, { la::ids::midF, 2 }, { la::ids::midG, 2 }, { compThr, -18 }, { compRatio, 4 }, { compAtt, 10 }, { compStyle, 1 }, { compMakeup, 3 } }),
+        P ("Instrumento/Metales", "Menos estridente",     { { la::ids::hpf, 2 }, { la::ids::midF, 3 }, { la::ids::midG, -3 }, { compThr, -16 }, { compRatio, 3 }, { compStyle, 2 }, { compMakeup, 2 }, { dsAmount, 4 }, { dsFreq, 3500 } }),
+        P ("Instrumento/Metales", "Saxo",                 { { la::ids::hpf, 1 }, { la::ids::loF, 3 }, { la::ids::loG, 1.5f }, { la::ids::midF, 3 }, { la::ids::midG, -1.5f },
+                                                           { compThr, -20 }, { compRatio, 4 }, { compAtt, 8 }, { compStyle, 2 }, { compMakeup, 3 } }),
         P ("Tarea/Grabar", "Toma limpia para grabar",    { { la::ids::hpf, 1 }, { compThr, -12 }, { compRatio, 2 }, { compAtt, 20 }, { compStyle, 0 }, { compMakeup, 1 } }),
+        P ("Tarea/Grabar", "Voz en directo (seguridad)", { { la::ids::hpf, 2 }, { compThr, -10 }, { compRatio, 4 }, { compAtt, 5 }, { compStyle, 0 }, { compMakeup, 2 } }),
         P ("Tarea/Clase", "Cadena de ejemplo (clase)",   { { gateThr, -45 }, { gateRange, 15 }, { la::ids::hpf, 2 }, { la::ids::midG, 2 }, { compThr, -20 }, { compRatio, 4 }, { compMakeup, 4 }, { dsAmount, 4 } }),
+        P ("Tarea/Clase", "Solo la puerta",              { { gateThr, -40 }, { gateRange, 30 } }),
+        P ("Tarea/Clase", "Solo el compresor",           { { compThr, -20 }, { compRatio, 4 }, { compMakeup, 4 } }),
         P ("Tarea/Mezcla", "Compresor antes de la EQ",   { { order, 1 }, { compThr, -18 }, { compRatio, 4 }, { compStyle, 2 }, { compMakeup, 3 }, { la::ids::hiG, 3 }, { la::ids::loG, 2 } }),
+        P ("Tarea/Mezcla", "Color de consola",           { { la::ids::drive, 40 }, { compThr, -10 }, { compRatio, 2 }, { compStyle, 1 }, { compMakeup, 1 } }),
+        P ("Tarea/Mezcla", "Quitar sibilancia",          { { dsAmount, 6 }, { dsFreq, 6500 } }),
     };
 }
 
@@ -95,6 +154,7 @@ public:
     void prepare (double sr, int maxBlock, int nCh) override
     {
         sat.prepare (sr, juce::jmax (512, maxBlock), nCh);
+        mono.assign ((size_t) juce::jmax (512, maxBlock), 0.0f);
         comp.prepare (sr);
         resetState();
     }
@@ -113,6 +173,7 @@ public:
         sat.setHighQuality (output.structure (2) == 1);
         float* ch[2] { buffer.getWritePointer (0), nCh > 1 ? buffer.getWritePointer (1) : buffer.getWritePointer (0) };
         float pin = 0; for (int c = 0; c < nCh; ++c) pin = std::max (pin, buffer.getMagnitude (c, 0, n));
+        pushMono (analyzerPre, ch, nCh, n);
 
         // 1) Puerta (expansor con histeresis, 0,5 ms de apertura)
         const double gThr = v (ids::gateThr), floorG = dyn::dbToGain (-v (ids::gateRange));
@@ -194,6 +255,7 @@ public:
         for (int c = 0; c < nCh; ++c) { float g = outGainS; for (int i = 0; i < n; ++i) { g += step; ch[c][i] *= g; } }
         outGainS = outT;
 
+        pushMono (analyzerPost, ch, nCh, n);
         float pout = 0; for (int c = 0; c < nCh; ++c) pout = std::max (pout, buffer.getMagnitude (c, 0, n));
         accIn = std::max (accIn, pin); accOut = std::max (accOut, pout);
         accGate = std::max (accGate, (float) dyn::gainToDb (1.0 / std::max (1e-6f, gMin))); accComp = std::max (accComp, grMax); accDs = std::max (accDs, dsMax);
@@ -205,11 +267,25 @@ public:
         }
     }
 
+    // Espectro de entrada (antes de la tira) y de salida (despues de todo), para la pantalla
+    AnalyzerFifo analyzerPre, analyzerPost;
+    double sampleRateNow() const { return fs; }
+
     struct Meters { std::atomic<float> gate { 0 }, comp { 0 }, ds { 0 }, in { 0 }, out { 0 }; } meters;
     juce::AudioProcessorEditor* createEditor() override;
     const juce::String getName() const override { return "Canal Hankins CH"; }
 
 private:
+    void pushMono (AnalyzerFifo& f, float* const* ch, int nCh, int n)
+    {
+        for (int pos = 0; pos < n; pos += (int) mono.size())
+        {
+            const int len = juce::jmin ((int) mono.size(), n - pos);
+            for (int i = 0; i < len; ++i) mono[(size_t) i] = nCh > 1 ? 0.5f * (ch[0][pos + i] + ch[1][pos + i]) : ch[0][pos + i];
+            f.push (mono.data(), len);
+        }
+    }
+    std::vector<float> mono = std::vector<float> (512, 0.0f);
     vintage::ChainProcessor chain;
     vintage::Saturation sat;
     dyn::cabina::Engine comp;
@@ -230,6 +306,7 @@ public:
     explicit CanalDisplay (CanalProcessor& p) : proc (p),
         curve ([&s = p.apvts] { return la::design (s, 48000.0); }, la::parts())
     {
+        curve.setAnalyzers (&p.analyzerPre, &p.analyzerPost, [&p] { return p.sampleRateNow(); });
         addAndMakeVisible (curve);
         setOpaque (true); plane = theme::plane(); startTimerHz (30);
     }
