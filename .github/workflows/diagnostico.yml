@@ -1,0 +1,9 @@
+# Prueba minima: comprueba si GitHub asigna maquinas a este repositorio
+name: Diagnostico
+on: workflow_dispatch
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "Linux asignado"
