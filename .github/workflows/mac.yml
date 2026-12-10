@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ macos-15 ]   # Apple Silicon; compila universal (arm64 + Intel). Los Intel no se asignaban
+        os: [ macos-14 ]   # Apple Silicon; compila universal (arm64 + Intel). macos-15 y macos-15-intel no se asignaban
         grupo:
           - "TheEQ TheBass Cabina Torre"
           - "Altitud Locutor Niebla Brisa"
@@ -53,7 +53,7 @@ jobs:
 
   empaquetar:
     needs: compilar
-    runs-on: macos-15
+    runs-on: macos-14
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
