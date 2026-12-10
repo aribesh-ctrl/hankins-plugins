@@ -1,5 +1,6 @@
-# Compila la colección en un Mac de GitHub y deja el instalador para descargar.
-# Se lanza sola en cada cambio de la rama main, o a mano desde la pestaña Actions.
+# Compila la colección en Macs de GitHub (repartida en 5 Macs a la vez)
+# y deja el instalador para descargar. Se lanza sola en cada cambio de main,
+# o a mano desde la pestaña Actions.
 name: Instalador Mac
 
 on:
@@ -7,32 +8,81 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: instalador-mac
+  cancel-in-progress: true
+
 jobs:
-  mac:
-    runs-on: macos-15-intel
+  compilar:
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-15-intel ]
+        grupo:
+          - "TheEQ TheBass Cabina Torre"
+          - "Altitud Locutor Niebla Brisa"
+          - "Techo Cleaner Hangar Eco"
+          - "Carga Chispa Diapason Sonrisa"
+          - "Turbulencia Pista Canal"
     steps:
       - uses: actions/checkout@v4
-
       - name: Herramientas
         run: brew install ninja
-
-      - name: Compilar y empaquetar (universal Apple Silicon + Intel)
+      - name: Compilar ${{ matrix.grupo }}
+        env:
+          HS_ONLY: ${{ matrix.grupo }}
         run: bash scripts/build_mac_installer.sh
+      - name: Nombre del grupo
+        id: n
+        run: echo "n=$(echo '${{ matrix.grupo }}' | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+      - name: Guardar los plugins compilados
+        run: |
+          mkdir -p out
+          for t in ${{ matrix.grupo }}; do
+            mkdir -p "out/${t}_artefacts/Release"
+            cp -R "build-release/${t}_artefacts/Release/AU" "build-release/${t}_artefacts/Release/VST3" "out/${t}_artefacts/Release/"
+          done
+          tar -czf "grupo-${{ steps.n.outputs.n }}.tgz" -C out .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grupo-${{ steps.n.outputs.n }}
+          path: grupo-${{ steps.n.outputs.n }}.tgz
+          retention-days: 3
 
+  empaquetar:
+    needs: compilar
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: grupos
+      - name: Reunir los plugins
+        run: |
+          mkdir -p build-release
+          for f in grupos/*/*.tgz; do tar -xzf "$f" -C build-release; done
+          ls build-release
+      - name: Empaquetar instalador y desinstalador
+        env:
+          HS_SKIP_BUILD: "1"
+        run: bash scripts/build_mac_installer.sh
       - name: Validar los AU
         continue-on-error: true
         run: |
           sudo installer -pkg "dist/$(ls dist | grep -m1 'Collection.*\.pkg')" -target /
           killall -9 AudioComponentRegistrar 2>/dev/null || true
-          auval -a | grep -i hankins | tee dist/auval_lista.txt
-          for code in $(auval -a | grep -i hankins | awk '{print $1" "$2" "$3}' | tr ' ' ':'); do
-            IFS=: read t s m <<< "$code"
-            auval -v "$t" "$s" "$m" > "dist/auval_${s}.txt" 2>&1 && echo "OK $s" || echo "FALLO $s"
-          done
-
-      - name: Subir el instalador
-        uses: actions/upload-artifact@v4
+          sleep 5
+          auval -a 2>/dev/null | grep -i hankins | tee dist/auval_lista.txt
+          : > dist/auval_resumen.txt
+          while read -r t s m rest; do
+            if auval -v "$t" "$s" "$m" > "dist/auval_${s}.txt" 2>&1; then echo "OK     $s $rest" >> dist/auval_resumen.txt
+            else echo "FALLO  $s $rest" >> dist/auval_resumen.txt; fi
+          done < dist/auval_lista.txt
+          cat dist/auval_resumen.txt
+      - uses: actions/upload-artifact@v4
         with:
           name: Hankins-Studio-Mac
           path: dist/

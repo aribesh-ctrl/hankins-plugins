@@ -28,12 +28,21 @@ PLUGINS=("TheEQ:Vuelo EQ" "TheBass:Vuelo Raso BX" "Cabina:Axial Compressor" "Tor
          "Carga:Carga Pesada FT" "Chispa:Chispa XC" "Diapason:Tuning" "Sonrisa:Sonrisa RS"
          "Turbulencia:Damper Resonances" "Pista:Pista Libre GT" "Canal:Canal Hankins CH")
 
-echo "==> Compilando la coleccion $VERSION (universal: Apple Silicon + Intel)..."
-cmake -S "$ROOT" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DHS_BUILD_TESTS=OFF
-targets=()
-for entry in "${PLUGINS[@]}"; do t="${entry%%:*}"; targets+=("${t}_AU" "${t}_VST3"); done
-cmake --build "$BUILD" --config Release --target "${targets[@]}"
+# HS_ONLY="TheEQ Cabina ..." compila solo esos (para repartir en varios Macs);
+# HS_SKIP_BUILD=1 empaqueta lo que ya este compilado en build-release.
+if [ -z "${HS_SKIP_BUILD:-}" ]; then
+    echo "==> Compilando la coleccion $VERSION (universal: Apple Silicon + Intel)..."
+    cmake -S "$ROOT" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DHS_BUILD_TESTS=OFF
+    targets=()
+    for entry in "${PLUGINS[@]}"; do
+        t="${entry%%:*}"
+        if [ -n "${HS_ONLY:-}" ] && [[ " $HS_ONLY " != *" $t "* ]]; then continue; fi
+        targets+=("${t}_AU" "${t}_VST3")
+    done
+    cmake --build "$BUILD" --config Release --target "${targets[@]}"
+    [ -n "${HS_ONLY:-}" ] && { echo "==> Compilados: $HS_ONLY"; exit 0; }
+fi
 
 echo "==> Preparando los archivos..."
 rm -rf "$STAGE" "$PKGS"
