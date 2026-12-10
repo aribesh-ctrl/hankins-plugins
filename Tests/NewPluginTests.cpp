@@ -80,7 +80,8 @@ static void chispa()
     const int n = (int) (2 * fs);
     auto p = make<ch::ChispaProcessor>(); setP (*p, "xc_amount", 60); setP (*p, "xc_freq", 3000);
     auto l = sine (n, 500, 0.3), r = l; auto ref = l; runAll (*p, l, r);
-    double dmax = 0; for (int i = (int) fs; i < n; ++i) dmax = std::max (dmax, (double) std::abs (l[(size_t) i] - ref[(size_t) i]));
+    const int lat = p->getLatencySamples();   // el sobremuestreo x4 retrasa la salida
+    double dmax = 0; for (int i = (int) fs; i < n; ++i) dmax = std::max (dmax, (double) std::abs (l[(size_t) i] - ref[(size_t) (i - lat)]));
     check ("Chispa: un 500 Hz (por debajo de la sintonia) no se toca (diferencia maxima)", dmax < 0.003, dmax);
     auto q = make<ch::ChispaProcessor>(); setP (*q, "xc_amount", 60); setP (*q, "xc_freq", 3000); setP (*q, "xc_mode", 0);
     auto a = sine (n, 4000, 0.2), b = a; runAll (*q, a, b);
